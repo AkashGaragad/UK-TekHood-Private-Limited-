@@ -1,0 +1,490 @@
+import { isSupabaseConfigured, supabase } from './supabaseClient';
+
+export function isSchemaMissingError(err) {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === 'PGRST205' ||
+    msg.includes('could not find the table') ||
+    msg.includes('does not exist')
+  );
+}
+
+/* ============================================================================
+ * Row Mappers (camelCase UI <-> snake_case Postgres)
+ * ==========================================================================*/
+export const mappers = {
+  serviceToRow: (s, idx = 0) => ({
+    id: s.id,
+    number: s.number || '01',
+    title: s.title,
+    tag: s.tag || 'Enterprise',
+    category: s.category || 'ERP Suite',
+    pricing_model: s.pricingModel || 'Custom',
+    summary: s.summary,
+    highlights: s.highlights || [],
+    active: s.active !== false,
+    sort_order: idx,
+    updated_at: new Date().toISOString(),
+  }),
+  rowToService: (r) => ({
+    id: r.id,
+    number: r.number,
+    title: r.title,
+    tag: r.tag,
+    category: r.category,
+    pricingModel: r.pricing_model,
+    summary: r.summary,
+    highlights: Array.isArray(r.highlights) ? r.highlights : [],
+    active: r.active !== false,
+  }),
+
+  productToRow: (p, catalogType) => ({
+    slug: p.slug,
+    catalog_type: catalogType,
+    name: p.name,
+    subtitle: p.subtitle || '',
+    status: p.status || 'Production',
+    status_tone: p.statusTone || 'live',
+    division: p.division || (catalogType === 'saas' ? 'SaaS Products' : 'Digital Platforms'),
+    region: p.region || 'Karnataka, India',
+    pricing_tier: p.pricingTier || '',
+    logo_path: p.logoPath || null,
+    tagline: p.tagline || '',
+    overview: p.overview || '',
+    target_audience: p.targetAudience || [],
+    business_benefits: p.businessBenefits || [],
+    features: p.features || [],
+    demo_presets: p.demoPresets || [],
+    links: p.links || {},
+    active: p.active !== false,
+    updated_at: new Date().toISOString(),
+  }),
+  rowToProduct: (r) => ({
+    slug: r.slug,
+    catalogType: r.catalog_type,
+    name: r.name,
+    subtitle: r.subtitle,
+    status: r.status,
+    statusTone: r.status_tone,
+    division: r.division,
+    region: r.region,
+    pricingTier: r.pricing_tier,
+    logoPath: r.logo_path,
+    tagline: r.tagline,
+    overview: r.overview,
+    targetAudience: Array.isArray(r.target_audience) ? r.target_audience : [],
+    businessBenefits: Array.isArray(r.business_benefits) ? r.business_benefits : [],
+    features: Array.isArray(r.features) ? r.features : [],
+    demoPresets: Array.isArray(r.demo_presets) ? r.demo_presets : [],
+    links: r.links || {},
+    active: r.active !== false,
+  }),
+
+  caseStudyToRow: (c) => ({
+    slug: c.slug,
+    division: c.division,
+    title: c.title,
+    client_type: c.clientType || '',
+    region: c.region || '',
+    summary: c.summary,
+    challenge: c.challenge || '',
+    solution: c.solution || '',
+    architecture: c.architecture || [],
+    tags: c.tags || [],
+    status: c.status || 'published',
+    featured: Boolean(c.featured),
+    updated_at: new Date().toISOString(),
+  }),
+  rowToCaseStudy: (r) => ({
+    id: r.slug,
+    slug: r.slug,
+    division: r.division,
+    title: r.title,
+    clientType: r.client_type,
+    region: r.region,
+    summary: r.summary,
+    challenge: r.challenge,
+    solution: r.solution,
+    architecture: Array.isArray(r.architecture) ? r.architecture : [],
+    tags: Array.isArray(r.tags) ? r.tags : [],
+    status: r.status,
+    featured: Boolean(r.featured),
+  }),
+
+  insightToRow: (i) => ({
+    slug: i.slug,
+    kind: i.kind || 'blog',
+    category: i.category || 'Engineering',
+    date: i.date || '',
+    read_time: i.readTime || '4 min read',
+    title: i.title,
+    excerpt: i.excerpt,
+    author: i.author || 'UK TekHood Editorial Group',
+    status: i.status || 'published',
+    pinned: Boolean(i.pinned),
+    content: i.content || [],
+    updated_at: new Date().toISOString(),
+  }),
+  rowToInsight: (r) => ({
+    id: r.slug,
+    slug: r.slug,
+    kind: r.kind,
+    category: r.category,
+    date: r.date,
+    readTime: r.read_time,
+    title: r.title,
+    excerpt: r.excerpt,
+    author: r.author,
+    status: r.status,
+    pinned: Boolean(r.pinned),
+    content: Array.isArray(r.content) ? r.content : [],
+  }),
+
+  careerToRow: (c) => ({
+    id: c.id,
+    title: c.title,
+    department: c.department || 'Engineering',
+    division: c.division || 'Digital Platforms',
+    location: c.location || 'Karnataka',
+    type: c.type || 'Full-Time',
+    experience: c.experience || '2–4 Years',
+    status: c.status || 'open',
+    summary: c.summary || '',
+    posted_date: c.postedDate || '',
+    updated_at: new Date().toISOString(),
+  }),
+  rowToCareer: (r) => ({
+    id: r.id,
+    title: r.title,
+    department: r.department,
+    division: r.division,
+    location: r.location,
+    type: r.type,
+    experience: r.experience,
+    status: r.status,
+    summary: r.summary,
+    postedDate: r.posted_date,
+  }),
+
+  appToRow: (a) => ({
+    id: a.id,
+    role_title: a.roleTitle,
+    name: a.name,
+    email: a.email,
+    portfolio: a.portfolio || '',
+    note: a.note || '',
+    status: a.status || 'New',
+    submitted_at: a.submittedAt || new Date().toISOString(),
+  }),
+  rowToApp: (r) => ({
+    id: r.id,
+    roleTitle: r.role_title,
+    name: r.name,
+    email: r.email,
+    portfolio: r.portfolio,
+    note: r.note,
+    status: r.status,
+    submittedAt: r.submitted_at,
+  }),
+
+  enquiryToRow: (e) => ({
+    id: e.id,
+    full_name: e.fullName,
+    work_email: e.workEmail,
+    organization: e.organization || '',
+    division: e.division || 'IT Services',
+    project_scope: e.projectScope,
+    status: e.status || 'New',
+    priority: e.priority || 'Normal',
+    notes: e.notes || '',
+    created_at: e.createdAt || new Date().toISOString(),
+  }),
+  rowToEnquiry: (r) => ({
+    id: r.id,
+    fullName: r.full_name,
+    workEmail: r.work_email,
+    organization: r.organization,
+    division: r.division,
+    projectScope: r.project_scope,
+    status: r.status,
+    priority: r.priority,
+    notes: r.notes,
+    createdAt: r.created_at,
+  }),
+
+  leadToRow: (l) => ({
+    id: l.id,
+    company: l.company,
+    contact_name: l.contactName,
+    email: l.email || '',
+    phone: l.phone || '',
+    division: l.division || 'IT Services',
+    stage: l.stage || 'Qualified',
+    estimated_value_inr: Number(l.estimatedValueInr) || 0,
+    owner: l.owner || '',
+    follow_up_date: l.followUpDate || '',
+    source_enquiry_id: l.sourceEnquiryId || '',
+    notes: l.notes || '',
+    updated_at: l.updatedAt || new Date().toISOString(),
+  }),
+  rowToLead: (r) => ({
+    id: r.id,
+    company: r.company,
+    contactName: r.contact_name,
+    email: r.email,
+    phone: r.phone,
+    division: r.division,
+    stage: r.stage,
+    estimatedValueInr: Number(r.estimated_value_inr) || 0,
+    owner: r.owner,
+    followUpDate: r.follow_up_date,
+    sourceEnquiryId: r.source_enquiry_id,
+    notes: r.notes,
+    updatedAt: r.updated_at,
+  }),
+
+  mediaToRow: (m) => ({
+    id: m.id,
+    name: m.name,
+    url: m.url,
+    storage_path: m.storagePath || '',
+    alt: m.alt || '',
+    category: m.category || 'Product Visual',
+    mime_type: m.mimeType || 'image/png',
+    size_label: m.sizeLabel || '',
+    usage: m.usage || '',
+    created_at: m.createdAt || new Date().toISOString(),
+  }),
+  rowToMedia: (r) => ({
+    id: r.id,
+    name: r.name,
+    url: r.url,
+    storagePath: r.storage_path || '',
+    alt: r.alt,
+    category: r.category,
+    mimeType: r.mime_type,
+    sizeLabel: r.size_label,
+    usage: r.usage,
+    createdAt: r.created_at,
+  }),
+
+  seoToRow: (s) => ({
+    path: s.path,
+    label: s.label || '',
+    title: s.title,
+    description: s.description || '',
+    keywords: s.keywords || '',
+    og_image: s.ogImage || '/images/uk-tekhood-logo.jpg',
+    robots: s.robots || 'index, follow',
+    updated_at: new Date().toISOString(),
+  }),
+  rowToSeo: (r) => ({
+    path: r.path,
+    label: r.label,
+    title: r.title,
+    description: r.description,
+    keywords: r.keywords,
+    ogImage: r.og_image,
+    robots: r.robots,
+    updatedAt: String(r.updated_at || '').slice(0, 10),
+  }),
+
+  auditToRow: (a) => ({
+    id: a.id,
+    timestamp: a.timestamp || new Date().toISOString(),
+    actor_email: a.actorEmail,
+    actor_role: a.actorRole,
+    action: a.action,
+    module: a.module,
+    summary: a.summary,
+  }),
+  rowToAudit: (r) => ({
+    id: r.id,
+    timestamp: r.timestamp,
+    actorEmail: r.actor_email,
+    actorRole: r.actor_role,
+    action: r.action,
+    module: r.module,
+    summary: r.summary,
+  }),
+};
+
+/* ============================================================================
+ * Public & Admin Fetch Helpers
+ * ==========================================================================*/
+export async function fetchPublicSnapshot() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { status: 'offline' };
+  }
+
+  const [
+    svcRes,
+    prodRes,
+    csRes,
+    insRes,
+    carRes,
+    medRes,
+    seoRes,
+    wcRes,
+  ] = await Promise.all([
+    supabase.from('services').select('*').order('sort_order', { ascending: true }),
+    supabase.from('products').select('*'),
+    supabase.from('case_studies').select('*'),
+    supabase.from('insights').select('*'),
+    supabase.from('careers').select('*'),
+    supabase.from('website_media').select('*').order('created_at', { ascending: false }),
+    supabase.from('seo_metadata').select('*'),
+    supabase.from('website_content').select('*'),
+  ]);
+
+  const firstErr = [svcRes, prodRes, csRes, insRes, carRes, medRes, seoRes, wcRes]
+    .map((r) => r.error)
+    .find(Boolean);
+
+  if (firstErr) {
+    if (isSchemaMissingError(firstErr)) {
+      return { status: 'schema_missing', error: firstErr.message };
+    }
+    return { status: 'error', error: firstErr.message };
+  }
+
+  const totalRows =
+    (svcRes.data?.length || 0) +
+    (prodRes.data?.length || 0) +
+    (csRes.data?.length || 0) +
+    (insRes.data?.length || 0) +
+    (seoRes.data?.length || 0);
+
+  if (totalRows === 0) {
+    return { status: 'connected_empty' };
+  }
+
+  const contentMap = {};
+  for (const row of wcRes.data || []) {
+    contentMap[row.section_key] = row.payload;
+  }
+
+  const allProducts = (prodRes.data || []).map(mappers.rowToProduct);
+
+  return {
+    status: 'connected_seeded',
+    data: {
+      services: (svcRes.data || []).map(mappers.rowToService),
+      saasProducts: allProducts.filter((p) => p.catalogType === 'saas'),
+      digitalPlatforms: allProducts.filter((p) => p.catalogType === 'platform'),
+      caseStudies: (csRes.data || []).map(mappers.rowToCaseStudy),
+      insights: (insRes.data || []).map(mappers.rowToInsight),
+      careers: (carRes.data || []).map(mappers.rowToCareer),
+      media: (medRes.data || []).map(mappers.rowToMedia),
+      seoMetadata: (seoRes.data || []).map(mappers.rowToSeo),
+      websiteContentPatch: contentMap,
+    },
+  };
+}
+
+export async function fetchProtectedAdminSnapshot() {
+  if (!isSupabaseConfigured || !supabase) return null;
+
+  const [enqRes, leadRes, appRes, audRes, profRes] = await Promise.all([
+    supabase.from('business_enquiries').select('*').order('created_at', { ascending: false }),
+    supabase.from('customer_leads').select('*').order('updated_at', { ascending: false }),
+    supabase.from('job_applications').select('*').order('submitted_at', { ascending: false }),
+    supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(150),
+    supabase.from('admin_profiles').select('*').order('created_at', { ascending: true }),
+  ]);
+
+  return {
+    enquiries: enqRes.error ? null : (enqRes.data || []).map(mappers.rowToEnquiry),
+    leads: leadRes.error ? null : (leadRes.data || []).map(mappers.rowToLead),
+    jobApplications: appRes.error ? null : (appRes.data || []).map(mappers.rowToApp),
+    auditLog: audRes.error ? null : (audRes.data || []).map(mappers.rowToAudit),
+    adminProfiles: profRes.error ? null : profRes.data || [],
+  };
+}
+
+export async function seedDatabaseFromState(state) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'Supabase is not configured.' };
+  }
+
+  const contentRows = Object.entries(state.websiteContent || {}).map(([section_key, payload]) => ({
+    section_key,
+    payload,
+    updated_at: new Date().toISOString(),
+  }));
+
+  const ops = [
+    state.services?.length
+      ? supabase.from('services').upsert(state.services.map((s, idx) => mappers.serviceToRow(s, idx)))
+      : null,
+    state.saasProducts?.length || state.digitalPlatforms?.length
+      ? supabase.from('products').upsert([
+          ...(state.saasProducts || []).map((p) => mappers.productToRow(p, 'saas')),
+          ...(state.digitalPlatforms || []).map((p) => mappers.productToRow(p, 'platform')),
+        ])
+      : null,
+    state.caseStudies?.length
+      ? supabase.from('case_studies').upsert(state.caseStudies.map(mappers.caseStudyToRow))
+      : null,
+    state.insights?.length
+      ? supabase.from('insights').upsert(state.insights.map(mappers.insightToRow))
+      : null,
+    state.careers?.length
+      ? supabase.from('careers').upsert(state.careers.map(mappers.careerToRow))
+      : null,
+    state.jobApplications?.length
+      ? supabase.from('job_applications').upsert(state.jobApplications.map(mappers.appToRow))
+      : null,
+    state.enquiries?.length
+      ? supabase.from('business_enquiries').upsert(state.enquiries.map(mappers.enquiryToRow))
+      : null,
+    state.leads?.length
+      ? supabase.from('customer_leads').upsert(state.leads.map(mappers.leadToRow))
+      : null,
+    state.media?.length
+      ? supabase.from('website_media').upsert(state.media.map(mappers.mediaToRow))
+      : null,
+    state.seoMetadata?.length
+      ? supabase.from('seo_metadata').upsert(state.seoMetadata.map(mappers.seoToRow))
+      : null,
+    contentRows.length ? supabase.from('website_content').upsert(contentRows) : null,
+    state.auditLog?.length
+      ? supabase.from('audit_logs').upsert(state.auditLog.map(mappers.auditToRow))
+      : null,
+  ].filter(Boolean);
+
+  const results = await Promise.all(ops);
+  const firstErr = results.map((r) => r.error).find(Boolean);
+  if (firstErr) {
+    return { ok: false, error: firstErr.message };
+  }
+  return { ok: true };
+}
+
+export async function uploadMediaToBucket(file) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'Supabase not configured.' };
+  }
+  const ext = (file.name.split('.').pop() || 'png').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const path = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await supabase.storage.from('site-media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type,
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  const { data } = supabase.storage.from('site-media').getPublicUrl(path);
+  return {
+    ok: true,
+    publicUrl: data.publicUrl,
+    storagePath: path,
+  };
+}

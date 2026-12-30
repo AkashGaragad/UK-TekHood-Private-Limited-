@@ -1,0 +1,1626 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  BUSINESS_DIVISIONS,
+  COMPANY,
+  DELIVERY_PROCESS,
+  ERP_SUITES,
+  INDUSTRIES,
+  KARNATAKA_HUBS,
+  OPEN_ROLES,
+  SAAS_APP_SOLUTIONS,
+  TECH_ECOSYSTEM,
+  WHY_CHOOSE_PILLARS,
+} from '../data/company';
+import { PRODUCTS } from '../data/products';
+import { CASE_STUDIES } from '../data/caseStudies';
+import { INSIGHTS } from '../data/insights';
+import { sanitizeSafeUrl, sanitizeText, slugify } from '../utils/adminSecurity';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import {
+  fetchProtectedAdminSnapshot,
+  fetchPublicSnapshot,
+  mappers,
+  seedDatabaseFromState,
+} from '../lib/supabaseSync';
+
+const CMS_STORAGE_KEY = 'uk_tekhood_cms_v1';
+const CMS_SCHEMA_VERSION = 1;
+
+function createSeedState() {
+  const rentServe = PRODUCTS.find((p) => p.slug === 'uk-rentserve');
+  const tekGrid = PRODUCTS.find((p) => p.slug === 'tekgrid-commerce');
+  const tekFlow = PRODUCTS.find((p) => p.slug === 'tekflow-ops');
+
+  const services = [
+    ...ERP_SUITES.map((s) => ({
+      ...s,
+      category: 'ERP Suite',
+      pricingModel: 'Subscription / Custom',
+      active: true,
+    })),
+    {
+      id: 'svc-custom-erp',
+      number: '07',
+      title: 'Custom Enterprise & ERP Applications',
+      tag: 'Bespoke Engineering',
+      category: 'IT Service',
+      summary:
+        'Tailored web and desktop operational software, multi-branch inventory bridges, and custom GST/ERP integrations.',
+      highlights: ['Domain-Driven Architecture', 'GST & Payment Integrations', 'Role-Based Access Control'],
+      pricingModel: 'Dedicated Pod / Fixed Scope',
+      active: true,
+    },
+    {
+      id: 'svc-cloud-devops',
+      number: '08',
+      title: 'Cloud Infrastructure & DevOps',
+      tag: 'SRE & Cloud',
+      category: 'Cloud & DevOps',
+      summary:
+        'Production AWS & GCP infrastructure, Docker/Kubernetes orchestration, automated encrypted backups, and CI/CD release gates.',
+      highlights: ['Terraform Infrastructure', 'Automated Encrypted Backups', 'OpenTelemetry Observability'],
+      pricingModel: 'Monthly Retainer',
+      active: true,
+    },
+    {
+      id: 'svc-api-modernization',
+      number: '09',
+      title: 'API & Legacy Modernization',
+      tag: 'Modernization',
+      category: 'IT Service',
+      summary:
+        'Incremental strangler-fig decomposition of legacy software into resilient cloud APIs with zero business downtime.',
+      highlights: ['Strangler-Fig Gateways', 'Schema Normalization', 'Zero-Downtime Cutover'],
+      pricingModel: 'Project Milestone',
+      active: true,
+    },
+  ];
+
+  const saasProducts = [
+    ...(tekFlow ? [{ ...tekFlow, pricingTier: 'Per-Seat + Org Tier', active: true }] : []),
+    {
+      slug: 'uk-campus-clinic-suite',
+      name: 'UK Campus & Clinic Cloud',
+      subtitle: 'Unified Institutional & Healthcare SaaS Portal',
+      status: 'In Beta',
+      statusTone: 'upcoming',
+      division: 'SaaS Products',
+      logoPath: null,
+      tagline:
+        'Role-gated cloud SaaS for Karnataka schools, colleges, and specialty clinics with parent/patient mobile companions.',
+      overview:
+        'UK Campus & Clinic Cloud delivers modular admissions, fee/appointment scheduling, digital receipts, and WhatsApp/SMS status alerts from one resilient multi-tenant cloud workspace.',
+      targetAudience: [
+        'Independent schools, PU colleges, and coaching institutes',
+        'Multi-doctor specialty clinics and diagnostic centers',
+      ],
+      businessBenefits: [
+        'Launch branded web and mobile portals in days without custom infrastructure',
+        'Automated fee installment reminders and appointment queue tokens',
+      ],
+      features: [
+        {
+          title: 'Multi-Branch Academic & Clinic Console',
+          detail: 'Centralized administration across campuses or clinic branches with strict role permissions.',
+        },
+        {
+          title: 'Automated Billing & Digital Receipts',
+          detail: 'Instant GST-ready receipts, pending dues tracking, and reconciliation exports.',
+        },
+      ],
+      demoPresets: [
+        {
+          id: 'campus-ops',
+          tab: 'Campus Console',
+          location: 'Dharwad & Mysuru Tenants',
+          category: 'Institutional Operations',
+          sampleItems: [
+            { title: 'Term II Fee Ledger Sync — 1,240 Students', meta: '98.4% Digital Receipted · Auto-Reconciled', tag: 'Synced' },
+            { title: 'Morning OPD Queue — Specialty Clinic', meta: '42 Tokens Active · Avg Wait 11m', tag: 'Live' },
+          ],
+        },
+      ],
+      links: {
+        website: null,
+        websiteLabel: 'Request SaaS Tenant Demo',
+        enquiryContext: 'UK Campus & Clinic Cloud Demo',
+      },
+      pricingTier: '₹2,999 / month starter',
+      active: true,
+    },
+  ];
+
+  const digitalPlatforms = [
+    ...(rentServe ? [{ ...rentServe, region: 'North Karnataka', active: true }] : []),
+    ...(tekGrid ? [{ ...tekGrid, region: 'Pan-India B2B', active: true }] : []),
+  ];
+
+  const caseStudies = CASE_STUDIES.map((cs, idx) => ({
+    ...cs,
+    id: cs.slug,
+    status: 'published',
+    featured: idx < 2,
+  }));
+
+  const insights = [
+    ...INSIGHTS.map((post) => ({
+      ...post,
+      id: post.slug,
+      kind: 'blog',
+      status: 'published',
+      pinned: false,
+    })),
+    {
+      id: 'uk-rentserve-belagavi-kalaburagi-expansion',
+      slug: 'uk-rentserve-belagavi-kalaburagi-expansion',
+      kind: 'announcement',
+      category: 'Company Announcement',
+      date: 'December 2026',
+      readTime: '3 min read',
+      title: 'UK RentServe Expands Verified Partner Onboarding Across Belagavi & Kalaburagi',
+      excerpt:
+        'Following strong adoption in Hubballi–Dharwad, UK TekHood Pvt Ltd opens verified landlord and service-technician onboarding desks across Belagavi and Kalaburagi.',
+      author: 'UK TekHood Executive Desk',
+      status: 'published',
+      pinned: true,
+      content: [
+        'UK TekHood Pvt Ltd is expanding the regional footprint of our flagship digital platform, UK RentServe, into Belagavi and Kalaburagi commercial corridors.',
+        'Property owners, residential societies, and certified maintenance technicians in both cities can now complete KYC verification and publish transparent listings with local Karnataka support.',
+        'This milestone reinforces our commitment to building dependable, regionally calibrated digital infrastructure beyond metro markets.',
+      ],
+    },
+    {
+      id: 'tekflow-ops-controlled-beta-2026',
+      slug: 'tekflow-ops-controlled-beta-2026',
+      kind: 'announcement',
+      category: 'Product Release',
+      date: 'November 2026',
+      readTime: '4 min read',
+      title: 'TekFlow Ops Enters Controlled Beta for Karnataka Multi-Branch Field Teams',
+      excerpt:
+        'Enterprise maintenance and AMC partners can now apply for early multi-tenant workspace access to standardize SLA tracking and offline field checklists.',
+      author: 'UK TekHood SaaS Engineering',
+      status: 'published',
+      pinned: false,
+      content: [
+        'Our multi-tenant field operations suite, TekFlow Ops, has entered controlled beta with regional facility management and industrial servicing teams.',
+        'Early adopters receive dedicated tenant onboarding, offline-first technician checklists, and exportable monthly SLA audit ledgers.',
+      ],
+    },
+  ];
+
+  const careers = OPEN_ROLES.map((role) => ({
+    ...role,
+    status: 'open',
+    experience: '2–5 Years',
+    postedDate: '2026-12-10',
+  }));
+
+  const jobApplications = [
+    {
+      id: 'APP-4091',
+      roleTitle: 'Senior Frontend & Motion Engineer',
+      name: 'Siddharth Joshi',
+      email: 'siddharth.j@example.com',
+      portfolio: 'https://github.com/siddharth-ui',
+      note: '5 years building React design systems, Tailwind apps, and GSAP scroll experiences.',
+      status: 'Shortlisted',
+      submittedAt: '2026-12-27T10:15:00.000Z',
+    },
+    {
+      id: 'APP-4092',
+      roleTitle: 'Backend Systems Engineer (ERP & SaaS)',
+      name: 'Meghana Hegde',
+      email: 'meghana.hegde@example.com',
+      portfolio: 'https://github.com/meghana-pg',
+      note: 'PostgreSQL RLS multi-tenancy and GST invoicing API experience in FastAPI & Node.',
+      status: 'New',
+      submittedAt: '2026-12-29T14:40:00.000Z',
+    },
+  ];
+
+  const enquiries = [
+    {
+      id: 'UKT-842190',
+      fullName: 'Vikramaditya Nadkarni',
+      workEmail: 'vikram@nadkarnijewellers.in',
+      organization: 'Nadkarni Heritage Jewellers',
+      division: 'IT Services',
+      projectScope: 'Looking to deploy Jewellery & Clothing Shop ERP across 3 Hubballi and Belagavi showrooms with HUID weight billing.',
+      status: 'In Review',
+      priority: 'High',
+      notes: 'Requested live counter billing walkthrough on Friday.',
+      createdAt: '2026-12-28T09:30:00.000Z',
+    },
+    {
+      id: 'UKT-842214',
+      fullName: 'Dr. Sneha Angadi',
+      workEmail: 'admin@angadiclinic.org',
+      organization: 'Angadi Multispecialty Clinic',
+      division: 'SaaS Products',
+      projectScope: 'Interested in Hospital & Pharmacy ERP plus doctor appointment booking app for Dharwad branch.',
+      status: 'New',
+      priority: 'High',
+      notes: '',
+      createdAt: '2026-12-29T11:20:00.000Z',
+    },
+    {
+      id: 'UKT-842245',
+      fullName: 'Prashant Hosamani',
+      workEmail: 'prashant@northkproperties.in',
+      organization: 'NorthK Commercial Spaces',
+      division: 'UK RentServe',
+      projectScope: 'Partnership inquiry for onboarding 45 verified commercial office leases onto UK RentServe.',
+      status: 'Responded',
+      priority: 'Normal',
+      notes: 'KYC onboarding deck shared via email.',
+      createdAt: '2026-12-29T16:45:00.000Z',
+    },
+    {
+      id: 'UKT-842289',
+      fullName: 'Ananya Deshmukh',
+      workEmail: 'ananya@shreedistributors.co.in',
+      organization: 'Shree Wholesale Distributors',
+      division: 'TekFlow Ops',
+      projectScope: 'Evaluating TekFlow Ops beta for 18 field maintenance technicians handling AMC SLAs.',
+      status: 'New',
+      priority: 'Normal',
+      notes: '',
+      createdAt: '2026-12-30T08:10:00.000Z',
+    },
+  ];
+
+  const leads = [
+    {
+      id: 'LEAD-201',
+      company: 'Nadkarni Heritage Jewellers',
+      contactName: 'Vikramaditya Nadkarni',
+      email: 'vikram@nadkarnijewellers.in',
+      phone: '+91 98450 11223',
+      division: 'IT Services',
+      stage: 'Proposal Sent',
+      estimatedValueInr: 450000,
+      owner: 'Aarav Deshpande',
+      followUpDate: '2027-01-04',
+      sourceEnquiryId: 'UKT-842190',
+      notes: '3-branch Jewellery ERP + GST accounting migration.',
+      updatedAt: '2026-12-29T12:00:00.000Z',
+    },
+    {
+      id: 'LEAD-202',
+      company: 'KLE Regional Retail Co-op',
+      contactName: 'Basavaraj Patil',
+      email: 'b.patil@kleretail.in',
+      phone: '+91 94481 77890',
+      division: 'IT Services',
+      stage: 'Negotiation',
+      estimatedValueInr: 720000,
+      owner: 'Rohan Kulkarni',
+      followUpDate: '2027-01-02',
+      sourceEnquiryId: '',
+      notes: 'Supermarket POS + multi-counter sync across 6 stores.',
+      updatedAt: '2026-12-28T15:30:00.000Z',
+    },
+    {
+      id: 'LEAD-203',
+      company: 'NorthK Commercial Spaces',
+      contactName: 'Prashant Hosamani',
+      email: 'prashant@northkproperties.in',
+      phone: '+91 99001 33445',
+      division: 'Digital Platforms',
+      stage: 'Qualified',
+      estimatedValueInr: 280000,
+      owner: 'Kavya Patil',
+      followUpDate: '2027-01-06',
+      sourceEnquiryId: 'UKT-842245',
+      notes: 'Verified commercial landlord tier on UK RentServe.',
+      updatedAt: '2026-12-29T17:15:00.000Z',
+    },
+    {
+      id: 'LEAD-204',
+      company: 'Malnad Agro Logistics',
+      contactName: 'Harish Gowda',
+      email: 'harish@malnadagro.com',
+      phone: '+91 97312 88901',
+      division: 'SaaS Products',
+      stage: 'Won',
+      estimatedValueInr: 540000,
+      owner: 'Aarav Deshpande',
+      followUpDate: '2027-01-10',
+      sourceEnquiryId: '',
+      notes: 'Annual TekFlow Ops pilot contract signed.',
+      updatedAt: '2026-12-26T11:00:00.000Z',
+    },
+  ];
+
+  const media = [
+    {
+      id: 'med-tekhood-logo',
+      name: 'UK TekHood Official Emblem',
+      url: '/images/uk-tekhood-logo.jpg',
+      storagePath: '',
+      alt: 'UK TekHood Private Limited Official Emblem',
+      category: 'Brand Logo',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'About Badge, Favicon & Brand Showcase',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-tekhood-mark',
+      name: 'UK TekHood Crest Mark',
+      url: '/images/uk-tekhood-mark.png',
+      storagePath: '',
+      alt: 'UK TekHood Logo Mark',
+      category: 'Brand Logo',
+      mimeType: 'image/png',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Navbar & Footer Primary Lockup',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-rentserve-logo',
+      name: 'UK RentServe Platform Logo',
+      url: '/images/uk-rentserve-logo.png',
+      storagePath: '',
+      alt: 'UK RentServe — North Karnataka logo',
+      category: 'Product Visual',
+      mimeType: 'image/png',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Products, Digital Platforms & Demo Frame',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+  ];
+
+  const seoMetadata = [
+    {
+      path: '/',
+      label: 'Home Page',
+      title: 'Smart Software. Smarter Business.',
+      description: `${COMPANY.legalName} (${COMPANY.region}) — Enterprise ERP suites, SaaS products, mobile apps, IT services, and digital platforms including UK RentServe.`,
+      keywords: 'UK TekHood, Karnataka ERP software, SaaS products India, UK RentServe, Hubballi IT company',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/about',
+      label: 'About Us',
+      title: 'About Us',
+      description:
+        'Learn about UK TekHood Pvt Ltd — a Karnataka-headquartered technology company operating across IT Services, ERP Suites, SaaS Products, and Digital Platforms.',
+      keywords: 'About UK TekHood, Karnataka technology network, Hubballi Bengaluru software',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/it-services',
+      label: 'IT Services & ERP',
+      title: 'IT Services & ERP Engineering',
+      description:
+        'Industry ERP suites, custom enterprise software development, cloud migration, and local technical support across Karnataka by UK TekHood Pvt Ltd.',
+      keywords: 'Jewellery ERP, Hospital ERP, School ERP, Supermarket POS, Cloud Modernization',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/saas-products',
+      label: 'SaaS Products',
+      title: 'SaaS Products Engineering',
+      description:
+        'Multi-tenant B2B SaaS architecture, subscription billing engines, RBAC identity systems, and proprietary SaaS suites from UK TekHood Pvt Ltd.',
+      keywords: 'Multi-tenant SaaS, TekFlow Ops, PostgreSQL RLS, B2B SaaS Karnataka',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/digital-platforms',
+      label: 'Digital Platforms',
+      title: 'Digital Platforms & Marketplaces',
+      description:
+        'Two-sided service marketplaces, regional commerce networks, and verified platform infrastructure built by UK TekHood Pvt Ltd.',
+      keywords: 'UK RentServe, digital marketplaces, regional rental platform, North Karnataka',
+      ogImage: '/images/uk-rentserve-logo.png',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/products',
+      label: 'Products Ecosystem',
+      title: 'Products Ecosystem',
+      description:
+        'Explore UK TekHood Pvt Ltd’s product portfolio—featuring our live production platform UK RentServe alongside upcoming SaaS and commerce systems.',
+      keywords: 'UK RentServe, TekFlow Ops, TekGrid Commerce Core',
+      ogImage: '/images/uk-rentserve-logo.png',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/case-studies',
+      label: 'Case Studies',
+      title: 'Case Studies',
+      description:
+        'Architectural case studies across UK TekHood Pvt Ltd’s Digital Platforms, SaaS Products, IT Services, and Cloud Systems divisions.',
+      keywords: 'software architecture case studies, cloud migration, PWA offline sync',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/insights',
+      label: 'Insights & Announcements',
+      title: 'Insights, Blogs & Announcements',
+      description:
+        'Engineering essays, SaaS architecture deep-dives, company announcements, and digital platform perspectives from UK TekHood Pvt Ltd.',
+      keywords: 'UK TekHood blog, company announcements, engineering journal',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/careers',
+      label: 'Careers',
+      title: 'Careers',
+      description:
+        'Build enterprise IT systems, SaaS suites, and regional digital platforms with UK TekHood Pvt Ltd.',
+      keywords: 'UK TekHood careers, software engineering jobs Hubballi Karnataka',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/contact',
+      label: 'Contact & Enquiry',
+      title: 'Contact Us',
+      description:
+        'Contact UK TekHood Pvt Ltd (Karnataka, India) for ERP Suites, IT Services, SaaS Products, Mobile Apps, or UK RentServe partnerships.',
+      keywords: 'contact UK TekHood, ERP demo Karnataka, business enquiry',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+    {
+      path: '/legal',
+      label: 'Legal & Privacy',
+      title: 'Privacy Policy & Terms of Service',
+      description: 'Corporate privacy policy, data handling standards, and terms of service for UK TekHood Pvt Ltd.',
+      keywords: 'privacy policy, terms of service, DPDP compliance',
+      ogImage: '/images/uk-tekhood-logo.jpg',
+      robots: 'index, follow',
+      updatedAt: '2026-12-28',
+    },
+  ];
+
+  const websiteContent = {
+    company: { ...COMPANY },
+    hero: {
+      badgeLocation: 'Karnataka, India',
+      headlineLine1: 'Smart Software.',
+      headlineLine2: 'Smarter Business.',
+      primaryCtaLabel: 'Explore Business Solutions',
+      secondaryCtaLabel: 'Visit UK RentServe',
+    },
+    announcementBanner: {
+      enabled: true,
+      badge: 'Announcement',
+      text: 'UK RentServe expands verified partner onboarding across Belagavi & Kalaburagi.',
+      linkPath: '/insights/uk-rentserve-belagavi-kalaburagi-expansion',
+      linkLabel: 'Read Announcement',
+    },
+    vision: {
+      title: 'Our Vision',
+      body: 'To establish UK TekHood Pvt Ltd as Karnataka’s benchmark enterprise technology company—building dependable ERP suites, SaaS products, and regional digital platforms that empower businesses across India.',
+    },
+    mission: {
+      title: 'Our Mission',
+      body: 'To engineer clean, affordable, and secure software with bilingual usability and responsive local technical support—turning everyday business operations into scalable digital systems.',
+    },
+    calloutBanner: {
+      kannadaLine: 'ಇಂದೇ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ! — Let’s Build Your Digital Future!',
+      headline: 'Digitize Your Business. Simplify Your Operations. Accelerate Your Growth.',
+      ctaLabel: 'Request a Live Demo',
+    },
+    karnatakaHubs: KARNATAKA_HUBS.map((h) => ({ ...h })),
+    whyChoosePillars: WHY_CHOOSE_PILLARS.map((w) => ({ ...w })),
+    businessDivisions: BUSINESS_DIVISIONS.map((d) => ({ ...d })),
+    saasAppSolutions: SAAS_APP_SOLUTIONS.map((s) => ({ ...s })),
+    industries: INDUSTRIES.map((i) => ({ ...i })),
+    deliveryProcess: DELIVERY_PROCESS.map((p) => ({ ...p })),
+    techEcosystem: TECH_ECOSYSTEM.map((t) => ({ ...t })),
+  };
+
+  const auditLog = [
+    {
+      id: 'AUD-1001',
+      timestamp: '2026-12-30T08:00:00.000Z',
+      actorEmail: 'admin@uktekhood.in',
+      actorRole: 'super_admin',
+      action: 'SYSTEM_INIT',
+      module: 'security-audit',
+      summary: 'Initialized dynamic CMS registry with verified UK TekHood corporate baseline.',
+    },
+    {
+      id: 'AUD-1002',
+      timestamp: '2026-12-30T09:15:00.000Z',
+      actorEmail: 'editor@uktekhood.in',
+      actorRole: 'content_editor',
+      action: 'PUBLISH',
+      module: 'blogs-announcements',
+      summary: 'Pinned announcement: UK RentServe Expands Verified Partner Onboarding Across Belagavi & Kalaburagi.',
+    },
+  ];
+
+  return {
+    schemaVersion: CMS_SCHEMA_VERSION,
+    services,
+    saasProducts,
+    digitalPlatforms,
+    caseStudies,
+    insights,
+    careers,
+    jobApplications,
+    enquiries,
+    leads,
+    media,
+    seoMetadata,
+    websiteContent,
+    auditLog,
+  };
+}
+
+function loadInitialState() {
+  const seed = createSeedState();
+  try {
+    const raw = localStorage.getItem(CMS_STORAGE_KEY);
+    if (!raw) return seed;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== CMS_SCHEMA_VERSION) {
+      return seed;
+    }
+    return {
+      ...seed,
+      ...parsed,
+      websiteContent: {
+        ...seed.websiteContent,
+        ...(parsed.websiteContent || {}),
+        company: {
+          ...seed.websiteContent.company,
+          ...(parsed.websiteContent?.company || {}),
+        },
+        hero: {
+          ...seed.websiteContent.hero,
+          ...(parsed.websiteContent?.hero || {}),
+        },
+        announcementBanner: {
+          ...seed.websiteContent.announcementBanner,
+          ...(parsed.websiteContent?.announcementBanner || {}),
+        },
+        vision: {
+          ...seed.websiteContent.vision,
+          ...(parsed.websiteContent?.vision || {}),
+        },
+        mission: {
+          ...seed.websiteContent.mission,
+          ...(parsed.websiteContent?.mission || {}),
+        },
+        calloutBanner: {
+          ...seed.websiteContent.calloutBanner,
+          ...(parsed.websiteContent?.calloutBanner || {}),
+        },
+      },
+    };
+  } catch {
+    return seed;
+  }
+}
+
+const SiteDataContext = createContext(null);
+
+export function SiteDataProvider({ children }) {
+  const [state, setState] = useState(loadInitialState);
+  const [dbStatus, setDbStatus] = useState(isSupabaseConfigured ? 'checking' : 'offline');
+  const [dbError, setDbError] = useState('');
+  const [adminProfiles, setAdminProfiles] = useState([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage quota exceeded or unavailable; in-memory state remains active
+    }
+  }, [state]);
+
+  const refreshFromSupabase = useCallback(async ({ includeProtected = false } = {}) => {
+    if (!isSupabaseConfigured) {
+      setDbStatus('offline');
+      return;
+    }
+    try {
+      const pub = await fetchPublicSnapshot();
+      if (pub.status === 'schema_missing') {
+        setDbStatus('schema_missing');
+        setDbError(pub.error || 'Tables not found.');
+        return;
+      }
+      if (pub.status === 'error') {
+        setDbStatus('error');
+        setDbError(pub.error || 'Could not reach Supabase.');
+        return;
+      }
+
+      setDbError('');
+      if (pub.status === 'connected_empty') {
+        setDbStatus('connected_empty');
+      } else if (pub.status === 'connected_seeded' && pub.data) {
+        setDbStatus('connected_seeded');
+        setState((prev) => ({
+          ...prev,
+          services: pub.data.services.length ? pub.data.services : prev.services,
+          saasProducts: pub.data.saasProducts.length ? pub.data.saasProducts : prev.saasProducts,
+          digitalPlatforms: pub.data.digitalPlatforms.length
+            ? pub.data.digitalPlatforms
+            : prev.digitalPlatforms,
+          caseStudies: pub.data.caseStudies.length ? pub.data.caseStudies : prev.caseStudies,
+          insights: pub.data.insights.length ? pub.data.insights : prev.insights,
+          careers: pub.data.careers.length ? pub.data.careers : prev.careers,
+          media: pub.data.media.length ? pub.data.media : prev.media,
+          seoMetadata: pub.data.seoMetadata.length ? pub.data.seoMetadata : prev.seoMetadata,
+          websiteContent: {
+            ...prev.websiteContent,
+            ...(pub.data.websiteContentPatch || {}),
+          },
+        }));
+      }
+
+      if (includeProtected) {
+        const priv = await fetchProtectedAdminSnapshot();
+        if (priv) {
+          setState((prev) => ({
+            ...prev,
+            enquiries: priv.enquiries !== null ? priv.enquiries : prev.enquiries,
+            leads: priv.leads !== null ? priv.leads : prev.leads,
+            jobApplications:
+              priv.jobApplications !== null ? priv.jobApplications : prev.jobApplications,
+            auditLog: priv.auditLog !== null && priv.auditLog.length ? priv.auditLog : prev.auditLog,
+          }));
+          if (priv.adminProfiles) {
+            setAdminProfiles(priv.adminProfiles);
+          }
+        }
+      }
+    } catch (err) {
+      setDbStatus('error');
+      setDbError(err?.message || 'Supabase sync error');
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshFromSupabase({ includeProtected: false });
+  }, [refreshFromSupabase]);
+
+  const appendAudit = useCallback((prevLog, actor, action, module, summary) => {
+    const entry = {
+      id: `AUD-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 5)}`,
+      timestamp: new Date().toISOString(),
+      actorEmail: actor?.email || 'public-visitor',
+      actorRole: actor?.role || 'public',
+      action,
+      module,
+      summary: sanitizeText(summary, 300),
+    };
+    if (isSupabaseConfigured && supabase && actor?.authSource === 'supabase') {
+      supabase.from('audit_logs').insert(mappers.auditToRow(entry)).then(() => {});
+    }
+    return [entry, ...(prevLog || [])].slice(0, 150);
+  }, []);
+
+  const syncWrite = useCallback(
+    (promise) => {
+      if (!isSupabaseConfigured || !supabase) return;
+      Promise.resolve(promise)
+        .then(({ error }) => {
+          if (error && !isSchemaMissingErrorSafe(error)) {
+            setDbError(error.message);
+          }
+        })
+        .catch(() => {});
+    },
+    []
+  );
+
+  // Generic collection upserts/deletes
+  const upsertService = useCallback(
+    (item, actor) => {
+      const id = item.id || `svc-${slugify(item.title)}`;
+      const cleanItem = {
+        ...item,
+        id,
+        title: sanitizeText(item.title, 140),
+        tag: sanitizeText(item.tag, 60),
+        summary: sanitizeText(item.summary, 600),
+        highlights: Array.isArray(item.highlights)
+          ? item.highlights.map((h) => sanitizeText(h, 140)).filter(Boolean)
+          : [],
+      };
+      setState((prev) => {
+        const exists = prev.services.some((s) => s.id === id);
+        const services = exists
+          ? prev.services.map((s) => (s.id === id ? cleanItem : s))
+          : [...prev.services, cleanItem];
+        if (supabase && actor?.authSource === 'supabase') {
+          const idx = services.findIndex((s) => s.id === id);
+          syncWrite(supabase.from('services').upsert(mappers.serviceToRow(cleanItem, Math.max(0, idx))));
+        }
+        return {
+          ...prev,
+          services,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'services',
+            `${exists ? 'Updated' : 'Created'} service "${cleanItem.title}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteService = useCallback(
+    (id, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('services').delete().eq('id', id));
+      }
+      setState((prev) => {
+        const target = prev.services.find((s) => s.id === id);
+        return {
+          ...prev,
+          services: prev.services.filter((s) => s.id !== id),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'services',
+            `Removed service "${target?.title || id}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertProduct = useCallback(
+    (collectionKey, item, actor) => {
+      const slug = item.slug ? slugify(item.slug) : slugify(item.name);
+      const catalogType = collectionKey === 'saasProducts' ? 'saas' : 'platform';
+      const cleanItem = {
+        ...item,
+        slug,
+        name: sanitizeText(item.name, 120),
+        subtitle: sanitizeText(item.subtitle, 180),
+        tagline: sanitizeText(item.tagline, 320),
+        overview: sanitizeText(item.overview, 1400),
+        logoPath: item.logoPath ? sanitizeSafeUrl(item.logoPath, { allowDataImage: true }) || null : null,
+        links: {
+          website: item.links?.website ? sanitizeSafeUrl(item.links.website) || null : null,
+          websiteLabel: sanitizeText(item.links?.websiteLabel || 'Learn More', 80),
+          enquiryContext: sanitizeText(item.links?.enquiryContext || `${item.name} Enquiry`, 120),
+        },
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('products').upsert(mappers.productToRow(cleanItem, catalogType)));
+      }
+      setState((prev) => {
+        const list = prev[collectionKey] || [];
+        const exists = list.some((p) => p.slug === slug);
+        const nextList = exists ? list.map((p) => (p.slug === slug ? cleanItem : p)) : [...list, cleanItem];
+        const moduleName = collectionKey === 'saasProducts' ? 'saas-products' : 'digital-platforms';
+        return {
+          ...prev,
+          [collectionKey]: nextList,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            moduleName,
+            `${exists ? 'Updated' : 'Created'} ${collectionKey === 'saasProducts' ? 'SaaS product' : 'digital platform'} "${cleanItem.name}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteProduct = useCallback(
+    (collectionKey, slug, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('products').delete().eq('slug', slug));
+      }
+      setState((prev) => {
+        const list = prev[collectionKey] || [];
+        const target = list.find((p) => p.slug === slug);
+        const moduleName = collectionKey === 'saasProducts' ? 'saas-products' : 'digital-platforms';
+        return {
+          ...prev,
+          [collectionKey]: list.filter((p) => p.slug !== slug),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            moduleName,
+            `Removed "${target?.name || slug}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertCaseStudy = useCallback(
+    (item, actor) => {
+      const slug = item.slug ? slugify(item.slug) : slugify(item.title);
+      const cleanItem = {
+        ...item,
+        id: slug,
+        slug,
+        title: sanitizeText(item.title, 180),
+        summary: sanitizeText(item.summary, 600),
+        challenge: sanitizeText(item.challenge, 800),
+        solution: sanitizeText(item.solution, 800),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('case_studies').upsert(mappers.caseStudyToRow(cleanItem)));
+      }
+      setState((prev) => {
+        const exists = prev.caseStudies.some((c) => c.slug === slug);
+        const caseStudies = exists
+          ? prev.caseStudies.map((c) => (c.slug === slug ? cleanItem : c))
+          : [cleanItem, ...prev.caseStudies];
+        return {
+          ...prev,
+          caseStudies,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'case-studies',
+            `${exists ? 'Updated' : 'Published'} case study "${cleanItem.title}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteCaseStudy = useCallback(
+    (slug, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('case_studies').delete().eq('slug', slug));
+      }
+      setState((prev) => {
+        const target = prev.caseStudies.find((c) => c.slug === slug);
+        return {
+          ...prev,
+          caseStudies: prev.caseStudies.filter((c) => c.slug !== slug),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'case-studies',
+            `Removed case study "${target?.title || slug}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertInsight = useCallback(
+    (item, actor) => {
+      const slug = item.slug ? slugify(item.slug) : slugify(item.title);
+      const cleanItem = {
+        ...item,
+        id: slug,
+        slug,
+        title: sanitizeText(item.title, 200),
+        excerpt: sanitizeText(item.excerpt, 500),
+        author: sanitizeText(item.author || 'UK TekHood Editorial Desk', 100),
+        content: Array.isArray(item.content)
+          ? item.content.map((p) => sanitizeText(p, 2000)).filter(Boolean)
+          : [],
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('insights').upsert(mappers.insightToRow(cleanItem)));
+      }
+      setState((prev) => {
+        const exists = prev.insights.some((i) => i.slug === slug);
+        const insights = exists
+          ? prev.insights.map((i) => (i.slug === slug ? cleanItem : i))
+          : [cleanItem, ...prev.insights];
+        return {
+          ...prev,
+          insights,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'blogs-announcements',
+            `${exists ? 'Updated' : 'Created'} ${cleanItem.kind || 'blog'} "${cleanItem.title}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteInsight = useCallback(
+    (slug, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('insights').delete().eq('slug', slug));
+      }
+      setState((prev) => {
+        const target = prev.insights.find((i) => i.slug === slug);
+        return {
+          ...prev,
+          insights: prev.insights.filter((i) => i.slug !== slug),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'blogs-announcements',
+            `Deleted post "${target?.title || slug}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertCareer = useCallback(
+    (item, actor) => {
+      const id = item.id || `role-${slugify(item.title)}`;
+      const cleanItem = {
+        ...item,
+        id,
+        title: sanitizeText(item.title, 140),
+        summary: sanitizeText(item.summary, 600),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('careers').upsert(mappers.careerToRow(cleanItem)));
+      }
+      setState((prev) => {
+        const exists = prev.careers.some((c) => c.id === id);
+        const careers = exists
+          ? prev.careers.map((c) => (c.id === id ? cleanItem : c))
+          : [cleanItem, ...prev.careers];
+        return {
+          ...prev,
+          careers,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'careers',
+            `${exists ? 'Updated' : 'Created'} role "${cleanItem.title}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteCareer = useCallback(
+    (id, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('careers').delete().eq('id', id));
+      }
+      setState((prev) => {
+        const target = prev.careers.find((c) => c.id === id);
+        return {
+          ...prev,
+          careers: prev.careers.filter((c) => c.id !== id),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'careers',
+            `Removed role "${target?.title || id}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const submitJobApplication = useCallback(
+    (payload) => {
+      const id = `APP-${Date.now().toString().slice(-4)}`;
+      const record = {
+        id,
+        roleTitle: sanitizeText(payload.roleTitle, 140),
+        name: sanitizeText(payload.name, 120),
+        email: sanitizeText(payload.email, 140),
+        portfolio: sanitizeSafeUrl(payload.portfolio) || '',
+        note: sanitizeText(payload.note, 1000),
+        status: 'New',
+        submittedAt: new Date().toISOString(),
+      };
+      if (supabase) {
+        syncWrite(supabase.from('job_applications').insert(mappers.appToRow(record)));
+      }
+      setState((prev) => ({
+        ...prev,
+        jobApplications: [record, ...prev.jobApplications],
+      }));
+      return id;
+    },
+    [syncWrite]
+  );
+
+  const updateJobApplicationStatus = useCallback(
+    (id, status, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('job_applications').update({ status }).eq('id', id));
+      }
+      setState((prev) => ({
+        ...prev,
+        jobApplications: prev.jobApplications.map((a) => (a.id === id ? { ...a, status } : a)),
+        auditLog: appendAudit(
+          prev.auditLog,
+          actor,
+          'STATUS_CHANGE',
+          'careers',
+          `Updated application ${id} status to ${status}`
+        ),
+      }));
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const submitEnquiry = useCallback(
+    (payload) => {
+      const id = `UKT-${Date.now().toString().slice(-6)}`;
+      const record = {
+        id,
+        fullName: sanitizeText(payload.fullName, 120),
+        workEmail: sanitizeText(payload.workEmail, 140),
+        organization: sanitizeText(payload.organization || 'Direct Prospect', 140),
+        division: sanitizeText(payload.division || 'IT Services', 80),
+        projectScope: sanitizeText(payload.projectScope, 2000),
+        status: 'New',
+        priority: 'Normal',
+        notes: '',
+        createdAt: new Date().toISOString(),
+      };
+      if (supabase) {
+        syncWrite(supabase.from('business_enquiries').insert(mappers.enquiryToRow(record)));
+      }
+      setState((prev) => ({
+        ...prev,
+        enquiries: [record, ...prev.enquiries],
+      }));
+      return record;
+    },
+    [syncWrite]
+  );
+
+  const updateEnquiry = useCallback(
+    (id, patch, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('business_enquiries').update(patch).eq('id', id));
+      }
+      setState((prev) => ({
+        ...prev,
+        enquiries: prev.enquiries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        auditLog: appendAudit(
+          prev.auditLog,
+          actor,
+          'UPDATE',
+          'enquiries',
+          `Updated enquiry ${id}${patch.status ? ` (${patch.status})` : ''}`
+        ),
+      }));
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteEnquiry = useCallback(
+    (id, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('business_enquiries').delete().eq('id', id));
+      }
+      setState((prev) => ({
+        ...prev,
+        enquiries: prev.enquiries.filter((e) => e.id !== id),
+        auditLog: appendAudit(prev.auditLog, actor, 'DELETE', 'enquiries', `Deleted enquiry ${id}`),
+      }));
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const convertEnquiryToLead = useCallback(
+    (enquiry, actor) => {
+      const leadId = `LEAD-${Date.now().toString().slice(-4)}`;
+      const newLead = {
+        id: leadId,
+        company: enquiry.organization || enquiry.fullName,
+        contactName: enquiry.fullName,
+        email: enquiry.workEmail,
+        phone: '',
+        division: enquiry.division,
+        stage: 'Qualified',
+        estimatedValueInr: 250000,
+        owner: actor?.name || 'Aarav Deshpande',
+        followUpDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
+        sourceEnquiryId: enquiry.id,
+        notes: enquiry.projectScope,
+        updatedAt: new Date().toISOString(),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('customer_leads').upsert(mappers.leadToRow(newLead)));
+        syncWrite(supabase.from('business_enquiries').update({ status: 'Converted' }).eq('id', enquiry.id));
+      }
+      setState((prev) => {
+        const alreadyConverted = prev.leads.some((l) => l.sourceEnquiryId === enquiry.id);
+        if (alreadyConverted) return prev;
+        return {
+          ...prev,
+          leads: [newLead, ...prev.leads],
+          enquiries: prev.enquiries.map((e) =>
+            e.id === enquiry.id ? { ...e, status: 'Converted' } : e
+          ),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'CONVERT_LEAD',
+            'leads',
+            `Converted enquiry ${enquiry.id} into CRM Lead ${leadId}`
+          ),
+        };
+      });
+      return leadId;
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertLead = useCallback(
+    (lead, actor) => {
+      const id = lead.id || `LEAD-${Date.now().toString().slice(-4)}`;
+      const cleanLead = {
+        ...lead,
+        id,
+        company: sanitizeText(lead.company, 140),
+        contactName: sanitizeText(lead.contactName, 120),
+        email: sanitizeText(lead.email, 140),
+        estimatedValueInr: Math.max(0, Number(lead.estimatedValueInr) || 0),
+        notes: sanitizeText(lead.notes, 1000),
+        updatedAt: new Date().toISOString(),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('customer_leads').upsert(mappers.leadToRow(cleanLead)));
+      }
+      setState((prev) => {
+        const exists = prev.leads.some((l) => l.id === id);
+        const leads = exists
+          ? prev.leads.map((l) => (l.id === id ? cleanLead : l))
+          : [cleanLead, ...prev.leads];
+        return {
+          ...prev,
+          leads,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'leads',
+            `${exists ? 'Updated' : 'Created'} CRM lead "${cleanLead.company}" (${cleanLead.stage})`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteLead = useCallback(
+    (id, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('customer_leads').delete().eq('id', id));
+      }
+      setState((prev) => {
+        const target = prev.leads.find((l) => l.id === id);
+        return {
+          ...prev,
+          leads: prev.leads.filter((l) => l.id !== id),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'leads',
+            `Deleted lead "${target?.company || id}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertMedia = useCallback(
+    (item, actor) => {
+      const safeUrl = sanitizeSafeUrl(item.url, { allowDataImage: true });
+      if (!safeUrl) return false;
+      const id = item.id || `med-${Date.now().toString(36)}`;
+      const cleanMedia = {
+        ...item,
+        id,
+        name: sanitizeText(item.name, 120),
+        url: safeUrl,
+        storagePath: item.storagePath || '',
+        alt: sanitizeText(item.alt, 200),
+        usage: sanitizeText(item.usage, 140),
+        createdAt: item.createdAt || new Date().toISOString(),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('website_media').upsert(mappers.mediaToRow(cleanMedia)));
+      }
+      setState((prev) => {
+        const exists = prev.media.some((m) => m.id === id);
+        const media = exists
+          ? prev.media.map((m) => (m.id === id ? cleanMedia : m))
+          : [cleanMedia, ...prev.media];
+        return {
+          ...prev,
+          media,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'UPLOAD',
+            'media',
+            `${exists ? 'Updated' : 'Added'} media asset "${cleanMedia.name}"`
+          ),
+        };
+      });
+      return true;
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const deleteMedia = useCallback(
+    (id, actor) => {
+      setState((prev) => {
+        const target = prev.media.find((m) => m.id === id);
+        if (supabase && actor?.authSource === 'supabase') {
+          syncWrite(supabase.from('website_media').delete().eq('id', id));
+          if (target?.storagePath) {
+            supabase.storage.from('site-media').remove([target.storagePath]).catch(() => {});
+          }
+        }
+        return {
+          ...prev,
+          media: prev.media.filter((m) => m.id !== id),
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            'DELETE',
+            'media',
+            `Removed media asset "${target?.name || id}"`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const upsertSeo = useCallback(
+    (entry, actor) => {
+      const clean = {
+        ...entry,
+        path: entry.path.startsWith('/') ? entry.path : `/${entry.path}`,
+        label: sanitizeText(entry.label, 80),
+        title: sanitizeText(entry.title, 120),
+        description: sanitizeText(entry.description, 320),
+        keywords: sanitizeText(entry.keywords, 300),
+        ogImage: sanitizeSafeUrl(entry.ogImage, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
+        updatedAt: new Date().toISOString().slice(0, 10),
+      };
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(supabase.from('seo_metadata').upsert(mappers.seoToRow(clean)));
+      }
+      setState((prev) => {
+        const exists = prev.seoMetadata.some((s) => s.path === clean.path);
+        const seoMetadata = exists
+          ? prev.seoMetadata.map((s) => (s.path === clean.path ? clean : s))
+          : [...prev.seoMetadata, clean];
+        return {
+          ...prev,
+          seoMetadata,
+          auditLog: appendAudit(
+            prev.auditLog,
+            actor,
+            exists ? 'UPDATE' : 'CREATE',
+            'seo',
+            `Updated SEO metadata for route ${clean.path}`
+          ),
+        };
+      });
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const updateWebsiteContent = useCallback(
+    (sectionKey, nextValue, actor) => {
+      if (supabase && actor?.authSource === 'supabase') {
+        syncWrite(
+          supabase.from('website_content').upsert({
+            section_key: sectionKey,
+            payload: nextValue,
+            updated_at: new Date().toISOString(),
+          })
+        );
+      }
+      setState((prev) => ({
+        ...prev,
+        websiteContent: {
+          ...prev.websiteContent,
+          [sectionKey]: nextValue,
+        },
+        auditLog: appendAudit(
+          prev.auditLog,
+          actor,
+          'UPDATE',
+          'content',
+          `Updated website content section "${sectionKey}"`
+        ),
+      }));
+    },
+    [appendAudit, syncWrite]
+  );
+
+  const recordSecurityEvent = useCallback(
+    (actor, action, summary) => {
+      setState((prev) => ({
+        ...prev,
+        auditLog: appendAudit(prev.auditLog, actor, action, 'security-audit', summary),
+      }));
+    },
+    [appendAudit]
+  );
+
+  const seedSupabaseNow = useCallback(
+    async (actor) => {
+      const res = await seedDatabaseFromState(state);
+      if (res.ok) {
+        setDbStatus('connected_seeded');
+        setDbError('');
+        recordSecurityEvent(actor, 'DB_SEED', 'Seeded initial UK TekHood CMS tables in Supabase.');
+        await refreshFromSupabase({ includeProtected: true });
+      } else {
+        setDbError(res.error || 'Failed to seed database.');
+      }
+      return res;
+    },
+    [state, recordSecurityEvent, refreshFromSupabase]
+  );
+
+  const updateOperatorRole = useCallback(
+    async (userId, nextRole, actor) => {
+      if (!supabase) return { ok: false, error: 'Supabase not configured' };
+      const { error } = await supabase
+        .from('admin_profiles')
+        .update({ role: nextRole })
+        .eq('user_id', userId);
+      if (error) return { ok: false, error: error.message };
+      setAdminProfiles((prev) =>
+        prev.map((p) => (p.user_id === userId ? { ...p, role: nextRole } : p))
+      );
+      recordSecurityEvent(actor, 'RBAC_UPDATE', `Updated operator ${userId} role to ${nextRole}.`);
+      return { ok: true };
+    },
+    [recordSecurityEvent]
+  );
+
+  const exportBackupJson = useCallback(
+    (actor) => {
+      setState((prev) => ({
+        ...prev,
+        auditLog: appendAudit(
+          prev.auditLog,
+          actor,
+          'EXPORT',
+          'security-audit',
+          'Exported full CMS JSON snapshot.'
+        ),
+      }));
+      return JSON.stringify(state, null, 2);
+    },
+    [appendAudit, state]
+  );
+
+  const importBackupJson = useCallback(
+    async (rawJson, actor) => {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.services) || !parsed.websiteContent) {
+          return { ok: false, error: 'Invalid UK TekHood CMS snapshot structure.' };
+        }
+        const seed = createSeedState();
+        const nextState = {
+          ...seed,
+          ...parsed,
+          schemaVersion: CMS_SCHEMA_VERSION,
+          auditLog: appendAudit(
+            parsed.auditLog || [],
+            actor,
+            'IMPORT',
+            'security-audit',
+            'Restored CMS data from JSON backup snapshot.'
+          ),
+        };
+        setState(nextState);
+        if (isSupabaseConfigured && actor?.authSource === 'supabase') {
+          await seedDatabaseFromState(nextState);
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Could not parse JSON backup file.' };
+      }
+    },
+    [appendAudit]
+  );
+
+  const resetToFactoryDefaults = useCallback(
+    async (actor) => {
+      const seed = createSeedState();
+      const nextState = {
+        ...seed,
+        auditLog: appendAudit(
+          seed.auditLog,
+          actor,
+          'RESET',
+          'security-audit',
+          'Reset all CMS content and registries to factory defaults.'
+        ),
+      };
+      setState(nextState);
+      if (isSupabaseConfigured && actor?.authSource === 'supabase') {
+        await seedDatabaseFromState(nextState);
+      }
+    },
+    [appendAudit]
+  );
+
+  // Derived active lists consumed by public pages
+  const activeServices = useMemo(
+    () => state.services.filter((s) => s.active !== false),
+    [state.services]
+  );
+  const activeErpSuites = useMemo(
+    () => activeServices.filter((s) => s.category === 'ERP Suite'),
+    [activeServices]
+  );
+  const activeItServiceDomains = useMemo(
+    () => activeServices.filter((s) => s.category !== 'ERP Suite'),
+    [activeServices]
+  );
+  const activeProducts = useMemo(
+    () => [...state.digitalPlatforms, ...state.saasProducts].filter((p) => p.active !== false),
+    [state.digitalPlatforms, state.saasProducts]
+  );
+  const publishedCaseStudies = useMemo(
+    () => state.caseStudies.filter((c) => c.status !== 'draft'),
+    [state.caseStudies]
+  );
+  const publishedInsights = useMemo(
+    () => state.insights.filter((i) => i.status !== 'draft'),
+    [state.insights]
+  );
+  const openCareers = useMemo(
+    () => state.careers.filter((r) => r.status === 'open'),
+    [state.careers]
+  );
+
+  const value = useMemo(
+    () => ({
+      ...state,
+      dbStatus,
+      dbError,
+      isSupabaseConfigured,
+      adminProfiles,
+      refreshFromSupabase,
+      seedSupabaseNow,
+      updateOperatorRole,
+      activeServices,
+      activeErpSuites,
+      activeItServiceDomains,
+      activeProducts,
+      publishedCaseStudies,
+      publishedInsights,
+      openCareers,
+      upsertService,
+      deleteService,
+      upsertProduct,
+      deleteProduct,
+      upsertCaseStudy,
+      deleteCaseStudy,
+      upsertInsight,
+      deleteInsight,
+      upsertCareer,
+      deleteCareer,
+      submitJobApplication,
+      updateJobApplicationStatus,
+      submitEnquiry,
+      updateEnquiry,
+      deleteEnquiry,
+      convertEnquiryToLead,
+      upsertLead,
+      deleteLead,
+      upsertMedia,
+      deleteMedia,
+      upsertSeo,
+      updateWebsiteContent,
+      recordSecurityEvent,
+      exportBackupJson,
+      importBackupJson,
+      resetToFactoryDefaults,
+    }),
+    [
+      state,
+      dbStatus,
+      dbError,
+      adminProfiles,
+      refreshFromSupabase,
+      seedSupabaseNow,
+      updateOperatorRole,
+      activeServices,
+      activeErpSuites,
+      activeItServiceDomains,
+      activeProducts,
+      publishedCaseStudies,
+      publishedInsights,
+      openCareers,
+      upsertService,
+      deleteService,
+      upsertProduct,
+      deleteProduct,
+      upsertCaseStudy,
+      deleteCaseStudy,
+      upsertInsight,
+      deleteInsight,
+      upsertCareer,
+      deleteCareer,
+      submitJobApplication,
+      updateJobApplicationStatus,
+      submitEnquiry,
+      updateEnquiry,
+      deleteEnquiry,
+      convertEnquiryToLead,
+      upsertLead,
+      deleteLead,
+      upsertMedia,
+      deleteMedia,
+      upsertSeo,
+      updateWebsiteContent,
+      recordSecurityEvent,
+      exportBackupJson,
+      importBackupJson,
+      resetToFactoryDefaults,
+    ]
+  );
+
+  return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;
+}
+
+function isSchemaMissingErrorSafe(error) {
+  const code = String(error?.code || '');
+  return code === '42P01' || code === 'PGRST205';
+}
+
+export function useSiteData() {
+  const ctx = useContext(SiteDataContext);
+  if (!ctx) {
+    throw new Error('useSiteData must be used inside <SiteDataProvider>');
+  }
+  return ctx;
+}

@@ -1,0 +1,143 @@
+import React, { useState } from 'react';
+import { CheckCircle2, MapPin, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+
+/**
+ * Interactive application frame demonstrating a UK TekHood product's real workflow UI.
+ */
+export default function ProductDemoFrame({ product }) {
+  const presets = product?.demoPresets || [];
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [selectedItemIdx, setSelectedItemIdx] = useState(0);
+
+  if (!presets.length) return null;
+  const activePreset = presets[activeTabIdx] || presets[0];
+  const activeItem = activePreset.sampleItems[selectedItemIdx] || activePreset.sampleItems[0];
+
+  return (
+    <div className="rounded-2xl border border-[#E2DDD4] bg-[#FFFFFF] shadow-lg overflow-hidden">
+      {/* Window Chrome */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DDD4] bg-[#FAF8F4] px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C8102E]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5A623]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#1E2B3E]/30" />
+          </div>
+          {product.logoPath ? (
+            <img
+              src={product.logoPath}
+              alt={`${product.name} interface preview`}
+              className="h-6 w-auto object-contain mix-blend-multiply"
+            />
+          ) : (
+            <span className="font-display text-sm font-bold text-[#0C131F]">
+              {product.name}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 text-xs font-medium text-[#4C5766]">
+          <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
+          <span>{activePreset.location}</span>
+        </div>
+      </div>
+
+      {/* Mode Switcher Tabs */}
+      {presets.length > 1 && (
+        <div
+          role="tablist"
+          aria-label={`${product.name} demonstration views`}
+          className="flex flex-wrap gap-2 border-b border-[#E2DDD4] bg-white px-4 py-3"
+        >
+          {presets.map((preset, idx) => {
+            const isSelected = idx === activeTabIdx;
+            return (
+              <button
+                key={preset.id}
+                role="tab"
+                type="button"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setActiveTabIdx(idx);
+                  setSelectedItemIdx(0);
+                }}
+                className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#0C131F] text-white'
+                    : 'bg-[#F3EFE8] text-[#4C5766] hover:text-[#0C131F]'
+                }`}
+              >
+                {preset.tab}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Interactive Workspace Body */}
+      <div className="p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C8102E]">
+              Interactive Module Preview
+            </p>
+            <h4 className="font-display text-base font-bold text-[#0C131F]">
+              {activePreset.category}
+            </h4>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2DDD4] bg-[#FAF8F4] px-2.5 py-1 text-xs font-medium text-[#4C5766]">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF5A00]" />
+            Select row to inspect
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {activePreset.sampleItems.map((item, idx) => {
+            const isRowSelected = idx === selectedItemIdx;
+            return (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => setSelectedItemIdx(idx)}
+                className={`w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
+                  isRowSelected
+                    ? 'border-[#C8102E] bg-[#FAF8F4]'
+                    : 'border-[#E2DDD4] bg-white hover:border-[#0C131F]/25'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#0C131F]">{item.title}</p>
+                    <p className="mt-0.5 text-xs text-[#4C5766]">{item.meta}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#F5A623]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#8A5000]">
+                    {item.tag}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected Record Inspector */}
+        {activeItem && (
+          <div className="rounded-xl bg-[#0C131F] p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <ShieldCheck className="h-5 w-5 text-[#F5A623] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-slate-300">
+                  Selected Record State: {activeItem.tag}
+                </p>
+                <p className="text-sm font-medium text-white">{activeItem.title}</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5A623] shrink-0">
+              <CheckCircle2 className="h-4 w-4" />
+              Verified Workflow
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

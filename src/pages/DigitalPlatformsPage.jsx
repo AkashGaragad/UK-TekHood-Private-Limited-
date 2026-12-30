@@ -1,0 +1,206 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Globe, MapPin, ShieldCheck } from 'lucide-react';
+import PageMeta from '../components/common/PageMeta';
+import EnquirySection from '../components/common/EnquirySection';
+import { RevealBlock, ScrollStaggerGrid, ScrollStaggerItem } from '../components/motion/MotionPrimitives';
+import { useSiteData } from '../context/SiteDataContext';
+
+const PLATFORM_STATES = [
+  {
+    step: '01',
+    state: 'Structured Onboarding & KYC',
+    actor: 'Provider / Property Owner',
+    detail:
+      'Document verification, locality tagging, service-category mapping, and transparent rate-card setup before public visibility.',
+  },
+  {
+    step: '02',
+    state: 'Geo-Indexed Discovery',
+    actor: 'End Customer / Tenant',
+    detail:
+      'Fast regional filtering across neighborhoods, verified badge inspection, and clear upfront scope expectations.',
+  },
+  {
+    step: '03',
+    state: 'Deterministic Dispatch & Scheduling',
+    actor: 'Platform Orchestrator',
+    detail:
+      'Conflict-free appointment windows, automated status notifications, and clear escalation paths.',
+  },
+  {
+    step: '04',
+    state: 'Verified Completion & Ledger',
+    actor: 'Both Parties + Audit Log',
+    detail:
+      'Digital confirmation, payout reconciliation, and post-service accountability history.',
+  },
+];
+
+export default function DigitalPlatformsPage() {
+  const [activeState, setActiveState] = useState(0);
+  const { digitalPlatforms } = useSiteData();
+  const activePlatforms = digitalPlatforms.filter((p) => p.active !== false);
+
+  return (
+    <>
+      <PageMeta
+        title="Digital Platforms & Marketplaces"
+        description="Two-sided service marketplaces, regional commerce networks, and verified platform infrastructure built by UK TekHood Pvt Ltd."
+        path="/digital-platforms"
+      />
+
+      {/* Bright Light Hero */}
+      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-16 lg:py-24 bg-arch-grid-light border-b border-[#E7DEC9]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#F5A623]/55 bg-[#F5A623]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
+                DIV-03 · Digital Platforms Division
+              </span>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
+                High-Trust Marketplaces & Regional Digital Ecosystems.
+              </h1>
+              <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
+                We architect and operate multi-sided digital platforms that connect verified service providers, property owners, and regional consumers—exemplified by our live platform{' '}
+                <strong className="text-[#0C131F]">UK RentServe</strong>.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Link
+                  to="/products/uk-rentserve"
+                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26]"
+                >
+                  <span>Inspect UK RentServe</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#E7DEC9] bg-white p-6 text-[#0C131F] space-y-4 shadow-md">
+                <div className="flex items-center justify-between">
+                  <img
+                    src="/images/uk-rentserve-logo.png"
+                    alt="UK RentServe logo"
+                    className="h-10 w-auto object-contain mix-blend-multiply"
+                  />
+                  <span className="rounded-full bg-[#C8102E] px-3 py-1 text-xs font-semibold text-white">
+                    Live Platform
+                  </span>
+                </div>
+                <p className="text-sm text-[#4C5766] leading-relaxed">
+                  Operating across North Karnataka, UK RentServe demonstrates UK TekHood’s end-to-end platform capability—from KYC verification to regional search and dispatch.
+                </p>
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0C131F] pt-2 border-t border-[#E7DEC9]">
+                  <MapPin className="h-4 w-4 text-[#C8102E]" />
+                  <span>North Karnataka Urban & Regional Hubs</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Platform State Machine */}
+      <section className="py-16 lg:py-24 bg-[#FAF8F4]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+              Platform Orchestration Lifecycle
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+              Interactive booking-to-settlement state machine
+            </h2>
+          </div>
+
+          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {PLATFORM_STATES.map((st, idx) => {
+              const active = idx === activeState;
+              return (
+                <ScrollStaggerItem key={st.step}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveState(idx)}
+                    className={`w-full h-full text-left rounded-2xl border p-6 transition-all cursor-pointer ${
+                      active
+                        ? 'border-[#C8102E] bg-white shadow-md'
+                        : 'border-[#E7DEC9] bg-white/75 hover:bg-white'
+                    }`}
+                  >
+                    <span className="font-display text-xs font-bold tracking-widest text-[#FF5A00]">
+                      STATE {st.step}
+                    </span>
+                    <h3 className="mt-2 font-display text-lg font-bold text-[#0C131F]">
+                      {st.state}
+                    </h3>
+                    <p className="mt-1 text-xs font-medium text-[#667385]">{st.actor}</p>
+                  </button>
+                </ScrollStaggerItem>
+              );
+            })}
+          </ScrollStaggerGrid>
+
+          <div className="mt-6 rounded-2xl border border-[#E2DDD4] bg-white p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Active State {PLATFORM_STATES[activeState].step}</span>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-[#0C131F]">
+                {PLATFORM_STATES[activeState].state}
+              </h3>
+              <p className="text-sm leading-relaxed text-[#4C5766]">
+                {PLATFORM_STATES[activeState].detail}
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-lg bg-[#FAF8F4] border border-[#E2DDD4] px-4 py-3 text-xs font-semibold text-[#0C131F] shrink-0">
+              <CheckCircle2 className="h-4 w-4 text-[#FF5A00]" />
+              <span>Audited Transition</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <EnquirySection defaultDivision="Digital Platforms" />
+
+      {activePlatforms.length > 0 && (
+        <section className="py-14 bg-white border-t border-[#E2DDD4]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+                Live & Upcoming Platforms
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-[#0C131F]">
+                Digital Platform Registry
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {activePlatforms.map((platform) => (
+                <Link
+                  key={platform.slug}
+                  to={`/products/${platform.slug}`}
+                  className="rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:border-[#C8102E] transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#667385]">{platform.region || platform.division}</span>
+                      <span className="rounded-full bg-[#C8102E]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#C8102E]">
+                        {platform.status}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-[#0C131F]">{platform.name}</h3>
+                    <p className="text-sm text-[#4C5766]">{platform.tagline}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E]">
+                    <span>Inspect Platform</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
