@@ -385,15 +385,31 @@ export async function fetchPublicSnapshot() {
   };
 }
 
-export async function fetchProtectedAdminSnapshot() {
+export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
   if (!isSupabaseConfigured || !supabase) return null;
 
-  const [enqRes, leadRes, appRes, audRes, profRes] = await Promise.all([
-    supabase.from('business_enquiries').select('*').order('created_at', { ascending: false }),
-    supabase.from('customer_leads').select('*').order('updated_at', { ascending: false }),
-    supabase.from('job_applications').select('*').order('submitted_at', { ascending: false }),
-    supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(150),
-    supabase.from('admin_profiles').select('*').order('created_at', { ascending: true }),
+  const canReadCrm = role === 'super_admin' || role === 'crm_hr_manager';
+  const isSuper = role === 'super_admin';
+
+  const [enqRes, leadRes, appRes, audRes, profRes, invRes] = await Promise.all([
+    canReadCrm
+      ? supabase.from('business_enquiries').select('*').order('created_at', { ascending: false })
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadCrm
+      ? supabase.from('customer_leads').select('*').order('updated_at', { ascending: false })
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadCrm
+      ? supabase.from('job_applications').select('*').order('submitted_at', { ascending: false })
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    isSuper
+      ? supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(150)
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    isSuper
+      ? supabase.from('admin_profiles').select('*').order('created_at', { ascending: true })
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    isSuper
+      ? supabase.from('admin_invites').select('*').order('created_at', { ascending: false })
+      : Promise.resolve({ error: { message: 'restricted' } }),
   ]);
 
   return {
@@ -402,6 +418,7 @@ export async function fetchProtectedAdminSnapshot() {
     jobApplications: appRes.error ? null : (appRes.data || []).map(mappers.rowToApp),
     auditLog: audRes.error ? null : (audRes.data || []).map(mappers.rowToAudit),
     adminProfiles: profRes.error ? null : profRes.data || [],
+    adminInvites: invRes.error ? null : invRes.data || [],
   };
 }
 

@@ -11,6 +11,7 @@ import {
   MailQuestion,
   SearchCheck,
   Shield,
+  Sliders,
   TrendingUp,
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
@@ -23,6 +24,15 @@ function formatInr(amount) {
     maximumFractionDigits: 0,
   }).format(amount || 0);
 }
+
+const ROLE_SUMMARIES = {
+  super_admin:
+    'You have full administrative governance across all Services, SaaS Products, Digital Platforms, Editorial, CRM, Media, SEO, Website Copy, and Security Audit modules.',
+  content_editor:
+    'Your workspace is scoped to Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Media Library, SEO Metadata, and Website Content.',
+  crm_hr_manager:
+    'Your workspace is scoped to Business Enquiries, Customer Leads Pipeline, Career Opportunities, and Candidate Applications.',
+};
 
 export default function AdminOverview({ session, onNavigate }) {
   const {
@@ -40,6 +50,13 @@ export default function AdminOverview({ session, onNavigate }) {
     auditLog,
   } = useSiteData();
 
+  const canEnquiries = hasModuleAccess(session.role, 'enquiries');
+  const canLeads = hasModuleAccess(session.role, 'leads');
+  const canCareers = hasModuleAccess(session.role, 'careers');
+  const canBlogs = hasModuleAccess(session.role, 'blogs-announcements');
+  const canSecurity = hasModuleAccess(session.role, 'security-audit');
+  const canSeo = hasModuleAccess(session.role, 'seo');
+
   const newEnquiries = enquiries.filter((e) => e.status === 'New').length;
   const openPipelineInr = leads
     .filter((l) => l.stage !== 'Lost')
@@ -48,7 +65,7 @@ export default function AdminOverview({ session, onNavigate }) {
     .filter((l) => l.stage === 'Won')
     .reduce((sum, l) => sum + (Number(l.estimatedValueInr) || 0), 0);
 
-  const cards = [
+  const allCards = [
     {
       key: 'services',
       label: 'IT & ERP Services',
@@ -115,13 +132,32 @@ export default function AdminOverview({ session, onNavigate }) {
     },
     {
       key: 'media',
-      label: 'Media & SEO Routes',
-      value: `${media.length} / ${seoMetadata.length}`,
-      meta: 'Assets & indexed routes',
+      label: 'Website Media',
+      value: media.length,
+      meta: 'Brand & product assets',
       icon: ImageIcon,
       accent: 'bg-[#0C131F]',
     },
+    {
+      key: 'seo',
+      label: 'SEO Routes',
+      value: seoMetadata.length,
+      meta: 'Managed route metadata',
+      icon: SearchCheck,
+      accent: 'bg-[#FF5A00]',
+    },
+    {
+      key: 'content',
+      label: 'Website Content',
+      value: 'Live',
+      meta: 'Copy, hubs & banners',
+      icon: Sliders,
+      accent: 'bg-[#0C131F]',
+    },
   ];
+
+  // Strictly show ONLY KPI cards belonging to this operator's role
+  const visibleCards = allCards.filter((c) => hasModuleAccess(session.role, c.key));
 
   return (
     <div className="space-y-8">
@@ -136,12 +172,12 @@ export default function AdminOverview({ session, onNavigate }) {
             Welcome back, {session.name}
           </h2>
           <p className="text-sm text-slate-300 max-w-2xl">
-            Every change made across Services, Products, Case Studies, Blogs, Careers, Media, SEO, and Website Copy updates the live UK TekHood public portal immediately.
+            {ROLE_SUMMARIES[session.role]}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-3 shrink-0">
-          {hasModuleAccess(session.role, 'enquiries') && (
+          {canEnquiries && (
             <button
               type="button"
               onClick={() => onNavigate('enquiries')}
@@ -151,7 +187,7 @@ export default function AdminOverview({ session, onNavigate }) {
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
-          {hasModuleAccess(session.role, 'seo') && (
+          {canSeo && (
             <button
               type="button"
               onClick={() => onNavigate('seo')}
@@ -164,22 +200,16 @@ export default function AdminOverview({ session, onNavigate }) {
         </div>
       </div>
 
-      {/* KPI Grid */}
+      {/* Role-Scoped KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((card) => {
+        {visibleCards.map((card) => {
           const Icon = card.icon;
-          const allowed = hasModuleAccess(session.role, card.key);
           return (
             <button
               key={card.key}
               type="button"
-              disabled={!allowed}
-              onClick={() => allowed && onNavigate(card.key)}
-              className={`text-left rounded-2xl border border-[#E7DEC9] bg-white p-5 transition-all flex items-start justify-between gap-4 ${
-                allowed
-                  ? 'hover:border-[#C8102E] hover:shadow-sm cursor-pointer'
-                  : 'opacity-55 cursor-not-allowed'
-              }`}
+              onClick={() => onNavigate(card.key)}
+              className="text-left rounded-2xl border border-[#E7DEC9] bg-white p-5 hover:border-[#C8102E] hover:shadow-sm transition-all flex items-start justify-between gap-4 cursor-pointer"
             >
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#667385]">
@@ -200,14 +230,18 @@ export default function AdminOverview({ session, onNavigate }) {
         })}
       </div>
 
-      {/* Lower Split: Recent Enquiries + Security Audit Feed */}
+      {/* Role-Scoped Activity Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-bold text-[#0C131F]">
-              Latest Business Enquiries
-            </h3>
-            {hasModuleAccess(session.role, 'enquiries') && (
+        {canEnquiries && (
+          <div
+            className={`${
+              canSecurity || canCareers ? 'lg:col-span-7' : 'lg:col-span-12'
+            } rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+                Latest Business Enquiries
+              </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('enquiries')}
@@ -215,49 +249,50 @@ export default function AdminOverview({ session, onNavigate }) {
               >
                 Open Intake Desk →
               </button>
-            )}
-          </div>
+            </div>
 
-          <div className="space-y-3">
-            {enquiries.slice(0, 4).map((enq) => (
-              <div
-                key={enq.id}
-                className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#C8102E]">{enq.id}</span>
-                    <span className="text-sm font-bold text-[#0C131F] truncate">
-                      {enq.organization || enq.fullName}
-                    </span>
-                    <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 text-[11px] font-medium text-[#4C5766]">
-                      {enq.division}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#4C5766] line-clamp-1">{enq.projectScope}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    enq.status === 'New'
-                      ? 'bg-[#C8102E]/10 text-[#C8102E]'
-                      : enq.status === 'Converted'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-[#F5A623]/20 text-[#8A5000]'
-                  }`}
+            <div className="space-y-3">
+              {enquiries.slice(0, 4).map((enq) => (
+                <div
+                  key={enq.id}
+                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  {enq.status}
-                </span>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#C8102E]">{enq.id}</span>
+                      <span className="text-sm font-bold text-[#0C131F] truncate">
+                        {enq.organization || enq.fullName}
+                      </span>
+                      <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 text-[11px] font-medium text-[#4C5766]">
+                        {enq.division}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#4C5766] line-clamp-1">{enq.projectScope}</p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      enq.status === 'New'
+                        ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                        : enq.status === 'Converted'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-[#F5A623]/20 text-[#8A5000]'
+                    }`}
+                  >
+                    {enq.status}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-bold text-[#0C131F]">
-              Security & Audit Stream
-            </h3>
-            {hasModuleAccess(session.role, 'security-audit') && (
+        {/* For Super Admin: Audit Stream */}
+        {canSecurity && (
+          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+                Security &amp; Audit Stream
+              </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('security-audit')}
@@ -265,25 +300,113 @@ export default function AdminOverview({ session, onNavigate }) {
               >
                 Full Log →
               </button>
+            </div>
+
+            <div className="space-y-3">
+              {auditLog.slice(0, 5).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start gap-3 border-b border-[#F2ECE0] pb-3 last:border-0 last:pb-0"
+                >
+                  <CheckCircle2 className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#0C131F] leading-snug">
+                      {item.summary}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#667385]">
+                      {item.actorEmail} · {item.action} · {new Date(item.timestamp).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* For CRM & Talent Manager: Recent Candidate Applications & Leads */}
+        {!canSecurity && canCareers && (
+          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+                Recent Candidate Applications
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('careers')}
+                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+              >
+                Manage Talent →
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {jobApplications.slice(0, 4).map((app) => (
+                <div
+                  key={app.id}
+                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-3.5 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#0C131F] truncate">{app.name}</p>
+                    <p className="text-xs text-[#4C5766] truncate">{app.roleTitle}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#FAF5EC] border border-[#E7DEC9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C131F]">
+                    {app.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {canLeads && (
+              <div className="pt-2 border-t border-[#F2ECE0] flex items-center justify-between text-xs">
+                <span className="text-[#4C5766]">Active CRM Pipeline</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('leads')}
+                  className="font-bold text-[#C8102E] hover:underline cursor-pointer"
+                >
+                  {formatInr(openPipelineInr)} →
+                </button>
+              </div>
             )}
           </div>
+        )}
 
-          <div className="space-y-3">
-            {auditLog.slice(0, 5).map((item) => (
-              <div key={item.id} className="flex items-start gap-3 border-b border-[#F2ECE0] pb-3 last:border-0 last:pb-0">
-                <CheckCircle2 className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#0C131F] leading-snug">
-                    {item.summary}
+        {/* For Content & SEO Editor: Editorial & Publishing Feed */}
+        {!canEnquiries && canBlogs && (
+          <div className="lg:col-span-12 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+                Recent Editorial &amp; Company Announcements
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('blogs-announcements')}
+                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+              >
+                Open Editorial Desk →
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {insights.slice(0, 4).map((post) => (
+                <div
+                  key={post.slug}
+                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-[#C8102E] uppercase">
+                      {post.kind === 'announcement' ? 'Announcement' : post.category}
+                    </span>
+                    <span className="text-[#667385]">{post.date}</span>
+                  </div>
+                  <p className="font-display text-sm font-bold text-[#0C131F] line-clamp-1">
+                    {post.title}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#667385]">
-                    {item.actorEmail} · {item.action} · {new Date(item.timestamp).toLocaleString()}
-                  </p>
+                  <p className="text-xs text-[#4C5766] line-clamp-1">{post.excerpt}</p>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

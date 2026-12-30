@@ -54,6 +54,90 @@ create policy "Super admin manages profiles"
   using (public.has_admin_role(array['super_admin']))
   with check (public.has_admin_role(array['super_admin']));
 
+-- 1b. Pre-Authorized Operator Invites & Safe Claim RPC
+create table if not exists public.admin_invites (
+  email text primary key,
+  name text not null default 'Operator',
+  title text not null default 'Authorized Operator',
+  role text not null default 'content_editor'
+    check (role in ('super_admin', 'content_editor', 'crm_hr_manager')),
+  invited_by text default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_invites enable row level security;
+
+drop policy if exists "Super admin manages invites" on public.admin_invites;
+create policy "Super admin manages invites"
+  on public.admin_invites for all
+  to authenticated
+  using (public.has_admin_role(array['super_admin']))
+  with check (public.has_admin_role(array['super_admin']));
+
+create or replace function public.has_any_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admin_profiles);
+$$;
+
+create or replace function public.claim_admin_profile(fallback_name text default null)
+returns public.admin_profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_profile public.admin_profiles;
+  v_invite public.admin_invites;
+begin
+  if v_uid is null or v_email = '' then
+    raise exception 'Authentication required';
+  end if;
+
+  select * into v_profile from public.admin_profiles where user_id = v_uid;
+  if found then
+    return v_profile;
+  end if;
+
+  if not exists (select 1 from public.admin_profiles) then
+    insert into public.admin_profiles (user_id, email, name, title, role)
+    values (
+      v_uid,
+      v_email,
+      coalesce(nullif(trim(fallback_name), ''), split_part(v_email, '@', 1)),
+      'Principal Systems Admin',
+      'super_admin'
+    )
+    returning * into v_profile;
+    return v_profile;
+  end if;
+
+  select * into v_invite from public.admin_invites where lower(email) = v_email;
+  if found then
+    insert into public.admin_profiles (user_id, email, name, title, role)
+    values (
+      v_uid,
+      v_email,
+      coalesce(nullif(trim(v_invite.name), ''), nullif(trim(fallback_name), ''), split_part(v_email, '@', 1)),
+      coalesce(nullif(trim(v_invite.title), ''), 'Authorized Operator'),
+      v_invite.role
+    )
+    returning * into v_profile;
+
+    delete from public.admin_invites where lower(email) = v_email;
+    return v_profile;
+  end if;
+
+  raise exception 'Access denied: your email is not authorized for an admin role.';
+end;
+$$;
+
 -- 2. Services & ERP Suites
 create table if not exists public.services (
   id text primary key,
@@ -416,7 +500,7 @@ drop policy if exists "Super admin reads audit logs" on public.audit_logs;
 create policy "Super admin reads audit logs"
   on public.audit_logs for select
   to authenticated
-  using (public.has_admin_role(array['super_admin', 'content_editor', 'crm_hr_manager']));
+  using (public.has_admin_role(array['super_admin']));
 
 -- 14. Supabase Storage Bucket for Website Media ("site-media")
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

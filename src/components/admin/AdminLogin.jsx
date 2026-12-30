@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
-  Database,
+  Building2,
   Eye,
   EyeOff,
   KeyRound,
@@ -23,9 +23,25 @@ import {
   saveAdminSession,
 } from '../../utils/adminSecurity';
 
+const ROLE_SCOPES = [
+  {
+    role: 'Super Administrator',
+    scope: 'Full control over Services, Products, Platforms, Editorial, CRM, Media, SEO, Content & Team Access.',
+  },
+  {
+    role: 'Content & SEO Editor',
+    scope: 'Manages Services, SaaS Products, Digital Platforms, Case Studies, Blogs, Media, SEO & Website Copy.',
+  },
+  {
+    role: 'CRM & Talent Manager',
+    scope: 'Manages Business Enquiries, Customer Leads Pipeline, Career Opportunities & Candidate Applications.',
+  },
+];
+
 export default function AdminLogin({ onAuthenticated }) {
-  const { dbStatus } = useSiteData();
-  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'setup'
+  const { dbStatus, websiteContent } = useSiteData();
+  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'activate'
+  const [hasExistingAdmin, setHasExistingAdmin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -37,6 +53,19 @@ export default function AdminLogin({ onAuthenticated }) {
 
   const schemaReady =
     isSupabaseConfigured && (dbStatus === 'connected_seeded' || dbStatus === 'connected_empty');
+  const company = websiteContent?.company || {};
+
+  useEffect(() => {
+    if (!schemaReady || !supabase) return;
+    supabase
+      .rpc('has_any_admin')
+      .then(({ data, error: rpcErr }) => {
+        if (!rpcErr && typeof data === 'boolean') {
+          setHasExistingAdmin(data);
+        }
+      })
+      .catch(() => {});
+  }, [schemaReady]);
 
   useEffect(() => {
     const checkLock = () => {
@@ -53,6 +82,7 @@ export default function AdminLogin({ onAuthenticated }) {
   }, []);
 
   const resolveSupabaseProfile = async (user, fallbackName) => {
+    // 1. Check existing profile first
     const { data: existing } = await supabase
       .from('admin_profiles')
       .select('*')
@@ -61,24 +91,35 @@ export default function AdminLogin({ onAuthenticated }) {
 
     if (existing) return existing;
 
-    const { data: created, error: insertErr } = await supabase
-      .from('admin_profiles')
-      .insert({
-        user_id: user.id,
-        email: user.email,
-        name: fallbackName || user.user_metadata?.name || user.email.split('@')[0],
-        title: 'Principal Systems Admin',
-        role: 'super_admin',
-      })
-      .select('*')
-      .single();
+    // 2. Claim via RPC (handles first super_admin OR pre-authorized admin_invites role)
+    const { data: claimed, error: rpcErr } = await supabase.rpc('claim_admin_profile', {
+      fallback_name: fallbackName || user.user_metadata?.name || null,
+    });
 
-    if (insertErr) {
-      throw new Error(
-        'Signed in, but no admin_profiles role exists for this account. Contact a Super Administrator.'
-      );
+    if (!rpcErr && claimed) {
+      return claimed;
     }
-    return created;
+
+    // 3. Backwards-compatible fallback if schema.sql hasn't been updated with claim_admin_profile RPC yet
+    if (rpcErr && String(rpcErr.message || '').toLowerCase().includes('claim_admin_profile')) {
+      const { data: created, error: insertErr } = await supabase
+        .from('admin_profiles')
+        .insert({
+          user_id: user.id,
+          email: user.email,
+          name: fallbackName || user.user_metadata?.name || user.email.split('@')[0],
+          title: 'Principal Systems Admin',
+          role: 'super_admin',
+        })
+        .select('*')
+        .single();
+      if (!insertErr && created) return created;
+    }
+
+    throw new Error(
+      rpcErr?.message ||
+        'Access denied: your account is not assigned an authorized operator role. Ask a Super Administrator to authorize your email.'
+    );
   };
 
   const handleSubmit = async (e) => {
@@ -94,17 +135,8 @@ export default function AdminLogin({ onAuthenticated }) {
       return;
     }
 
-    if (!isSupabaseConfigured || !supabase) {
-      setError(
-        'Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) are not configured.'
-      );
-      return;
-    }
-
-    if (!schemaReady) {
-      setError(
-        'Database schema not initialized. Run supabase/schema.sql in your Supabase SQL Editor first.'
-      );
+    if (!isSupabaseConfigured || !supabase || !schemaReady) {
+      setError('Administration service is currently unavailable. Please contact the system administrator.');
       return;
     }
 
@@ -115,13 +147,13 @@ export default function AdminLogin({ onAuthenticated }) {
 
     setSubmitting(true);
     try {
-      if (authTab === 'setup') {
+      if (authTab === 'activate') {
         const { data, error: signUpErr } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/admin`,
-            data: { name: fullName.trim() || 'UK TekHood Admin' },
+            data: { name: fullName.trim() || 'UK TekHood Operator' },
           },
         });
         if (signUpErr) {
@@ -130,7 +162,7 @@ export default function AdminLogin({ onAuthenticated }) {
         }
         if (!data.session) {
           setInfoMsg(
-            'Account created. Confirm your email address via the verification link, then sign in.'
+            'Verification link sent to your email. Confirm your address, then sign in on the Operator Sign In tab.'
           );
           setAuthTab('signin');
           return;
@@ -195,20 +227,6 @@ export default function AdminLogin({ onAuthenticated }) {
     }
   };
 
-  const dbBadge = (() => {
-    if (!isSupabaseConfigured)
-      return { text: 'Supabase Not Configured', tone: 'bg-[#C8102E]/10 text-[#C8102E]' };
-    if (dbStatus === 'connected_seeded')
-      return { text: 'Supabase Connected (Live)', tone: 'bg-emerald-100 text-emerald-800' };
-    if (dbStatus === 'connected_empty')
-      return { text: 'Supabase Ready (Unseeded)', tone: 'bg-amber-100 text-amber-800' };
-    if (dbStatus === 'schema_missing')
-      return { text: 'Schema Pending (Run schema.sql)', tone: 'bg-amber-100 text-amber-800' };
-    if (dbStatus === 'checking')
-      return { text: 'Checking Supabase…', tone: 'bg-slate-100 text-slate-700' };
-    return { text: 'Connection Issue', tone: 'bg-[#C8102E]/10 text-[#C8102E]' };
-  })();
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] bg-arch-grid-light flex flex-col justify-between p-4 sm:p-8">
       <div className="mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3">
@@ -217,62 +235,61 @@ export default function AdminLogin({ onAuthenticated }) {
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#C8102E]"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Public Website</span>
+          <span>Back to {company.shortName || 'UK TekHood'} Website</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${dbBadge.tone}`}
-          >
-            <Database className="h-3.5 w-3.5" />
-            {dbBadge.text}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
+            <Building2 className="h-3.5 w-3.5 text-[#FF5A00]" />
+            {company.hqSummary || 'Hubballi–Dharwad & Bengaluru, Karnataka'}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
             <Lock className="h-3.5 w-3.5 text-[#C8102E]" />
-            RBAC Protected
+            Role-Restricted Access
           </span>
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-5xl my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Corporate Control Plane Information */}
         <div className="lg:col-span-5 space-y-6 pt-2">
           <TekHoodLogo variant="light" size="lg" />
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
-              Dynamic Administration Console
+              {company.legalName || 'UK TekHood Pvt Ltd'} · Corporate Governance
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0C131F]">
               UK TekHood Control Plane
             </h1>
             <p className="text-sm leading-relaxed text-[#4C5766]">
-              Authorized administration portal powered by Supabase Auth, PostgreSQL Row-Level
-              Security, and Storage for managing all 11 site &amp; CRM modules.
+              Centralized operations portal for {company.legalName || 'UK TekHood Pvt Ltd'} — governing enterprise ERP services, SaaS products, regional digital platforms including UK RentServe, editorial publishing, and customer intake.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-3 shadow-xs">
+          <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-3.5 shadow-xs">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0C131F]">
               <ShieldCheck className="h-4 w-4 text-[#C8102E]" />
-              <span>Production Security Controls</span>
+              <span>Authorized Department Portals</span>
             </div>
-            <ul className="space-y-2 text-xs text-[#4C5766]">
-              <li>• Supabase JWT authentication + PostgreSQL RLS role verification</li>
-              <li>• Role-Based Access Control (Super Admin, Editor, CRM/HR)</li>
-              <li>• 5-attempt rate limiting &amp; 15-minute idle session auto-lock</li>
-              <li>• Immutable audit trail &amp; no-index SEO protection</li>
-            </ul>
+            <div className="space-y-3 divide-y divide-[#F2ECE0]">
+              {ROLE_SCOPES.map((item) => (
+                <div key={item.role} className="pt-2.5 first:pt-0">
+                  <p className="text-xs font-bold text-[#0C131F]">{item.role}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#4C5766]">{item.scope}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
+        {/* Right Sign-In Form */}
         <div className="lg:col-span-7 space-y-4">
           {!schemaReady && (
             <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-950">
               <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Supabase Setup Required Before Sign-In</p>
+                <p className="font-bold">Administration Database Offline</p>
                 <p className="mt-0.5">
-                  {!isSupabaseConfigured
-                    ? 'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment variables.'
-                    : 'Run supabase/schema.sql in your Supabase Dashboard SQL Editor to initialize tables, RLS policies, and storage.'}
+                  Database tables or environment credentials are not yet active for this deployment.
                 </p>
               </div>
             </div>
@@ -286,9 +303,19 @@ export default function AdminLogin({ onAuthenticated }) {
                 </span>
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#0C131F]">
-                    {authTab === 'setup' ? 'First-Time Admin Setup' : 'Operator Sign In'}
+                    {authTab === 'activate'
+                      ? hasExistingAdmin
+                        ? 'Activate Invited Operator'
+                        : 'Initialize Super Admin'
+                      : 'Operator Sign In'}
                   </h2>
-                  <p className="text-xs text-[#667385]">Authenticated via Supabase Auth</p>
+                  <p className="text-xs text-[#667385]">
+                    {authTab === 'activate'
+                      ? hasExistingAdmin
+                        ? 'Set a password for an email authorized by your Super Administrator'
+                        : 'Create the primary Super Administrator account'
+                      : 'Sign in to access your role-assigned workspace'}
+                  </p>
                 </div>
               </div>
 
@@ -309,14 +336,14 @@ export default function AdminLogin({ onAuthenticated }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthTab('setup');
+                      setAuthTab('activate');
                       setError('');
                     }}
                     className={`rounded-md px-3 py-1.5 cursor-pointer ${
-                      authTab === 'setup' ? 'bg-[#0C131F] text-white' : 'text-[#4C5766]'
+                      authTab === 'activate' ? 'bg-[#0C131F] text-white' : 'text-[#4C5766]'
                     }`}
                   >
-                    Create First Admin
+                    {hasExistingAdmin ? 'Accept Invite' : 'First-Time Setup'}
                   </button>
                 </div>
               )}
@@ -342,7 +369,7 @@ export default function AdminLogin({ onAuthenticated }) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {authTab === 'setup' && schemaReady && (
+              {authTab === 'activate' && schemaReady && (
                 <div>
                   <label
                     htmlFor="admin-fullname"
@@ -368,7 +395,7 @@ export default function AdminLogin({ onAuthenticated }) {
                   htmlFor="admin-email"
                   className="block text-sm font-semibold text-[#0C131F] mb-1.5"
                 >
-                  Operator Email{' '}
+                  Work Email{' '}
                   <span aria-hidden="true" className="text-[#C8102E]">
                     *
                   </span>
@@ -388,7 +415,7 @@ export default function AdminLogin({ onAuthenticated }) {
                     setEmail(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="operator@uktekhood.in"
+                  placeholder="name@uktekhood.in"
                   className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -425,7 +452,7 @@ export default function AdminLogin({ onAuthenticated }) {
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  autoComplete={authTab === 'setup' ? 'new-password' : 'current-password'}
+                  autoComplete={authTab === 'activate' ? 'new-password' : 'current-password'}
                   enterKeyHint="done"
                   value={password}
                   onChange={(e) => {
@@ -433,7 +460,7 @@ export default function AdminLogin({ onAuthenticated }) {
                     if (error) setError('');
                   }}
                   placeholder={
-                    authTab === 'setup' ? 'Minimum 6 characters' : 'Enter operator password'
+                    authTab === 'activate' ? 'Minimum 6 characters' : 'Enter password'
                   }
                   className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
                 />
@@ -444,7 +471,7 @@ export default function AdminLogin({ onAuthenticated }) {
                 disabled={submitting || lockSeconds > 0 || !schemaReady}
                 className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 transition-colors cursor-pointer"
               >
-                {authTab === 'setup' ? (
+                {authTab === 'activate' ? (
                   <UserPlus className="h-4 w-4" />
                 ) : (
                   <Lock className="h-4 w-4" />
@@ -453,10 +480,12 @@ export default function AdminLogin({ onAuthenticated }) {
                   {lockSeconds > 0
                     ? `Locked (${lockSeconds}s)`
                     : submitting
-                    ? 'Authenticating…'
-                    : authTab === 'setup'
-                    ? 'Register & Bootstrap Super Admin'
-                    : 'Sign In to Admin Console'}
+                    ? 'Verifying…'
+                    : authTab === 'activate'
+                    ? hasExistingAdmin
+                      ? 'Activate Operator Access'
+                      : 'Create Super Admin Account'
+                    : 'Sign In to Workspace'}
                 </span>
               </button>
             </form>
@@ -465,8 +494,7 @@ export default function AdminLogin({ onAuthenticated }) {
       </div>
 
       <p className="mx-auto text-center text-xs text-[#667385]">
-        UK TekHood Pvt Ltd · Supabase-Backed Administration Environment · All actions are
-        audit-logged.
+        © {new Date().getFullYear()} {company.legalName || 'UK TekHood Pvt Ltd'} · Restricted Corporate Portal
       </p>
     </div>
   );

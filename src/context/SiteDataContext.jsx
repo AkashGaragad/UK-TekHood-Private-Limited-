@@ -624,6 +624,7 @@ export function SiteDataProvider({ children }) {
   const [dbStatus, setDbStatus] = useState(isSupabaseConfigured ? 'checking' : 'offline');
   const [dbError, setDbError] = useState('');
   const [adminProfiles, setAdminProfiles] = useState([]);
+  const [adminInvites, setAdminInvites] = useState([]);
 
   useEffect(() => {
     try {
@@ -633,7 +634,7 @@ export function SiteDataProvider({ children }) {
     }
   }, [state]);
 
-  const refreshFromSupabase = useCallback(async ({ includeProtected = false } = {}) => {
+  const refreshFromSupabase = useCallback(async ({ includeProtected = false, role = 'super_admin' } = {}) => {
     if (!isSupabaseConfigured) {
       setDbStatus('offline');
       return;
@@ -676,7 +677,7 @@ export function SiteDataProvider({ children }) {
       }
 
       if (includeProtected) {
-        const priv = await fetchProtectedAdminSnapshot();
+        const priv = await fetchProtectedAdminSnapshot(role);
         if (priv) {
           setState((prev) => ({
             ...prev,
@@ -688,6 +689,9 @@ export function SiteDataProvider({ children }) {
           }));
           if (priv.adminProfiles) {
             setAdminProfiles(priv.adminProfiles);
+          }
+          if (priv.adminInvites) {
+            setAdminInvites(priv.adminInvites);
           }
         }
       }
@@ -1421,6 +1425,55 @@ export function SiteDataProvider({ children }) {
     [recordSecurityEvent]
   );
 
+  const inviteOperator = useCallback(
+    async ({ email, name, title, role }, actor) => {
+      if (!supabase) return { ok: false, error: 'Supabase not configured' };
+      const cleanEmail = sanitizeText(email, 140).toLowerCase();
+      if (!cleanEmail) return { ok: false, error: 'Valid operator email required.' };
+      const row = {
+        email: cleanEmail,
+        name: sanitizeText(name || cleanEmail.split('@')[0], 100),
+        title: sanitizeText(title || 'Authorized Operator', 100),
+        role,
+        invited_by: actor?.email || '',
+      };
+      const { data, error } = await supabase
+        .from('admin_invites')
+        .upsert(row)
+        .select('*')
+        .single();
+      if (error) return { ok: false, error: error.message };
+      setAdminInvites((prev) => [data, ...prev.filter((i) => i.email !== cleanEmail)]);
+      recordSecurityEvent(actor, 'INVITE_OPERATOR', `Authorized ${cleanEmail} as ${role}.`);
+      return { ok: true };
+    },
+    [recordSecurityEvent]
+  );
+
+  const revokeInvite = useCallback(
+    async (email, actor) => {
+      if (!supabase) return { ok: false, error: 'Supabase not configured' };
+      const { error } = await supabase.from('admin_invites').delete().eq('email', email);
+      if (error) return { ok: false, error: error.message };
+      setAdminInvites((prev) => prev.filter((i) => i.email !== email));
+      recordSecurityEvent(actor, 'REVOKE_INVITE', `Revoked invite for ${email}.`);
+      return { ok: true };
+    },
+    [recordSecurityEvent]
+  );
+
+  const removeOperatorProfile = useCallback(
+    async (userId, email, actor) => {
+      if (!supabase) return { ok: false, error: 'Supabase not configured' };
+      const { error } = await supabase.from('admin_profiles').delete().eq('user_id', userId);
+      if (error) return { ok: false, error: error.message };
+      setAdminProfiles((prev) => prev.filter((p) => p.user_id !== userId));
+      recordSecurityEvent(actor, 'REVOKE_OPERATOR', `Removed admin access for ${email}.`);
+      return { ok: true };
+    },
+    [recordSecurityEvent]
+  );
+
   const exportBackupJson = useCallback(
     (actor) => {
       setState((prev) => ({
@@ -1528,9 +1581,13 @@ export function SiteDataProvider({ children }) {
       dbError,
       isSupabaseConfigured,
       adminProfiles,
+      adminInvites,
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,
+      inviteOperator,
+      revokeInvite,
+      removeOperatorProfile,
       activeServices,
       activeErpSuites,
       activeItServiceDomains,
@@ -1570,9 +1627,13 @@ export function SiteDataProvider({ children }) {
       dbStatus,
       dbError,
       adminProfiles,
+      adminInvites,
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,
+      inviteOperator,
+      revokeInvite,
+      removeOperatorProfile,
       activeServices,
       activeErpSuites,
       activeItServiceDomains,

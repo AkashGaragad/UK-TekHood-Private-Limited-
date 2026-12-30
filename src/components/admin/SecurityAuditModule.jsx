@@ -7,7 +7,9 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   Upload,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
@@ -21,9 +23,13 @@ export function SecurityAuditModule({ actor, notify }) {
     dbError,
     isSupabaseConfigured,
     adminProfiles,
+    adminInvites,
     seedSupabaseNow,
     refreshFromSupabase,
     updateOperatorRole,
+    inviteOperator,
+    revokeInvite,
+    removeOperatorProfile,
     exportBackupJson,
     importBackupJson,
     resetToFactoryDefaults,
@@ -33,6 +39,13 @@ export function SecurityAuditModule({ actor, notify }) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [resetPhrase, setResetPhrase] = useState('');
   const [syncing, setSyncing] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteForm, setInviteForm] = useState({
+    email: '',
+    name: '',
+    title: '',
+    role: 'content_editor',
+  });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -51,7 +64,7 @@ export function SecurityAuditModule({ actor, notify }) {
     const res = await seedSupabaseNow(actor);
     setSyncing(false);
     if (res.ok) {
-      notify('Synchronized local CMS state into Supabase PostgreSQL.');
+      notify('Synchronized CMS state into Supabase PostgreSQL.');
     } else {
       notify(res.error || 'Could not sync to Supabase.', 'error');
     }
@@ -59,9 +72,21 @@ export function SecurityAuditModule({ actor, notify }) {
 
   const handleRefresh = async () => {
     setSyncing(true);
-    await refreshFromSupabase({ includeProtected: actor?.authSource === 'supabase' });
+    await refreshFromSupabase({ includeProtected: actor?.authSource === 'supabase', role: actor?.role });
     setSyncing(false);
     notify('Refreshed live state from Supabase.');
+  };
+
+  const handleInviteSubmit = async (e) => {
+    e.preventDefault();
+    const res = await inviteOperator(inviteForm, actor);
+    if (res.ok) {
+      notify(`Authorized ${inviteForm.email} as ${ROLE_LABELS[inviteForm.role]}.`);
+      setInviteForm({ email: '', name: '', title: '', role: 'content_editor' });
+      setInviteOpen(false);
+    } else {
+      notify(res.error || 'Could not authorize operator.', 'error');
+    }
   };
 
   const handleExport = () => {
@@ -106,10 +131,10 @@ export function SecurityAuditModule({ actor, notify }) {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#0C131F]">
-            Security, Supabase Sync & Audit Log
+            Security, Team Roles &amp; Audit Log
           </h2>
           <p className="text-sm text-[#4C5766]">
-            Manage Supabase synchronization, RBAC operator roles, JSON backups, and immutable audit events.
+            Authorize operators with strict department roles, manage database backups, and inspect immutable audit logs.
           </p>
         </div>
 
@@ -138,7 +163,112 @@ export function SecurityAuditModule({ actor, notify }) {
         </div>
       </div>
 
-      {/* Supabase Sync Panel */}
+      {/* Team & Role Access Management */}
+      {actor?.authSource === 'supabase' && (
+        <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#C8102E]" />
+              <div>
+                <h3 className="font-display text-base font-bold text-[#0C131F]">
+                  Authorized Operators &amp; Role Scope
+                </h3>
+                <p className="text-xs text-[#667385]">
+                  Operators only see and manage modules assigned to their role. Pre-authorize emails before they accept their invite on `/admin`.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInviteOpen(true)}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Authorize New Operator</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {adminProfiles.map((prof) => (
+              <div
+                key={prof.user_id}
+                className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#0C131F] truncate">{prof.name}</p>
+                  <p className="text-[11px] text-[#4C5766] truncate">{prof.email}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <select
+                    aria-label={`Role for ${prof.email}`}
+                    disabled={prof.user_id === actor.operatorId}
+                    value={prof.role}
+                    onChange={async (e) => {
+                      const res = await updateOperatorRole(prof.user_id, e.target.value, actor);
+                      if (res.ok) notify(`Updated ${prof.email} role to ${ROLE_LABELS[e.target.value]}.`);
+                      else notify(res.error || 'Could not update role.', 'error');
+                    }}
+                    className="rounded-lg border border-[#D4CEC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#0C131F] disabled:opacity-60"
+                  >
+                    <option value="super_admin">Super Administrator</option>
+                    <option value="content_editor">Content &amp; SEO Editor</option>
+                    <option value="crm_hr_manager">CRM &amp; Talent Manager</option>
+                  </select>
+                  {prof.user_id !== actor.operatorId && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await removeOperatorProfile(prof.user_id, prof.email, actor);
+                        if (res.ok) notify(`Removed access for ${prof.email}.`);
+                        else notify(res.error || 'Could not remove operator.', 'error');
+                      }}
+                      aria-label={`Revoke ${prof.email}`}
+                      className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {adminInvites.length > 0 && (
+            <div className="border-t border-[#F2ECE0] pt-3 space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#667385]">
+                Pending Operator Invites
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {adminInvites.map((inv) => (
+                  <div
+                    key={inv.email}
+                    className="rounded-xl border border-dashed border-[#D4CEC3] bg-white p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#0C131F] truncate">
+                        {inv.name} · <span className="text-[#C8102E]">{ROLE_LABELS[inv.role]}</span>
+                      </p>
+                      <p className="text-[11px] text-[#667385] truncate">{inv.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await revokeInvite(inv.email, actor);
+                        if (res.ok) notify(`Revoked invite for ${inv.email}.`);
+                      }}
+                      className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer shrink-0"
+                    >
+                      Revoke
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Database Sync Panel */}
       {isSupabaseConfigured && (
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -147,13 +277,10 @@ export function SecurityAuditModule({ actor, notify }) {
             </span>
             <div>
               <p className="text-sm font-bold text-[#0C131F]">
-                Supabase PostgreSQL & Storage Status:{' '}
-                <span className="text-[#C8102E] uppercase">{dbStatus}</span>
+                Database Status: <span className="text-[#C8102E] uppercase">{dbStatus}</span>
               </p>
               <p className="text-xs text-[#4C5766] mt-0.5">
-                {dbStatus === 'schema_missing'
-                  ? 'Run supabase/schema.sql in your Supabase SQL Editor to create all tables, RLS policies, and the site-media bucket.'
-                  : `Connected to ${import.meta.env.VITE_SUPABASE_URL || 'configured Supabase project'}`}
+                Connected to {import.meta.env.VITE_SUPABASE_URL || 'configured Supabase project'}
               </p>
               {dbError && <p className="mt-1 text-xs font-mono text-[#C8102E]">{dbError}</p>}
             </div>
@@ -167,7 +294,7 @@ export function SecurityAuditModule({ actor, notify }) {
               className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#0C131F] cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              <span>Pull from Supabase</span>
+              <span>Pull Live Data</span>
             </button>
             {actor?.authSource === 'supabase' && dbStatus !== 'schema_missing' && (
               <button
@@ -177,49 +304,9 @@ export function SecurityAuditModule({ actor, notify }) {
                 className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
               >
                 <Database className="h-3.5 w-3.5" />
-                <span>Push / Seed to Supabase</span>
+                <span>Sync / Seed Database</span>
               </button>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Supabase RBAC Admin Profiles */}
-      {actor?.authSource === 'supabase' && adminProfiles.length > 0 && (
-        <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#C8102E]" />
-            <h3 className="font-display text-base font-bold text-[#0C131F]">
-              Supabase Admin Operators (RBAC)
-            </h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {adminProfiles.map((prof) => (
-              <div
-                key={prof.user_id}
-                className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3.5 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#0C131F] truncate">{prof.name}</p>
-                  <p className="text-[11px] text-[#4C5766] truncate">{prof.email}</p>
-                </div>
-                <select
-                  aria-label={`Role for ${prof.email}`}
-                  disabled={prof.user_id === actor.operatorId}
-                  value={prof.role}
-                  onChange={async (e) => {
-                    const res = await updateOperatorRole(prof.user_id, e.target.value, actor);
-                    if (res.ok) notify(`Updated ${prof.email} role to ${ROLE_LABELS[e.target.value]}.`);
-                    else notify(res.error || 'Could not update role.', 'error');
-                  }}
-                  className="rounded-lg border border-[#D4CEC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#0C131F] disabled:opacity-60"
-                >
-                  <option value="super_admin">Super Admin</option>
-                  <option value="content_editor">Content & SEO Editor</option>
-                  <option value="crm_hr_manager">CRM & Talent Manager</option>
-                </select>
-              </div>
-            ))}
           </div>
         </div>
       )}
@@ -229,27 +316,27 @@ export function SecurityAuditModule({ actor, notify }) {
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-bold text-[#0C131F]">Supabase Auth & RLS</p>
+            <p className="text-xs font-bold text-[#0C131F]">Database Row-Level Security</p>
             <p className="text-xs text-[#4C5766] mt-0.5">
-              PostgreSQL Row-Level Security verifies JWT and admin_profiles role on every mutation.
+              PostgreSQL enforces JWT authentication and operator role permissions on every request.
             </p>
           </div>
         </div>
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-bold text-[#0C131F]">Role-Based Access Control</p>
+            <p className="text-xs font-bold text-[#0C131F]">Strict Role Isolation</p>
             <p className="text-xs text-[#4C5766] mt-0.5">
-              Module-level permissions isolate Super Admin, Content/SEO Editor, and CRM/Talent roles.
+              Editors and CRM/Talent Managers can only view and modify their own belonging content.
             </p>
           </div>
         </div>
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 text-[#FF5A00] shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-bold text-[#0C131F]">XSS & CSV Formula Hygiene</p>
+            <p className="text-xs font-bold text-[#0C131F]">Immutable Audit Stream</p>
             <p className="text-xs text-[#4C5766] mt-0.5">
-              URL scheme allowlisting, SVG upload blocking, and CSV formula neutralization active.
+              Append-only operational trail visible exclusively to Super Administrators.
             </p>
           </div>
         </div>
@@ -310,6 +397,89 @@ export function SecurityAuditModule({ actor, notify }) {
           </tbody>
         </table>
       </div>
+
+      {/* Authorize Operator Modal */}
+      <AdminModal
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        title="Authorize New Operator"
+        subtitle="Assign a department role to an email. The teammate can then activate access via Accept Invite on /admin."
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleInviteSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="inv-email" className="block text-xs font-semibold text-[#0C131F] mb-1">
+              Work Email *
+            </label>
+            <input
+              id="inv-email"
+              required
+              autoFocus
+              type="email"
+              value={inviteForm.email}
+              onChange={(e) => setInviteForm((p) => ({ ...p, email: e.target.value }))}
+              placeholder="teammate@uktekhood.in"
+              className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="inv-name" className="block text-xs font-semibold text-[#0C131F] mb-1">
+                Full Name
+              </label>
+              <input
+                id="inv-name"
+                type="text"
+                value={inviteForm.name}
+                onChange={(e) => setInviteForm((p) => ({ ...p, name: e.target.value }))}
+                placeholder="Kavya Patil"
+                className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="inv-role" className="block text-xs font-semibold text-[#0C131F] mb-1">
+                Assigned Role *
+              </label>
+              <select
+                id="inv-role"
+                value={inviteForm.role}
+                onChange={(e) => setInviteForm((p) => ({ ...p, role: e.target.value }))}
+                className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+              >
+                <option value="content_editor">Content &amp; SEO Editor</option>
+                <option value="crm_hr_manager">CRM &amp; Talent Manager</option>
+                <option value="super_admin">Super Administrator</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3 text-xs text-[#4C5766]">
+            {inviteForm.role === 'content_editor' &&
+              'Access: Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Media, SEO, and Website Content.'}
+            {inviteForm.role === 'crm_hr_manager' &&
+              'Access: Career Opportunities, Candidate Applications, Business Enquiries, and Customer Leads.'}
+            {inviteForm.role === 'super_admin' &&
+              'Access: Full governance across all 11 modules plus Operator Roles & Audit Logs.'}
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <button
+              type="button"
+              onClick={() => setInviteOpen(false)}
+              className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+            >
+              Authorize Operator
+            </button>
+          </div>
+        </form>
+      </AdminModal>
 
       <AdminModal
         open={confirmResetOpen}
