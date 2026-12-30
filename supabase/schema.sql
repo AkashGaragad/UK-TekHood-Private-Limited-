@@ -138,6 +138,44 @@ begin
 end;
 $$;
 
+create or replace function public.finalize_operator_creation(p_user_id uuid, p_email text)
+returns public.admin_profiles
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_email text := lower(trim(p_email));
+  v_invite public.admin_invites;
+  v_profile public.admin_profiles;
+begin
+  if not public.has_admin_role(array['super_admin']) then
+    raise exception 'Only Super Administrators can create operators.';
+  end if;
+
+  select * into v_invite from public.admin_invites where lower(email) = v_email;
+  if not found then
+    raise exception 'Operator metadata not found for %', v_email;
+  end if;
+
+  update auth.users
+  set email_confirmed_at = coalesce(email_confirmed_at, now())
+  where id = p_user_id
+    and lower(email) = v_email;
+
+  insert into public.admin_profiles (user_id, email, name, title, role)
+  values (p_user_id, v_email, v_invite.name, v_invite.title, v_invite.role)
+  on conflict (user_id) do update
+    set name = excluded.name,
+        title = excluded.title,
+        role = excluded.role
+  returning * into v_profile;
+
+  delete from public.admin_invites where lower(email) = v_email;
+  return v_profile;
+end;
+$$;
+
 -- 2. Services & ERP Suites
 create table if not exists public.services (
   id text primary key,

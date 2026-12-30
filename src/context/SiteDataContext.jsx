@@ -15,6 +15,7 @@ import { PRODUCTS } from '../data/products';
 import { CASE_STUDIES } from '../data/caseStudies';
 import { INSIGHTS } from '../data/insights';
 import { sanitizeSafeUrl, sanitizeText, slugify } from '../utils/adminSecurity';
+import { createClient } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import {
   fetchProtectedAdminSnapshot,
@@ -1425,6 +1426,96 @@ export function SiteDataProvider({ children }) {
     [recordSecurityEvent]
   );
 
+  const createOperatorAccount = useCallback(
+    async ({ email, password, name, title, role }, actor) => {
+      if (!supabase || !isSupabaseConfigured) {
+        return { ok: false, error: 'Supabase is not configured.' };
+      }
+      if (actor?.role !== 'super_admin') {
+        return { ok: false, error: 'Only Super Administrators can add operators.' };
+      }
+
+      const cleanEmail = sanitizeText(email, 140).toLowerCase();
+      const cleanName = sanitizeText(name || cleanEmail.split('@')[0], 100);
+      const cleanTitle = sanitizeText(title || 'Authorized Operator', 100);
+
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { ok: false, error: 'Please enter a valid work email address.' };
+      }
+      if (!password || password.length < 8) {
+        return { ok: false, error: 'Initial password must be at least 8 characters.' };
+      }
+
+      // 1. Stage role metadata in admin_invites (protected by super_admin RLS)
+      const { error: invErr } = await supabase.from('admin_invites').upsert({
+        email: cleanEmail,
+        name: cleanName,
+        title: cleanTitle,
+        role,
+        invited_by: actor?.email || '',
+      });
+      if (invErr) return { ok: false, error: invErr.message };
+
+      // 2. Create Auth user using a non-persisted ephemeral client so Super Admin stays signed in
+      const ephemeral = createClient(
+        import.meta.env.VITE_SUPABASE_URL,
+        import.meta.env.VITE_SUPABASE_ANON_KEY,
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+            storageKey: 'uk-tekhood-ephemeral-operator',
+          },
+        }
+      );
+
+      const { data: signUpData, error: signUpErr } = await ephemeral.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: { name: cleanName },
+        },
+      });
+
+      if (signUpErr) {
+        await supabase.from('admin_invites').delete().eq('email', cleanEmail);
+        return { ok: false, error: signUpErr.message };
+      }
+
+      const createdUser = signUpData?.user;
+      if (!createdUser?.id || (Array.isArray(createdUser.identities) && createdUser.identities.length === 0)) {
+        await supabase.from('admin_invites').delete().eq('email', cleanEmail);
+        return { ok: false, error: 'An account with this email already exists.' };
+      }
+
+      // 3. Confirm user & attach admin_profiles role via SECURITY DEFINER RPC
+      const { data: profile, error: rpcErr } = await supabase.rpc('finalize_operator_creation', {
+        p_user_id: createdUser.id,
+        p_email: cleanEmail,
+      });
+
+      if (rpcErr) {
+        return {
+          ok: false,
+          error: `${rpcErr.message} (Ensure latest supabase/schema.sql has been executed in SQL Editor.)`,
+        };
+      }
+
+      setAdminProfiles((prev) => [
+        ...prev.filter((p) => p.user_id !== profile.user_id),
+        profile,
+      ]);
+      recordSecurityEvent(
+        actor,
+        'CREATE_OPERATOR',
+        `Created operator account ${cleanEmail} with role ${role}.`
+      );
+      return { ok: true, profile };
+    },
+    [recordSecurityEvent]
+  );
+
   const inviteOperator = useCallback(
     async ({ email, name, title, role }, actor) => {
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
@@ -1585,6 +1676,7 @@ export function SiteDataProvider({ children }) {
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,
+      createOperatorAccount,
       inviteOperator,
       revokeInvite,
       removeOperatorProfile,
@@ -1631,6 +1723,7 @@ export function SiteDataProvider({ children }) {
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,
+      createOperatorAccount,
       inviteOperator,
       revokeInvite,
       removeOperatorProfile,

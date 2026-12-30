@@ -40,7 +40,7 @@ const ROLE_SCOPES = [
 
 export default function AdminLogin({ onAuthenticated }) {
   const { dbStatus, websiteContent } = useSiteData();
-  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'activate'
+  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'setup' (setup only shown when no super_admin exists)
   const [hasExistingAdmin, setHasExistingAdmin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -147,13 +147,13 @@ export default function AdminLogin({ onAuthenticated }) {
 
     setSubmitting(true);
     try {
-      if (authTab === 'activate') {
+      if (authTab === 'setup' && !hasExistingAdmin) {
         const { data, error: signUpErr } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/admin`,
-            data: { name: fullName.trim() || 'UK TekHood Operator' },
+            data: { name: fullName.trim() || 'UK TekHood Admin' },
           },
         });
         if (signUpErr) {
@@ -290,23 +290,19 @@ export default function AdminLogin({ onAuthenticated }) {
                 </span>
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#0C131F]">
-                    {authTab === 'activate'
-                      ? hasExistingAdmin
-                        ? 'Activate Invited Operator'
-                        : 'Initialize Super Admin'
+                    {authTab === 'setup' && !hasExistingAdmin
+                      ? 'Initialize Super Admin'
                       : 'Operator Sign In'}
                   </h2>
                   <p className="text-xs text-[#667385]">
-                    {authTab === 'activate'
-                      ? hasExistingAdmin
-                        ? 'Set a password for an email authorized by your Super Administrator'
-                        : 'Create the primary Super Administrator account'
-                      : 'Sign in to access your role-assigned workspace'}
+                    {authTab === 'setup' && !hasExistingAdmin
+                      ? 'Create the primary Super Administrator account'
+                      : 'Sign in with credentials issued by your Super Administrator'}
                   </p>
                 </div>
               </div>
 
-              {schemaReady && (
+              {schemaReady && !hasExistingAdmin && (
                 <div className="flex rounded-lg border border-[#E2DDD4] bg-[#FAF8F4] p-1 text-xs font-semibold">
                   <button
                     type="button"
@@ -323,14 +319,14 @@ export default function AdminLogin({ onAuthenticated }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthTab('activate');
+                      setAuthTab('setup');
                       setError('');
                     }}
                     className={`rounded-md px-3 py-1.5 cursor-pointer ${
-                      authTab === 'activate' ? 'bg-[#0C131F] text-white' : 'text-[#4C5766]'
+                      authTab === 'setup' ? 'bg-[#0C131F] text-white' : 'text-[#4C5766]'
                     }`}
                   >
-                    {hasExistingAdmin ? 'Accept Invite' : 'First-Time Setup'}
+                    First-Time Setup
                   </button>
                 </div>
               )}
@@ -356,7 +352,7 @@ export default function AdminLogin({ onAuthenticated }) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {authTab === 'activate' && schemaReady && (
+              {authTab === 'setup' && !hasExistingAdmin && schemaReady && (
                 <div>
                   <label
                     htmlFor="admin-fullname"
@@ -439,7 +435,7 @@ export default function AdminLogin({ onAuthenticated }) {
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  autoComplete={authTab === 'activate' ? 'new-password' : 'current-password'}
+                  autoComplete={authTab === 'setup' ? 'new-password' : 'current-password'}
                   enterKeyHint="done"
                   value={password}
                   onChange={(e) => {
@@ -447,7 +443,7 @@ export default function AdminLogin({ onAuthenticated }) {
                     if (error) setError('');
                   }}
                   placeholder={
-                    authTab === 'activate' ? 'Minimum 6 characters' : 'Enter password'
+                    authTab === 'setup' ? 'Minimum 6 characters' : 'Enter password'
                   }
                   className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
                 />
@@ -458,7 +454,7 @@ export default function AdminLogin({ onAuthenticated }) {
                 disabled={submitting || lockSeconds > 0 || !schemaReady}
                 className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 transition-colors cursor-pointer"
               >
-                {authTab === 'activate' ? (
+                {authTab === 'setup' && !hasExistingAdmin ? (
                   <UserPlus className="h-4 w-4" />
                 ) : (
                   <Lock className="h-4 w-4" />
@@ -468,10 +464,8 @@ export default function AdminLogin({ onAuthenticated }) {
                     ? `Locked (${lockSeconds}s)`
                     : submitting
                     ? 'Verifying…'
-                    : authTab === 'activate'
-                    ? hasExistingAdmin
-                      ? 'Activate Operator Access'
-                      : 'Create Super Admin Account'
+                    : authTab === 'setup' && !hasExistingAdmin
+                    ? 'Create Super Admin Account'
                     : 'Sign In to Workspace'}
                 </span>
               </button>

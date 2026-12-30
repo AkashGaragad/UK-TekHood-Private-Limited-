@@ -6,9 +6,12 @@ import {
   Code2,
   Database,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   Globe,
   Image as ImageIcon,
+  KeyRound,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -25,6 +28,7 @@ import PageMeta from '../components/common/PageMeta';
 import { TekHoodLogo } from '../components/brand/BrandLogo';
 import AdminLogin from '../components/admin/AdminLogin';
 import AdminOverview from '../components/admin/AdminOverview';
+import { AdminModal } from '../components/admin/AdminDialog';
 import { ProductCatalogModule, ServicesModule } from '../components/admin/CatalogModules';
 import {
   BlogsAnnouncementsModule,
@@ -98,6 +102,11 @@ export default function AdminPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [seeding, setSeeding] = useState(false);
+  const [pwdOpen, setPwdOpen] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ nextPassword: '', confirmPassword: '' });
+  const [pwdError, setPwdError] = useState('');
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
 
   const {
     enquiries,
@@ -223,6 +232,40 @@ export default function AdminPage() {
     }
   };
 
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setPwdError('');
+    if (!pwdForm.nextPassword || pwdForm.nextPassword.length < 8) {
+      setPwdError('New password must be at least 8 characters.');
+      return;
+    }
+    if (pwdForm.nextPassword !== pwdForm.confirmPassword) {
+      setPwdError('Passwords do not match.');
+      return;
+    }
+    if (!supabase) {
+      setPwdError('Authentication service unavailable.');
+      return;
+    }
+    setPwdSaving(true);
+    const { error: updErr } = await supabase.auth.updateUser({
+      password: pwdForm.nextPassword,
+    });
+    setPwdSaving(false);
+    if (updErr) {
+      setPwdError(updErr.message);
+      return;
+    }
+    recordSecurityEvent(
+      session,
+      'PASSWORD_CHANGED',
+      `Operator ${session.email} updated their account password.`
+    );
+    setPwdForm({ nextPassword: '', confirmPassword: '' });
+    setPwdOpen(false);
+    notify('Your password has been updated.');
+  };
+
   const selectModule = (key) => {
     if (!session || !hasModuleAccess(session.role, key)) return;
     setActiveModule(key);
@@ -317,14 +360,28 @@ export default function AdminPage() {
                 </p>
                 <p className="text-[10px] text-slate-400 truncate mt-0.5">{session.email}</p>
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="min-h-[40px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out &amp; Lock</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwdError('');
+                    setPwdForm({ nextPassword: '', confirmPassword: '' });
+                    setPwdOpen(true);
+                  }}
+                  className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                >
+                  <KeyRound className="h-3.5 w-3.5 text-[#F5A623]" />
+                  <span>Password</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           </aside>
 
@@ -380,6 +437,18 @@ export default function AdminPage() {
                   <span>View Live Site</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwdError('');
+                    setPwdForm({ nextPassword: '', confirmPassword: '' });
+                    setPwdOpen(true);
+                  }}
+                  className="lg:hidden min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-white px-3 text-xs font-semibold text-[#0C131F]"
+                >
+                  <KeyRound className="h-3.5 w-3.5 text-[#C8102E]" />
+                  <span>Password</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -499,6 +568,89 @@ export default function AdminPage() {
                 )}
             </main>
           </div>
+
+          {/* Change Own Password Modal (Available to All Logged-In Operators) */}
+          <AdminModal
+            open={pwdOpen}
+            onClose={() => setPwdOpen(false)}
+            title="Change Your Password"
+            subtitle={`Signed in as ${session.email} (${ROLE_LABELS[session.role]})`}
+            maxWidthClass="max-w-md"
+          >
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              {pwdError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#C8102E]/30 bg-[#C8102E]/8 px-4 py-3 text-xs font-semibold text-[#C8102E]"
+                >
+                  {pwdError}
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="self-pwd-new" className="block text-xs font-semibold text-[#0C131F]">
+                    New Password <span className="text-[#C8102E]">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    aria-pressed={showNewPwd}
+                    onClick={() => setShowNewPwd((p) => !p)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4C5766] hover:text-[#0C131F] cursor-pointer"
+                  >
+                    {showNewPwd ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    <span>{showNewPwd ? 'Hide' : 'Show'}</span>
+                  </button>
+                </div>
+                <input
+                  id="self-pwd-new"
+                  required
+                  autoFocus
+                  minLength={8}
+                  type={showNewPwd ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={pwdForm.nextPassword}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, nextPassword: e.target.value }))}
+                  placeholder="Minimum 8 characters"
+                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="self-pwd-confirm" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+                  Confirm New Password <span className="text-[#C8102E]">*</span>
+                </label>
+                <input
+                  id="self-pwd-confirm"
+                  required
+                  minLength={8}
+                  type={showNewPwd ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={pwdForm.confirmPassword}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                  placeholder="Re-enter new password"
+                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7DEC9]">
+                <button
+                  type="button"
+                  onClick={() => setPwdOpen(false)}
+                  className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={pwdSaving}
+                  className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 cursor-pointer"
+                >
+                  {pwdSaving ? 'Updating…' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </AdminModal>
 
           {toast && (
             <div

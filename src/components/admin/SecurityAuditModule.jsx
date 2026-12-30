@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   Database,
   Download,
+  Eye,
+  EyeOff,
   RefreshCw,
   RotateCcw,
   Search,
@@ -23,12 +25,10 @@ export function SecurityAuditModule({ actor, notify }) {
     dbError,
     isSupabaseConfigured,
     adminProfiles,
-    adminInvites,
     seedSupabaseNow,
     refreshFromSupabase,
     updateOperatorRole,
-    inviteOperator,
-    revokeInvite,
+    createOperatorAccount,
     removeOperatorProfile,
     exportBackupJson,
     importBackupJson,
@@ -39,12 +39,16 @@ export function SecurityAuditModule({ actor, notify }) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [resetPhrase, setResetPhrase] = useState('');
   const [syncing, setSyncing] = useState(false);
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [inviteForm, setInviteForm] = useState({
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [userForm, setUserForm] = useState({
     email: '',
     name: '',
     title: '',
     role: 'content_editor',
+    password: '',
   });
 
   const filtered = useMemo(() => {
@@ -77,15 +81,18 @@ export function SecurityAuditModule({ actor, notify }) {
     notify('Refreshed live state from Supabase.');
   };
 
-  const handleInviteSubmit = async (e) => {
+  const handleCreateUserSubmit = async (e) => {
     e.preventDefault();
-    const res = await inviteOperator(inviteForm, actor);
+    setCreateError('');
+    setCreating(true);
+    const res = await createOperatorAccount(userForm, actor);
+    setCreating(false);
     if (res.ok) {
-      notify(`Authorized ${inviteForm.email} as ${ROLE_LABELS[inviteForm.role]}.`);
-      setInviteForm({ email: '', name: '', title: '', role: 'content_editor' });
-      setInviteOpen(false);
+      notify(`Created ${userForm.email} (${ROLE_LABELS[userForm.role]}). They can sign in immediately.`);
+      setUserForm({ email: '', name: '', title: '', role: 'content_editor', password: '' });
+      setCreateOpen(false);
     } else {
-      notify(res.error || 'Could not authorize operator.', 'error');
+      setCreateError(res.error || 'Could not create operator account.');
     }
   };
 
@@ -174,17 +181,20 @@ export function SecurityAuditModule({ actor, notify }) {
                   Authorized Operators &amp; Role Scope
                 </h3>
                 <p className="text-xs text-[#667385]">
-                  Operators only see and manage modules assigned to their role. Pre-authorize emails before they accept their invite on `/admin`.
+                  Only Super Administrators can add users and set initial passwords. Operators can change their own password once logged in.
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => setInviteOpen(true)}
+              onClick={() => {
+                setCreateError('');
+                setCreateOpen(true);
+              }}
               className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
-              <span>Authorize New Operator</span>
+              <span>Add User &amp; Password</span>
             </button>
           </div>
 
@@ -233,38 +243,6 @@ export function SecurityAuditModule({ actor, notify }) {
             ))}
           </div>
 
-          {adminInvites.length > 0 && (
-            <div className="border-t border-[#F2ECE0] pt-3 space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#667385]">
-                Pending Operator Invites
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {adminInvites.map((inv) => (
-                  <div
-                    key={inv.email}
-                    className="rounded-xl border border-dashed border-[#D4CEC3] bg-white p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#0C131F] truncate">
-                        {inv.name} · <span className="text-[#C8102E]">{ROLE_LABELS[inv.role]}</span>
-                      </p>
-                      <p className="text-[11px] text-[#667385] truncate">{inv.email}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const res = await revokeInvite(inv.email, actor);
-                        if (res.ok) notify(`Revoked invite for ${inv.email}.`);
-                      }}
-                      className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer shrink-0"
-                    >
-                      Revoke
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -398,68 +376,79 @@ export function SecurityAuditModule({ actor, notify }) {
         </table>
       </div>
 
-      {/* Authorize Operator Modal */}
+      {/* Add User & Initial Password Modal (Super Admin Only) */}
       <AdminModal
-        open={inviteOpen}
-        onClose={() => setInviteOpen(false)}
-        title="Authorize New Operator"
-        subtitle="Assign a department role to a work email. The operator can activate access via Accept Invite on /admin."
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Add Operator User"
+        subtitle="Create a new user account, assign their department role, and set their initial login password."
         maxWidthClass="max-w-xl"
       >
-        <form onSubmit={handleInviteSubmit} className="space-y-5">
+        <form onSubmit={handleCreateUserSubmit} className="space-y-5">
+          {createError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#C8102E]/30 bg-[#C8102E]/8 px-4 py-3 text-xs font-semibold text-[#C8102E]"
+            >
+              {createError}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="inv-email" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+              <label htmlFor="usr-email" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
                 Work Email <span className="text-[#C8102E]">*</span>
               </label>
               <input
-                id="inv-email"
+                id="usr-email"
                 required
                 autoFocus
                 type="email"
-                value={inviteForm.email}
-                onChange={(e) => setInviteForm((p) => ({ ...p, email: e.target.value }))}
-                placeholder="teammate@uktekhood.in"
+                autoComplete="off"
+                value={userForm.email}
+                onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))}
+                placeholder="operator@uktekhood.in"
                 className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inv-name" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
-                Full Name
+              <label htmlFor="usr-name" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+                Full Name <span className="text-[#C8102E]">*</span>
               </label>
               <input
-                id="inv-name"
+                id="usr-name"
+                required
                 type="text"
-                value={inviteForm.name}
-                onChange={(e) => setInviteForm((p) => ({ ...p, name: e.target.value }))}
+                value={userForm.name}
+                onChange={(e) => setUserForm((p) => ({ ...p, name: e.target.value }))}
                 placeholder="Kavya Patil"
                 className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inv-title" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+              <label htmlFor="usr-title" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
                 Designation / Title
               </label>
               <input
-                id="inv-title"
+                id="usr-title"
                 type="text"
-                value={inviteForm.title}
-                onChange={(e) => setInviteForm((p) => ({ ...p, title: e.target.value }))}
+                value={userForm.title}
+                onChange={(e) => setUserForm((p) => ({ ...p, title: e.target.value }))}
                 placeholder="Product & SEO Lead"
                 className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inv-role" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+              <label htmlFor="usr-role" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
                 Assigned Role <span className="text-[#C8102E]">*</span>
               </label>
               <select
-                id="inv-role"
-                value={inviteForm.role}
-                onChange={(e) => setInviteForm((p) => ({ ...p, role: e.target.value }))}
+                id="usr-role"
+                value={userForm.role}
+                onChange={(e) => setUserForm((p) => ({ ...p, role: e.target.value }))}
                 className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm font-medium text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               >
                 <option value="content_editor">Content &amp; SEO Editor</option>
@@ -469,33 +458,62 @@ export function SecurityAuditModule({ actor, notify }) {
             </div>
           </div>
 
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="usr-pass" className="block text-xs font-semibold text-[#0C131F]">
+                Initial Password <span className="text-[#C8102E]">*</span>
+              </label>
+              <button
+                type="button"
+                aria-pressed={showPass}
+                onClick={() => setShowPass((p) => !p)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#4C5766] hover:text-[#0C131F] cursor-pointer"
+              >
+                {showPass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                <span>{showPass ? 'Hide' : 'Show'}</span>
+              </button>
+            </div>
+            <input
+              id="usr-pass"
+              required
+              minLength={8}
+              type={showPass ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={userForm.password}
+              onChange={(e) => setUserForm((p) => ({ ...p, password: e.target.value }))}
+              placeholder="Minimum 8 characters (user can change after login)"
+              className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+            />
+          </div>
+
           <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-4 space-y-1">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">
-              Permitted Scope · {ROLE_LABELS[inviteForm.role]}
+              Permitted Scope · {ROLE_LABELS[userForm.role]}
             </p>
             <p className="text-xs leading-relaxed text-[#4C5766]">
-              {inviteForm.role === 'content_editor' &&
+              {userForm.role === 'content_editor' &&
                 'Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Website Media, SEO Metadata, and Website Content.'}
-              {inviteForm.role === 'crm_hr_manager' &&
+              {userForm.role === 'crm_hr_manager' &&
                 'Career Opportunities, Candidate Applications, Business Enquiries, and Customer Leads Pipeline.'}
-              {inviteForm.role === 'super_admin' &&
-                'Full governance across all 11 modules plus Operator Roles, Backups, and Security Audit Logs.'}
+              {userForm.role === 'super_admin' &&
+                'Full governance across all 11 modules plus Operator Users, Backups, and Security Audit Logs.'}
             </p>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7DEC9]">
             <button
               type="button"
-              onClick={() => setInviteOpen(false)}
+              onClick={() => setCreateOpen(false)}
               className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              disabled={creating}
+              className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 cursor-pointer"
             >
-              Authorize Operator
+              {creating ? 'Creating Account…' : 'Create User'}
             </button>
           </div>
         </form>
