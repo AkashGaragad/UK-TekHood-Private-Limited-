@@ -1556,10 +1556,19 @@ export function SiteDataProvider({ children }) {
   const removeOperatorProfile = useCallback(
     async (userId, email, actor) => {
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
-      const { error } = await supabase.from('admin_profiles').delete().eq('user_id', userId);
-      if (error) return { ok: false, error: error.message };
+      const { error } = await supabase.rpc('admin_delete_operator', { p_user_id: userId });
+      if (error) {
+        return {
+          ok: false,
+          error: `${error.message} (Ensure latest supabase/schema.sql has been executed in SQL Editor.)`,
+        };
+      }
       setAdminProfiles((prev) => prev.filter((p) => p.user_id !== userId));
-      recordSecurityEvent(actor, 'REVOKE_OPERATOR', `Removed admin access for ${email}.`);
+      recordSecurityEvent(
+        actor,
+        'DELETE_OPERATOR',
+        `Permanently deleted user account and email ${email}.`
+      );
       return { ok: true };
     },
     [recordSecurityEvent]

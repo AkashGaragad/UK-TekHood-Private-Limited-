@@ -176,6 +176,26 @@ begin
 end;
 $$;
 
+create or replace function public.admin_delete_operator(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.has_admin_role(array['super_admin']) then
+    raise exception 'Only Super Administrators can permanently delete operator accounts.';
+  end if;
+
+  if p_user_id = auth.uid() then
+    raise exception 'You cannot delete your own active Super Administrator account.';
+  end if;
+
+  delete from public.admin_profiles where user_id = p_user_id;
+  delete from auth.users where id = p_user_id;
+end;
+$$;
+
 -- 2. Services & ERP Suites
 create table if not exists public.services (
   id text primary key,

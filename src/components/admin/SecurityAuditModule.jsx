@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
-import { AdminModal } from './AdminDialog';
+import { AdminModal, ConfirmDeleteDialog } from './AdminDialog';
 import { ROLE_LABELS } from '../../utils/adminSecurity';
 
 export function SecurityAuditModule({ actor, notify }) {
@@ -43,6 +43,7 @@ export function SecurityAuditModule({ actor, notify }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [deleteUserTarget, setDeleteUserTarget] = useState(null);
   const [userForm, setUserForm] = useState({
     email: '',
     name: '',
@@ -227,12 +228,9 @@ export function SecurityAuditModule({ actor, notify }) {
                   {prof.user_id !== actor.operatorId && (
                     <button
                       type="button"
-                      onClick={async () => {
-                        const res = await removeOperatorProfile(prof.user_id, prof.email, actor);
-                        if (res.ok) notify(`Removed access for ${prof.email}.`);
-                        else notify(res.error || 'Could not remove operator.', 'error');
-                      }}
-                      aria-label={`Revoke ${prof.email}`}
+                      onClick={() => setDeleteUserTarget(prof)}
+                      aria-label={`Permanently delete ${prof.email}`}
+                      title={`Permanently delete ${prof.email}`}
                       className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -518,6 +516,24 @@ export function SecurityAuditModule({ actor, notify }) {
           </div>
         </form>
       </AdminModal>
+
+      <ConfirmDeleteDialog
+        open={Boolean(deleteUserTarget)}
+        onClose={() => setDeleteUserTarget(null)}
+        title="Permanently Delete Operator User"
+        message={`Permanently delete ${deleteUserTarget?.email} (${deleteUserTarget?.name}) from Supabase Authentication and Admin Profiles? Their email ID will be permanently removed and freed.`}
+        confirmLabel="Delete User Permanently"
+        onConfirm={async () => {
+          const target = deleteUserTarget;
+          if (!target) return;
+          const res = await removeOperatorProfile(target.user_id, target.email, actor);
+          if (res.ok) {
+            notify(`Permanently deleted user ${target.email}.`);
+          } else {
+            notify(res.error || 'Could not permanently delete user.', 'error');
+          }
+        }}
+      />
 
       <AdminModal
         open={confirmResetOpen}
