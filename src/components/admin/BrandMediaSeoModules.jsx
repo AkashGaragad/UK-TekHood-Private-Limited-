@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
@@ -706,6 +706,16 @@ export function WebsiteContentModule({ actor, notify }) {
   const [missionForm, setMissionForm] = useState(websiteContent.mission);
   const [calloutForm, setCalloutForm] = useState(websiteContent.calloutBanner);
   const [hubs, setHubs] = useState(websiteContent.karnatakaHubs);
+
+  useEffect(() => {
+    setCompanyForm(websiteContent.company);
+    setHeroForm(websiteContent.hero);
+    setBannerForm(websiteContent.announcementBanner);
+    setVisionForm(websiteContent.vision);
+    setMissionForm(websiteContent.mission);
+    setCalloutForm(websiteContent.calloutBanner);
+    setHubs(websiteContent.karnatakaHubs);
+  }, [websiteContent]);
 
   const tabs = [
     { id: 'company', label: 'Company & Contact' },

@@ -403,29 +403,29 @@ export function SecurityAuditModule({ actor, notify }) {
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
         title="Authorize New Operator"
-        subtitle="Assign a department role to an email. The teammate can then activate access via Accept Invite on /admin."
-        maxWidthClass="max-w-lg"
+        subtitle="Assign a department role to a work email. The operator can activate access via Accept Invite on /admin."
+        maxWidthClass="max-w-xl"
       >
-        <form onSubmit={handleInviteSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="inv-email" className="block text-xs font-semibold text-[#0C131F] mb-1">
-              Work Email *
-            </label>
-            <input
-              id="inv-email"
-              required
-              autoFocus
-              type="email"
-              value={inviteForm.email}
-              onChange={(e) => setInviteForm((p) => ({ ...p, email: e.target.value }))}
-              placeholder="teammate@uktekhood.in"
-              className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
-            />
-          </div>
-
+        <form onSubmit={handleInviteSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="inv-name" className="block text-xs font-semibold text-[#0C131F] mb-1">
+              <label htmlFor="inv-email" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+                Work Email <span className="text-[#C8102E]">*</span>
+              </label>
+              <input
+                id="inv-email"
+                required
+                autoFocus
+                type="email"
+                value={inviteForm.email}
+                onChange={(e) => setInviteForm((p) => ({ ...p, email: e.target.value }))}
+                placeholder="teammate@uktekhood.in"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="inv-name" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
                 Full Name
               </label>
               <input
@@ -434,18 +434,33 @@ export function SecurityAuditModule({ actor, notify }) {
                 value={inviteForm.name}
                 onChange={(e) => setInviteForm((p) => ({ ...p, name: e.target.value }))}
                 placeholder="Kavya Patil"
-                className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               />
             </div>
+
             <div>
-              <label htmlFor="inv-role" className="block text-xs font-semibold text-[#0C131F] mb-1">
-                Assigned Role *
+              <label htmlFor="inv-title" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+                Designation / Title
+              </label>
+              <input
+                id="inv-title"
+                type="text"
+                value={inviteForm.title}
+                onChange={(e) => setInviteForm((p) => ({ ...p, title: e.target.value }))}
+                placeholder="Product & SEO Lead"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="inv-role" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
+                Assigned Role <span className="text-[#C8102E]">*</span>
               </label>
               <select
                 id="inv-role"
                 value={inviteForm.role}
                 onChange={(e) => setInviteForm((p) => ({ ...p, role: e.target.value }))}
-                className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm font-medium text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
               >
                 <option value="content_editor">Content &amp; SEO Editor</option>
                 <option value="crm_hr_manager">CRM &amp; Talent Manager</option>
@@ -454,26 +469,31 @@ export function SecurityAuditModule({ actor, notify }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3 text-xs text-[#4C5766]">
-            {inviteForm.role === 'content_editor' &&
-              'Access: Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Media, SEO, and Website Content.'}
-            {inviteForm.role === 'crm_hr_manager' &&
-              'Access: Career Opportunities, Candidate Applications, Business Enquiries, and Customer Leads.'}
-            {inviteForm.role === 'super_admin' &&
-              'Access: Full governance across all 11 modules plus Operator Roles & Audit Logs.'}
+          <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-4 space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">
+              Permitted Scope · {ROLE_LABELS[inviteForm.role]}
+            </p>
+            <p className="text-xs leading-relaxed text-[#4C5766]">
+              {inviteForm.role === 'content_editor' &&
+                'Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Website Media, SEO Metadata, and Website Content.'}
+              {inviteForm.role === 'crm_hr_manager' &&
+                'Career Opportunities, Candidate Applications, Business Enquiries, and Customer Leads Pipeline.'}
+              {inviteForm.role === 'super_admin' &&
+                'Full governance across all 11 modules plus Operator Roles, Backups, and Security Audit Logs.'}
+            </p>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7DEC9]">
             <button
               type="button"
               onClick={() => setInviteOpen(false)}
-              className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+              className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
             >
               Authorize Operator
             </button>

@@ -92,27 +92,27 @@ export function AdminModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...(allowLightDismiss ? { closedby: 'any' } : { closedby: 'closerequest' })}
-      className={`admin-dialog w-full ${maxWidthClass}`}
+      className={`admin-dialog w-[calc(100vw-2rem)] ${maxWidthClass}`}
     >
       <div className="flex flex-col max-h-[calc(100dvh-2rem)]">
-        <div className="flex items-start justify-between gap-4 border-b border-[#E7DEC9] bg-[#FAF8F4] px-6 py-4">
-          <div>
+        <div className="shrink-0 flex items-start justify-between gap-4 border-b border-[#E7DEC9] bg-[#FAF8F4] px-6 py-4">
+          <div className="min-w-0">
             <h1 id={titleId} className="font-display text-lg font-bold text-[#0C131F]">
               {title}
             </h1>
-            {subtitle && <p className="mt-0.5 text-xs text-[#4C5766]">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-xs leading-relaxed text-[#4C5766]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#4C5766] hover:text-[#0C131F] hover:border-[#0C131F]/40 cursor-pointer"
+            className="shrink-0 min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#4C5766] hover:text-[#0C131F] hover:border-[#0C131F]/40 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </div>
     </dialog>
   );
