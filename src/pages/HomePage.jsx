@@ -68,6 +68,46 @@ const WHY_ICONS = {
   flexible: CalendarClock,
 };
 
+const ECOSYSTEM_STAGES = [
+  {
+    key: 'live',
+    label: 'Live Production',
+    description: 'Verified platforms actively serving customers in production.',
+    dotClass: 'bg-[#E61626]',
+    laneClass: 'border-[#E61626]/30 bg-gradient-to-b from-[#FFF5F5] to-white',
+    badgeClass: 'bg-[#E61626] text-white',
+    countClass: 'bg-[#E61626]/12 text-[#E61626]',
+  },
+  {
+    key: 'upcoming',
+    label: 'Active Betas',
+    description: 'Multi-tenant SaaS suites running in controlled pilot deployments.',
+    dotClass: 'bg-[#FF6B00]',
+    laneClass: 'border-[#FFD400]/60 bg-gradient-to-b from-[#FFFBEB] to-white',
+    badgeClass: 'bg-[#FFD400]/30 text-[#7A4400]',
+    countClass: 'bg-[#FFD400]/25 text-[#7A4400]',
+  },
+  {
+    key: 'concept',
+    label: 'R&D Blueprints',
+    description: 'Modular architectures engineered for upcoming enterprise pilots.',
+    dotClass: 'bg-[#0C131F]',
+    laneClass: 'border-[#D6C9B0] bg-gradient-to-b from-[#FAF5EC] to-white',
+    badgeClass: 'bg-[#0C131F]/10 text-[#0C131F]',
+    countClass: 'bg-[#0C131F]/10 text-[#0C131F]',
+  },
+];
+
+function getProductStageKey(prod) {
+  if (prod?.statusTone === 'live') return 'live';
+  if (prod?.statusTone === 'upcoming') return 'upcoming';
+  if (prod?.statusTone === 'concept') return 'concept';
+  const normalized = String(prod?.status || '').toLowerCase();
+  if (normalized.includes('prod') || normalized.includes('live')) return 'live';
+  if (normalized.includes('beta') || normalized.includes('early')) return 'upcoming';
+  return 'concept';
+}
+
 export default function HomePage() {
   const prefersReduced = useReducedMotion();
   const {
@@ -86,10 +126,9 @@ export default function HomePage() {
   const hero = websiteContent.hero;
 
   const processSectionRef = useRef(null);
-  const horizTrackWrapRef = useRef(null);
-  const horizTrackRef = useRef(null);
   const [activeIndustryIdx, setActiveIndustryIdx] = useState(0);
   const [activeProcessIdx, setActiveProcessIdx] = useState(0);
+  const [ecosystemFilter, setEcosystemFilter] = useState('all');
 
   const rentServe = PRODUCTS[0] || {
     slug: 'uk-rentserve',
@@ -126,27 +165,6 @@ export default function HomePage() {
                 onEnterBack: () => setActiveProcessIdx(idx),
               });
             });
-          }
-
-          if (
-            horizTrackWrapRef.current &&
-            horizTrackRef.current &&
-            window.matchMedia('(min-width: 1024px)').matches
-          ) {
-            const track = horizTrackRef.current;
-            const maxShift = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-            if (maxShift > 20) {
-              gsap.to(track, {
-                x: -maxShift,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: horizTrackWrapRef.current,
-                  start: 'top top',
-                  end: 'bottom bottom',
-                  scrub: 0.6,
-                },
-              });
-            }
           }
         });
       } catch {
@@ -533,68 +551,187 @@ export default function HomePage() {
             </RevealBlock>
           </div>
 
-          {/* Sticky Horizontal Scroll Product Pipeline */}
-          <div ref={horizTrackWrapRef} className="mt-14 pt-10 border-t border-[#E7DEC9] lg:min-h-[125vh]">
-            <div className="lg:sticky lg:top-28 overflow-hidden">
-              <RevealBlock direction="up" className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#0C131F]">
-                    Expanding Product Ecosystem
-                  </h3>
-                  <p className="text-sm text-[#4C5766]">
-                    Live production software is clearly separated from active betas and R&D blueprints.
-                  </p>
-                </div>
-                <Link
-                  to="/products"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
-                >
-                  <span>Compare All Products</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </RevealBlock>
+          {/* Segmented Product Ecosystem (Live Production / Active Betas / R&D Blueprints) */}
+          {(() => {
+            const stages = ECOSYSTEM_STAGES.map((stage) => ({
+              ...stage,
+              items: PRODUCTS.filter((p) => getProductStageKey(p) === stage.key),
+            }));
+            const visibleStages =
+              ecosystemFilter === 'all'
+                ? stages
+                : stages.filter((s) => s.key === ecosystemFilter);
 
-              <div
-                ref={horizTrackRef}
-                className="grid grid-cols-1 md:grid-cols-3 lg:flex lg:gap-6 gap-5 will-change-transform"
-              >
-                {PRODUCTS.map((prod, idx) => (
-                  <Link
-                    key={prod.slug}
-                    to={`/products/${prod.slug}`}
-                    className="group lg:w-[440px] lg:shrink-0 rounded-xl border border-[#E7DEC9] bg-white p-6 hover:border-[#E61626] transition-all flex flex-col justify-between shadow-sm"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#667385]">
-                          0{idx + 1} · {prod.division}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            prod.statusTone === 'live'
-                              ? 'bg-[#E61626] text-white'
-                              : prod.statusTone === 'upcoming'
-                              ? 'bg-[#FFD400]/20 text-[#8A5000]'
-                              : 'bg-[#0C131F]/10 text-[#0C131F]'
+            return (
+              <div className="mt-14 pt-10 border-t border-[#E7DEC9]">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-7">
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-[#0C131F]">
+                      Expanding Product Ecosystem
+                    </h3>
+                    <p className="mt-1 text-sm text-[#4C5766]">
+                      Live production software is clearly separated from active betas and R&D blueprints.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      role="tablist"
+                      aria-label="Filter product ecosystem by stage"
+                      className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E7DEC9] bg-[#FAF5EC] p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={ecosystemFilter === 'all'}
+                        onClick={() => setEcosystemFilter('all')}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          ecosystemFilter === 'all'
+                            ? 'bg-[#0C131F] text-white shadow-xs'
+                            : 'text-[#4C5766] hover:text-[#0C131F]'
+                        }`}
+                      >
+                        All Stages ({PRODUCTS.length})
+                      </button>
+                      {stages.map((stage) => (
+                        <button
+                          key={stage.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={ecosystemFilter === stage.key}
+                          onClick={() => setEcosystemFilter(stage.key)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            ecosystemFilter === stage.key
+                              ? 'bg-[#0C131F] text-white shadow-xs'
+                              : 'text-[#4C5766] hover:text-[#0C131F]'
                           }`}
                         >
-                          {prod.status}
+                          <span className={`h-2 w-2 rounded-full ${stage.dotClass}`} />
+                          <span>
+                            {stage.label} ({stage.items.length})
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <Link
+                      to="/products"
+                      className="ml-auto lg:ml-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
+                    >
+                      <span>Compare All Products</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
+
+                <div
+                  className={
+                    ecosystemFilter === 'all'
+                      ? 'grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch'
+                      : 'space-y-4'
+                  }
+                >
+                  {visibleStages.map((stage, stageIdx) => (
+                    <div
+                      key={stage.key}
+                      className={`rounded-2xl border p-5 flex flex-col ${stage.laneClass}`}
+                    >
+                      <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E7DEC9]/80">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className={`h-2.5 w-2.5 rounded-full ${stage.dotClass}`} />
+                            <h4 className="font-display text-base font-bold text-[#0C131F]">
+                              {stage.label}
+                            </h4>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-[#4C5766]">
+                            {stage.description}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${stage.countClass}`}
+                        >
+                          {stage.items.length}
                         </span>
                       </div>
-                      <h4 className="mt-3 font-display text-lg font-bold text-[#0C131F] group-hover:text-[#E61626]">
-                        {prod.name}
-                      </h4>
-                      <p className="mt-1.5 text-sm text-[#4C5766]">{prod.tagline}</p>
+
+                      {stage.items.length === 0 ? (
+                        <div className="mt-4 flex-1 rounded-xl border border-dashed border-[#D6C9B0] bg-white/70 p-5 text-center flex flex-col items-center justify-center">
+                          <p className="text-xs font-medium text-[#667385]">
+                            No active entries listed under {stage.label} right now.
+                          </p>
+                          <Link
+                            to="/contact"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#E61626] hover:underline"
+                          >
+                            <span>Discuss custom build</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      ) : (
+                        <div
+                          className={
+                            ecosystemFilter === 'all'
+                              ? 'mt-4 space-y-3.5 flex-1 flex flex-col'
+                              : 'mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
+                          }
+                        >
+                          {stage.items.map((prod, itemIdx) => (
+                            <div
+                              key={prod.slug}
+                              className="group rounded-xl border border-[#E7DEC9] bg-white p-5 hover:border-[#E61626] transition-all flex flex-col justify-between shadow-xs flex-1"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667385]">
+                                    0{stageIdx + 1}.{itemIdx + 1} · {prod.division}
+                                  </span>
+                                  <span
+                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${stage.badgeClass}`}
+                                  >
+                                    {prod.status}
+                                  </span>
+                                </div>
+
+                                <h5 className="mt-3 font-display text-lg font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
+                                  {prod.name}
+                                </h5>
+                                <p className="mt-1.5 text-sm leading-relaxed text-[#4C5766]">
+                                  {prod.tagline}
+                                </p>
+                              </div>
+
+                              <div className="mt-5 pt-3 border-t border-[#FAF5EC] flex flex-wrap items-center justify-between gap-3">
+                                <Link
+                                  to={`/products/${prod.slug}`}
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C131F] hover:text-[#E61626] transition-colors"
+                                >
+                                  <span>View Specifications</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+
+                                {prod.links?.website && (
+                                  <a
+                                    href={prod.links.website}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
+                                  >
+                                    <span>Live Portal</span>
+                                    <ArrowUpRight className="h-3.5 w-3.5" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C131F] group-hover:text-[#E61626]">
-                      <span>View Specifications</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
         </div>
       </section>
 
