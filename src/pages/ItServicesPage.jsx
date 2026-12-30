@@ -87,14 +87,14 @@ export default function ItServicesPage() {
       />
 
       {/* Split Architectural Hero */}
-      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-16 lg:py-24 bg-arch-grid-light">
+      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <RevealBlock direction="left" className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <RevealBlock direction="left" className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#E61626]/25 bg-[#E61626]/8 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                 DIV-01 · IT Services & ERP Division
               </span>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F] leading-[1.08]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 ERP Suites, Custom Software & Cloud Modernization.
               </h1>
               <p className="font-kannada text-sm font-semibold text-[#E61626]">
@@ -103,17 +103,17 @@ export default function ItServicesPage() {
               <p className="text-base sm:text-lg leading-relaxed text-[#4C5766] max-w-2xl">
                 From ready-to-deploy industry ERP software for Jewellery, Hospitals, Schools, Supermarkets, and Hotels to bespoke enterprise engineering and cloud modernization.
               </p>
-              <div className="flex flex-wrap gap-4 pt-1">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 pt-1">
                 <a
                   href="#engagement-models"
-                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
                 >
                   <span>Explore Engagement Models</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   to="/case-studies"
-                  className="min-h-[46px] inline-flex items-center rounded-lg border border-[#E7DEC9] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#0C131F]"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-[#E7DEC9] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#0C131F] active:scale-[0.98] transition-all"
                 >
                   View Architecture Case Studies
                 </Link>
@@ -121,7 +121,7 @@ export default function ItServicesPage() {
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#E7DEC9] bg-[#0C131F] p-7 text-white space-y-5 shadow-lg">
+              <div className="rounded-2xl border border-[#E7DEC9] bg-[#0C131F] p-6 sm:p-7 text-white space-y-5 shadow-lg">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FFD400]">
                   Delivery Commitments
                 </p>
@@ -132,7 +132,7 @@ export default function ItServicesPage() {
                     ['Local Karnataka Support', 'Responsive onboarding and technical support teams right in your region.'],
                   ].map(([title, desc]) => (
                     <div key={title} className="border-t border-white/10 pt-3.5 first:border-0 first:pt-0">
-                      <h2 className="font-display text-base font-bold text-white">{title}</h2>
+                      <p className="font-display text-base font-bold text-white">{title}</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-300">{desc}</p>
                     </div>
                   ))}
@@ -144,25 +144,25 @@ export default function ItServicesPage() {
       </section>
 
       {/* Capabilities Matrix */}
-      <section className="py-16 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="py-14 lg:py-20 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-12">
+          <RevealBlock direction="up" className="max-w-2xl mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Technical Capabilities
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               Full-stack engineering disciplines under one roof
             </h2>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
             {SERVICE_DOMAINS.map((domain) => {
               const Icon = domain.icon;
               return (
                 <ScrollStaggerItem key={domain.title}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7">
+                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 sm:p-7">
                     <div className="flex items-center gap-3.5">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0C131F] text-[#FFD400]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0C131F] text-[#FFD400]">
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="font-display text-xl font-bold text-[#0C131F]">{domain.title}</h3>
@@ -184,13 +184,13 @@ export default function ItServicesPage() {
       </section>
 
       {/* ERP Suite Overview */}
-      <section className="py-16 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
+      <section className="py-14 lg:py-20 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Vertical ERP Modules
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               6 Specialized Business Management Systems
             </h2>
           </RevealBlock>
@@ -210,38 +210,55 @@ export default function ItServicesPage() {
       </section>
 
       {/* Interactive Engagement Selector */}
-      <section id="engagement-models" className="py-16 lg:py-24 bg-white">
+      <section id="engagement-models" className="py-14 lg:py-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6B00]">
+          <RevealBlock direction="up" className="max-w-2xl mb-8 sm:mb-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C44D00]">
               Collaboration Structures
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               Flexible engagement models tailored to your business
             </h2>
           </RevealBlock>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <RevealBlock direction="left" className="lg:col-span-5 space-y-3">
-              {ENGAGEMENT_MODELS.map((model, idx) => (
-                <button
-                  key={model.id}
-                  type="button"
-                  onClick={() => setSelectedModel(idx)}
-                  className={`w-full text-left rounded-xl border p-5 transition-all cursor-pointer ${
-                    selectedModel === idx
-                      ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
-                      : 'border-[#E7DEC9] bg-white hover:border-[#0C131F]/30'
-                  }`}
-                >
-                  <p className="text-xs font-semibold text-[#E61626]">{model.cadence}</p>
-                  <h3 className="mt-1 font-display text-lg font-bold text-[#0C131F]">{model.name}</h3>
-                </button>
-              ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <RevealBlock direction="left" className="lg:col-span-5">
+              <div
+                role="tablist"
+                aria-label="Engagement models"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    setSelectedModel((i) => (i + 1) % ENGAGEMENT_MODELS.length);
+                  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    setSelectedModel((i) => (i - 1 + ENGAGEMENT_MODELS.length) % ENGAGEMENT_MODELS.length);
+                  }
+                }}
+                className="mobile-scroll-tabs gap-2.5 lg:block lg:space-y-3 pb-1 lg:pb-0"
+              >
+                {ENGAGEMENT_MODELS.map((model, idx) => (
+                  <button
+                    key={model.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={selectedModel === idx}
+                    onClick={() => setSelectedModel(idx)}
+                    className={`shrink-0 max-w-[260px] lg:max-w-none lg:w-full text-left rounded-xl border p-4 sm:p-5 transition-all active:scale-[0.99] cursor-pointer ${
+                      selectedModel === idx
+                        ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
+                        : 'border-[#E7DEC9] bg-white hover:border-[#0C131F]/30'
+                    }`}
+                  >
+                    <p className="text-xs font-semibold text-[#E61626] truncate">{model.cadence}</p>
+                    <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#0C131F]">{model.name}</h3>
+                  </button>
+                ))}
+              </div>
             </RevealBlock>
 
-            <RevealBlock direction="right" className="lg:col-span-7 rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7 sm:p-9 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
+            <RevealBlock direction="right" className="lg:col-span-7 rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 sm:p-9 shadow-sm">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#C44D00]">
                 {currentModel.cadence}
               </span>
               <h3 className="mt-2 font-display text-2xl font-bold text-[#0C131F]">

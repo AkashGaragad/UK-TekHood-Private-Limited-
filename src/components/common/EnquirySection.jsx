@@ -39,7 +39,17 @@ export default function EnquirySection({
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      const firstKey = Object.keys(nextErrors)[0];
+      const fieldId =
+        firstKey === 'fullName'
+          ? 'enq-name'
+          : firstKey === 'workEmail'
+          ? 'enq-email'
+          : 'enq-scope';
+      document.getElementById(fieldId)?.focus();
+      return;
+    }
 
     const saved = submitEnquiry(form);
     setSubmittedRef({
@@ -59,18 +69,18 @@ export default function EnquirySection({
   return (
     <section
       aria-labelledby="enquiry-heading"
-      className={`${compact ? 'py-14' : 'py-20 lg:py-24'} bg-[#FAF5EC] border-t border-[#E7DEC9]`}
+      className={`${compact ? 'py-12 sm:py-14' : 'py-14 sm:py-18 lg:py-24'} bg-[#FAF5EC] border-t border-[#E7DEC9]`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Narrative */}
-          <RevealBlock direction="left" className="lg:col-span-5 space-y-6">
+          <RevealBlock direction="left" className="lg:col-span-5 space-y-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#E7DEC9] bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
               Business & Product Enquiry
             </span>
             <h2
               id="enquiry-heading"
-              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F] leading-[1.12]"
+              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F] leading-[1.12]"
             >
               {heading}
             </h2>
@@ -78,7 +88,7 @@ export default function EnquirySection({
               {subheading}
             </p>
 
-            <div className="space-y-4 pt-2 border-t border-[#E7DEC9]">
+            <div className="space-y-4 pt-3 border-t border-[#E7DEC9]">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
                 <div>
@@ -91,7 +101,7 @@ export default function EnquirySection({
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-[#FF6B00] shrink-0 mt-0.5" />
+                <Mail className="h-5 w-5 text-[#C44D00] shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-semibold text-[#0C131F]">
                     Direct Contact Desk
@@ -100,14 +110,14 @@ export default function EnquirySection({
                     Email{' '}
                     <a
                       href={`mailto:${COMPANY.email}`}
-                      className="font-medium text-[#E61626] underline underline-offset-2"
+                      className="inline-flex items-center min-h-[32px] font-medium text-[#E61626] underline underline-offset-2"
                     >
                       {COMPANY.email}
                     </a>{' '}
                     or call{' '}
                     <a
                       href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`}
-                      className="font-medium text-[#0C131F]"
+                      className="inline-flex items-center min-h-[32px] font-medium text-[#0C131F] underline decoration-[#E7DEC9] underline-offset-2"
                     >
                       {COMPANY.phone}
                     </a>
@@ -119,7 +129,7 @@ export default function EnquirySection({
 
           {/* Right Structured Form */}
           <RevealBlock direction="right" className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E2DDD4] bg-white p-6 sm:p-8 shadow-sm">
+            <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-8 shadow-sm">
               {submittedRef ? (
                 <div className="py-8 text-center space-y-4" role="status" aria-live="polite">
                   <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E61626]/10 text-[#E61626]">
@@ -129,16 +139,16 @@ export default function EnquirySection({
                     Enquiry Logged — {submittedRef.id}
                   </h3>
                   <p className="text-sm text-[#4C5766] max-w-md mx-auto">
-                    Your brief for <strong className="text-[#0C131F]">{submittedRef.division}</strong> has been prepared for our intake desk. A confirmation copy will be routed to <strong className="text-[#0C131F]">{submittedRef.email}</strong>.
+                    Your brief for <strong className="text-[#0C131F]">{submittedRef.division}</strong> has been received. A confirmation copy will be routed to <strong className="text-[#0C131F]">{submittedRef.email}</strong>.
                   </p>
-                  <div className="pt-2 flex flex-wrap justify-center gap-3">
+                  <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => {
                         setSubmittedRef(null);
                         setForm({ ...INITIAL_FORM, division: defaultDivision });
                       }}
-                      className="min-h-[44px] rounded-lg border border-[#E2DDD4] px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4]"
+                      className="min-h-[46px] rounded-xl border border-[#E7DEC9] px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF5EC] active:scale-[0.98] transition-all cursor-pointer"
                     >
                       Submit Another Brief
                     </button>
@@ -146,7 +156,7 @@ export default function EnquirySection({
                       href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(
                         `[${submittedRef.id}] ${submittedRef.division} Enquiry`
                       )}&body=${encodeURIComponent(form.projectScope)}`}
-                      className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E]"
+                      className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all"
                     >
                       <span>Open in Mail Client</span>
                       <ArrowRight className="h-4 w-4" />
@@ -154,8 +164,8 @@ export default function EnquirySection({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                       <label htmlFor="enq-name" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
                         Full Name <span className="text-[#E61626]">*</span>
@@ -163,14 +173,18 @@ export default function EnquirySection({
                       <input
                         id="enq-name"
                         type="text"
+                        autoComplete="name"
                         value={form.fullName}
                         onChange={handleChange('fullName')}
                         placeholder="Aarav Kulkarni"
                         aria-invalid={Boolean(errors.fullName)}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
+                        aria-describedby={errors.fullName ? 'enq-name-error' : undefined}
+                        className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                       {errors.fullName && (
-                        <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.fullName}</p>
+                        <p id="enq-name-error" role="alert" className="mt-1.5 text-xs font-medium text-[#E61626]">
+                          {errors.fullName}
+                        </p>
                       )}
                     </div>
 
@@ -181,19 +195,23 @@ export default function EnquirySection({
                       <input
                         id="enq-email"
                         type="email"
+                        autoComplete="email"
                         value={form.workEmail}
                         onChange={handleChange('workEmail')}
                         placeholder="name@company.com"
                         aria-invalid={Boolean(errors.workEmail)}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
+                        aria-describedby={errors.workEmail ? 'enq-email-error' : undefined}
+                        className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                       {errors.workEmail && (
-                        <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.workEmail}</p>
+                        <p id="enq-email-error" role="alert" className="mt-1.5 text-xs font-medium text-[#E61626]">
+                          {errors.workEmail}
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                       <label htmlFor="enq-org" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
                         Company / Organization
@@ -201,10 +219,11 @@ export default function EnquirySection({
                       <input
                         id="enq-org"
                         type="text"
+                        autoComplete="organization"
                         value={form.organization}
                         onChange={handleChange('organization')}
                         placeholder="Organization name"
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                     </div>
 
@@ -216,7 +235,7 @@ export default function EnquirySection({
                         id="enq-div"
                         value={form.division}
                         onChange={handleChange('division')}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       >
                         <option value="IT Services">IT Services & Modernization</option>
                         <option value="SaaS Products">SaaS Products Engineering</option>
@@ -239,10 +258,13 @@ export default function EnquirySection({
                       onChange={handleChange('projectScope')}
                       placeholder="Outline the system, platform, or product challenge you want to solve..."
                       aria-invalid={Boolean(errors.projectScope)}
-                      className="w-full rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] p-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
+                      aria-describedby={errors.projectScope ? 'enq-scope-error' : undefined}
+                      className="w-full rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] p-3.5 text-base sm:text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                     />
                     {errors.projectScope && (
-                      <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.projectScope}</p>
+                      <p id="enq-scope-error" role="alert" className="mt-1.5 text-xs font-medium text-[#E61626]">
+                        {errors.projectScope}
+                      </p>
                     )}
                   </div>
 
@@ -252,7 +274,7 @@ export default function EnquirySection({
                     </p>
                     <MagneticButton
                       type="submit"
-                      className="min-h-[46px] shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] transition-colors cursor-pointer"
+                      className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <span>Submit Business Enquiry</span>
                       <ArrowRight className="h-4 w-4 shrink-0" />

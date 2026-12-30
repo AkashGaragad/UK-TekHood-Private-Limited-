@@ -47,6 +47,34 @@ html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   scroll-behavior: auto;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+}
+
+a,
+button,
+[role="tab"],
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Mobile-friendly horizontal pill scroller with hidden scrollbar */
+.mobile-scroll-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-scroll-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 h1, h2, h3, h4, .font-display {

@@ -19,7 +19,7 @@ export default function TechArchitectureDiagram() {
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
       {/* Left Interactive Layer Selector */}
       <div className="lg:col-span-5 space-y-3">
         {TECH_ECOSYSTEM.map((item, idx) => {
@@ -28,11 +28,12 @@ export default function TechArchitectureDiagram() {
             <button
               key={item.layer}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveLayerIdx(idx)}
-              className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
+              className={`w-full min-h-[56px] text-left rounded-xl border p-4 transition-all active:scale-[0.99] cursor-pointer ${
                 isActive
                   ? 'border-[#E61626] bg-white shadow-sm'
-                  : 'border-[#E2DDD4] bg-[#FAF8F4] hover:border-[#0C131F]/30'
+                  : 'border-[#E7DEC9] bg-[#FAF5EC]/70 hover:bg-white hover:border-[#0C131F]/30'
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -40,10 +41,10 @@ export default function TechArchitectureDiagram() {
                   {item.layer}
                 </span>
                 <span
-                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
                     isActive
                       ? 'bg-[#E61626] text-white'
-                      : 'bg-[#E5DFD5] text-[#4C5766]'
+                      : 'bg-[#E7DEC9] text-[#4C5766]'
                   }`}
                 >
                   L0{idx + 1}
@@ -54,7 +55,7 @@ export default function TechArchitectureDiagram() {
                 {item.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-md bg-[#F3EFE8] px-2 py-0.5 text-[11px] font-medium text-[#0C131F]"
+                    className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 text-[11px] font-medium text-[#0C131F]"
                   >
                     {tech}
                   </span>
@@ -65,10 +66,10 @@ export default function TechArchitectureDiagram() {
         })}
       </div>
 
-      {/* Right Animated SVG Architecture Topology */}
+      {/* Right Animated SVG Architecture Topology (with readable mobile node grid on < sm screens) */}
       <div className="lg:col-span-7">
-        <div className="rounded-2xl border border-[#E2DDD4] bg-[#0C131F] p-5 sm:p-8 text-white shadow-lg overflow-hidden">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+        <div className="rounded-2xl border border-[#E7DEC9] bg-[#0C131F] p-5 sm:p-8 text-white shadow-lg overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5 sm:mb-6">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
                 System Topology Blueprint
@@ -82,9 +83,39 @@ export default function TechArchitectureDiagram() {
             </span>
           </div>
 
+          {/* Mobile-Readable Interactive Node Grid (< 640px) */}
+          <div className="grid grid-cols-1 sm:hidden gap-2.5">
+            {nodes.map((node, i) => {
+              const selected = activeLayerIdx === i;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActiveLayerIdx(i)}
+                  className={`min-h-[56px] w-full text-left rounded-xl border p-3.5 transition-all active:scale-[0.99] cursor-pointer ${
+                    selected
+                      ? 'bg-[#192538] border-[#FFD400]'
+                      : 'bg-[#121B2B] border-white/15'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: node.color }}
+                    />
+                    <span className="font-display text-sm font-bold text-white">{node.label}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-300">{node.sub}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tablet/Desktop SVG Diagram (>= 640px) */}
           <svg
             viewBox="0 0 740 270"
-            className="w-full h-auto"
+            className="hidden sm:block w-full h-auto"
             role="img"
             aria-label="UK TekHood layered software architecture diagram"
           >
@@ -155,14 +186,24 @@ export default function TechArchitectureDiagram() {
               </>
             )}
 
-            {/* Nodes */}
+            {/* Interactive Nodes */}
             {nodes.map((node, i) => {
               const selected = activeLayerIdx === i;
               return (
                 <g
                   key={node.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Inspect ${node.label}`}
+                  aria-pressed={selected}
                   onClick={() => setActiveLayerIdx(i)}
-                  className="cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveLayerIdx(i);
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
                 >
                   <rect
                     x={node.x - 50}
@@ -188,7 +229,7 @@ export default function TechArchitectureDiagram() {
                   <text
                     x={node.x - 32}
                     y={node.y + 50}
-                    fill="#94A3B8"
+                    fill="#CBD5E1"
                     fontSize="10.5"
                     fontFamily="Inter, sans-serif"
                   >
@@ -199,8 +240,8 @@ export default function TechArchitectureDiagram() {
             })}
           </svg>
 
-          <p className="mt-4 text-xs text-slate-400 leading-relaxed">
-            Click any topology layer or node to inspect how UK TekHood separates client surfaces, authentication boundaries, tenant-isolated persistence, and infrastructure telemetry.
+          <p className="mt-4 text-xs text-slate-300 leading-relaxed">
+            Select any layer or node to inspect how UK TekHood separates client surfaces, authentication boundaries, tenant-isolated persistence, and telemetry.
           </p>
         </div>
       </div>

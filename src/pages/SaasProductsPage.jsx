@@ -59,29 +59,29 @@ export default function SaasProductsPage() {
       />
 
       {/* Bright Architectural Hero */}
-      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-16 lg:py-24 bg-arch-grid-light border-b border-[#E7DEC9]">
+      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-14 lg:py-20 bg-arch-grid-light border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-6">
+          <div className="max-w-3xl space-y-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
               DIV-02 · SaaS Products Division
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
+            <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
               Multi-Tenant Cloud Software Engineered for Scale.
             </h1>
             <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
               We build both proprietary SaaS suites and partner SaaS platforms—combining strict tenant isolation, metered subscription billing, role-based access control, and real-time operational telemetry.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 pt-1">
               <Link
                 to="/products/tekflow-ops"
-                className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
               >
                 <span>Inspect TekFlow Ops (Beta)</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/insights/multi-tenant-saas-isolation-patterns"
-                className="min-h-[46px] inline-flex items-center rounded-lg border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626]"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] active:scale-[0.98] transition-all"
               >
                 Read Tenancy Engineering Brief
               </Link>
@@ -91,13 +91,13 @@ export default function SaasProductsPage() {
       </section>
 
       {/* Core SaaS Building Blocks */}
-      <section className="py-16 lg:py-24 bg-[#FAF8F4] border-b border-[#E2DDD4]">
+      <section className="py-14 lg:py-20 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               SaaS Reference Architecture
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               Core primitives included in every UK TekHood SaaS build
             </h2>
           </div>
@@ -129,7 +129,7 @@ export default function SaasProductsPage() {
               return (
                 <ScrollStaggerItem key={item.title}>
                   <div className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#FF6B00]/12 text-[#FF6B00]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF6B00]/12 text-[#C44D00]">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="font-display text-lg font-bold text-[#0C131F]">{item.title}</h3>
@@ -143,29 +143,44 @@ export default function SaasProductsPage() {
       </section>
 
       {/* Interactive Tenancy Model Explorer */}
-      <section className="py-16 lg:py-24 bg-white border-b border-[#E2DDD4]">
+      <section className="py-14 lg:py-20 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-5 space-y-4">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Interactive Architecture Explorer
               </p>
-              <h2 className="font-display text-3xl font-bold text-[#0C131F]">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
                 Select the right tenant isolation tier
               </h2>
-              <div className="space-y-2.5 pt-2">
+              <div
+                role="tablist"
+                aria-label="Tenant isolation tiers"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    setTenancyIdx((i) => (i + 1) % TENANCY_MODES.length);
+                  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    setTenancyIdx((i) => (i - 1 + TENANCY_MODES.length) % TENANCY_MODES.length);
+                  }
+                }}
+                className="space-y-2.5 pt-2"
+              >
                 {TENANCY_MODES.map((mode, idx) => (
                   <button
                     key={mode.id}
+                    role="tab"
                     type="button"
+                    aria-selected={tenancyIdx === idx}
                     onClick={() => setTenancyIdx(idx)}
-                    className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
+                    className={`w-full text-left rounded-xl border p-4 transition-all active:scale-[0.99] cursor-pointer ${
                       tenancyIdx === idx
-                        ? 'border-[#FF6B00] bg-[#FAF8F4]'
-                        : 'border-[#E2DDD4] bg-white hover:border-[#0C131F]/30'
+                        ? 'border-[#FF6B00] bg-[#FAF5EC]'
+                        : 'border-[#E7DEC9] bg-white hover:border-[#0C131F]/30'
                     }`}
                   >
-                    <p className="text-xs font-semibold text-[#FF6B00]">{mode.fit}</p>
+                    <p className="text-xs font-semibold text-[#C44D00]">{mode.fit}</p>
                     <p className="mt-1 font-display text-base font-bold text-[#0C131F]">{mode.name}</p>
                   </button>
                 ))}

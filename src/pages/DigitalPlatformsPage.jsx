@@ -51,24 +51,24 @@ export default function DigitalPlatformsPage() {
       />
 
       {/* Bright Light Hero */}
-      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-16 lg:py-24 bg-arch-grid-light border-b border-[#E7DEC9]">
+      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-14 lg:py-20 bg-arch-grid-light border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/55 bg-[#FFD400]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/65 bg-[#FFD400]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#7A4400]">
                 DIV-03 · Digital Platforms Division
               </span>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 High-Trust Marketplaces & Regional Digital Ecosystems.
               </h1>
               <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
                 We architect and operate multi-sided digital platforms that connect verified service providers, property owners, and regional consumers—exemplified by our live platform{' '}
                 <strong className="text-[#0C131F]">UK RentServe</strong>.
               </p>
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                 <Link
                   to="/products/uk-rentserve"
-                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
                 >
                   <span>Inspect UK RentServe</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -105,32 +105,33 @@ export default function DigitalPlatformsPage() {
       </section>
 
       {/* Interactive Platform State Machine */}
-      <section className="py-16 lg:py-24 bg-[#FAF8F4]">
+      <section className="py-14 lg:py-20 bg-[#FAF5EC]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-8 sm:mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Platform Orchestration Lifecycle
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               Interactive booking-to-settlement state machine
             </h2>
           </div>
 
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <ScrollStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {PLATFORM_STATES.map((st, idx) => {
               const active = idx === activeState;
               return (
                 <ScrollStaggerItem key={st.step}>
                   <button
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setActiveState(idx)}
-                    className={`w-full h-full text-left rounded-2xl border p-6 transition-all cursor-pointer ${
+                    className={`w-full h-full text-left rounded-2xl border p-5 sm:p-6 transition-all active:scale-[0.99] cursor-pointer ${
                       active
                         ? 'border-[#E61626] bg-white shadow-md'
                         : 'border-[#E7DEC9] bg-white/75 hover:bg-white'
                     }`}
                   >
-                    <span className="font-display text-xs font-bold tracking-widest text-[#FF6B00]">
+                    <span className="font-display text-xs font-bold tracking-widest text-[#C44D00]">
                       STATE {st.step}
                     </span>
                     <h3 className="mt-2 font-display text-lg font-bold text-[#0C131F]">
@@ -143,7 +144,7 @@ export default function DigitalPlatformsPage() {
             })}
           </ScrollStaggerGrid>
 
-          <div className="mt-6 rounded-2xl border border-[#E2DDD4] bg-white p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="mt-6 rounded-2xl border border-[#E7DEC9] bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-2 max-w-2xl">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                 <ShieldCheck className="h-4 w-4" />
@@ -156,8 +157,8 @@ export default function DigitalPlatformsPage() {
                 {PLATFORM_STATES[activeState].detail}
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-lg bg-[#FAF8F4] border border-[#E2DDD4] px-4 py-3 text-xs font-semibold text-[#0C131F] shrink-0">
-              <CheckCircle2 className="h-4 w-4 text-[#FF6B00]" />
+            <div className="inline-flex items-center gap-2 rounded-xl bg-[#FAF5EC] border border-[#E7DEC9] px-4 py-3 text-xs font-semibold text-[#0C131F] shrink-0">
+              <CheckCircle2 className="h-4 w-4 text-[#C44D00]" />
               <span>Audited Transition</span>
             </div>
           </div>

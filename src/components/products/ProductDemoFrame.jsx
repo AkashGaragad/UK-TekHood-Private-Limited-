@@ -14,9 +14,9 @@ export default function ProductDemoFrame({ product }) {
   const activeItem = activePreset.sampleItems[selectedItemIdx] || activePreset.sampleItems[0];
 
   return (
-    <div className="rounded-2xl border border-[#E2DDD4] bg-[#FFFFFF] shadow-lg overflow-hidden">
+    <div className="rounded-2xl border border-[#E7DEC9] bg-[#FFFFFF] shadow-lg overflow-hidden">
       {/* Window Chrome */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DDD4] bg-[#FAF8F4] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7DEC9] bg-[#FAF5EC] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[#E61626]" />
@@ -40,8 +40,8 @@ export default function ProductDemoFrame({ product }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-medium text-[#4C5766]">
-          <MapPin className="h-3.5 w-3.5 text-[#E61626]" />
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#4C5766]">
+          <MapPin className="h-3.5 w-3.5 text-[#E61626] shrink-0" />
           <span>{activePreset.location}</span>
         </div>
       </div>
@@ -51,7 +51,18 @@ export default function ProductDemoFrame({ product }) {
         <div
           role="tablist"
           aria-label={`${product.name} demonstration views`}
-          className="flex flex-wrap gap-2 border-b border-[#E2DDD4] bg-white px-4 py-3"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              setActiveTabIdx((i) => (i + 1) % presets.length);
+              setSelectedItemIdx(0);
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              setActiveTabIdx((i) => (i - 1 + presets.length) % presets.length);
+              setSelectedItemIdx(0);
+            }
+          }}
+          className="mobile-scroll-tabs gap-2 border-b border-[#E7DEC9] bg-white px-4 py-3"
         >
           {presets.map((preset, idx) => {
             const isSelected = idx === activeTabIdx;
@@ -65,10 +76,10 @@ export default function ProductDemoFrame({ product }) {
                   setActiveTabIdx(idx);
                   setSelectedItemIdx(0);
                 }}
-                className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[42px] shrink-0 rounded-lg px-3.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                   isSelected
                     ? 'bg-[#0C131F] text-white'
-                    : 'bg-[#F3EFE8] text-[#4C5766] hover:text-[#0C131F]'
+                    : 'bg-[#FAF5EC] text-[#4C5766] hover:text-[#0C131F]'
                 }`}
               >
                 {preset.tab}
@@ -79,7 +90,7 @@ export default function ProductDemoFrame({ product }) {
       )}
 
       {/* Interactive Workspace Body */}
-      <div className="p-5 sm:p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E61626]">
@@ -89,24 +100,25 @@ export default function ProductDemoFrame({ product }) {
               {activePreset.category}
             </h4>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2DDD4] bg-[#FAF8F4] px-2.5 py-1 text-xs font-medium text-[#4C5766]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF6B00]" />
-            Select row to inspect
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E7DEC9] bg-[#FAF5EC] px-2.5 py-1 text-xs font-medium text-[#4C5766]">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#C44D00]" />
+            Tap row to inspect
           </span>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="rounded-xl border border-[#E7DEC9] divide-y divide-[#E7DEC9] overflow-hidden">
           {activePreset.sampleItems.map((item, idx) => {
             const isRowSelected = idx === selectedItemIdx;
             return (
               <button
                 key={item.title}
                 type="button"
+                aria-pressed={isRowSelected}
                 onClick={() => setSelectedItemIdx(idx)}
-                className={`w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
+                className={`w-full min-h-[56px] text-left p-3.5 sm:px-4 transition-colors cursor-pointer ${
                   isRowSelected
-                    ? 'border-[#E61626] bg-[#FAF8F4]'
-                    : 'border-[#E2DDD4] bg-white hover:border-[#0C131F]/25'
+                    ? 'bg-[#FAF5EC] border-l-4 border-l-[#E61626]'
+                    : 'bg-white hover:bg-[#FFFDF9]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -114,7 +126,7 @@ export default function ProductDemoFrame({ product }) {
                     <p className="text-sm font-semibold text-[#0C131F]">{item.title}</p>
                     <p className="mt-0.5 text-xs text-[#4C5766]">{item.meta}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#FFD400]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#8A5000]">
+                  <span className="shrink-0 rounded-full bg-[#FFD400]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4400]">
                     {item.tag}
                   </span>
                 </div>

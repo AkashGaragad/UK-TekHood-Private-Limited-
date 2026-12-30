@@ -47,14 +47,14 @@ export default function AboutPage() {
         path="/about"
       />
 
-      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-16 lg:py-24 bg-arch-grid-light">
+      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <RevealBlock direction="left" className="lg:col-span-8 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <RevealBlock direction="left" className="lg:col-span-8 space-y-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Corporate Overview · {COMPANY.legalName}
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F] leading-[1.08]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 A Karnataka-rooted technology company engineered as a scalable business ecosystem.
               </h1>
               <p className="font-kannada text-sm font-semibold text-[#E61626]">
@@ -79,13 +79,13 @@ export default function AboutPage() {
       </section>
 
       {/* Operating Model: 4 Divisions */}
-      <section className="py-16 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="py-14 lg:py-20 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6B00]">
+          <RevealBlock direction="up" className="max-w-2xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C44D00]">
               Organizational Architecture
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
               How our four divisions reinforce one another
             </h2>
           </RevealBlock>

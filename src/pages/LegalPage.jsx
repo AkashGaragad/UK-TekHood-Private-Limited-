@@ -15,33 +15,37 @@ export default function LegalPage({ initialTab = 'privacy' }) {
         path="/legal"
       />
 
-      <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-14 lg:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-14 lg:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
             Corporate Governance & Legal
           </p>
-          <h1 className="font-display text-4xl font-extrabold text-[#0C131F]">
+          <h1 className="font-display text-[2rem] leading-[1.1] sm:text-4xl font-extrabold text-[#0C131F]">
             Privacy Policy & Terms of Service
           </h1>
-          <div className="flex flex-wrap gap-3">
+          <div role="tablist" aria-label="Legal documents" className="flex flex-wrap gap-2.5">
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'privacy'}
               onClick={() => setTab('privacy')}
-              className={`min-h-[42px] rounded-lg px-5 text-sm font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                 tab === 'privacy'
                   ? 'bg-[#0C131F] text-white'
-                  : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
+                  : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
               }`}
             >
               Privacy Policy
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'terms'}
               onClick={() => setTab('terms')}
-              className={`min-h-[42px] rounded-lg px-5 text-sm font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                 tab === 'terms'
                   ? 'bg-[#0C131F] text-white'
-                  : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
+                  : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
               }`}
             >
               Terms of Service

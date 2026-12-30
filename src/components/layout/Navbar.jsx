@@ -39,6 +39,8 @@ export default function Navbar() {
   const [activeMega, setActiveMega] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef(null);
+  const mobileBtnRef = useRef(null);
+  const megaPanelRef = useRef(null);
   const closeTimeoutRef = useRef(null);
 
   const isDarkNav = false;
@@ -49,15 +51,34 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setActiveMega(null);
-        setMobileOpen(false);
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileBtnRef.current?.focus();
+        }
+      }
+    };
+    const onPointerDown = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setActiveMega(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [mobileOpen]);
 
   const openMega = (key) => {
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
@@ -89,11 +110,11 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-[74px] items-center justify-between gap-4">
+        <div className="flex h-[74px] items-center justify-between gap-2 sm:gap-4">
           {/* Brand Lockup */}
           <Link
             to="/"
-            className="min-h-[44px] inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#E61626] rounded-md"
+            className="min-h-[44px] max-w-[calc(100%-56px)] sm:max-w-none inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#E61626] rounded-md active:scale-[0.99] transition-transform"
             aria-label="UK TekHood Pvt Ltd Home"
           >
             <TekHoodLogo variant={isDarkNav ? 'dark' : 'light'} size="md" />
@@ -115,9 +136,18 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => setActiveMega(isMegaOpen ? null : item.mega)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setActiveMega(item.mega);
+                          requestAnimationFrame(() => {
+                            megaPanelRef.current?.querySelector('a, button')?.focus();
+                          });
+                        }
+                      }}
                       aria-expanded={isMegaOpen}
                       aria-haspopup="true"
-                      className={`relative min-h-[44px] px-4 py-2 text-sm font-medium inline-flex items-center gap-1.5 rounded-lg transition-colors ${
+                      className={`relative min-h-[44px] px-4 py-2 text-sm font-medium inline-flex items-center gap-1.5 rounded-lg transition-all active:scale-[0.98] cursor-pointer ${
                         active || isMegaOpen
                           ? isDarkNav
                             ? 'text-white'
@@ -191,14 +221,16 @@ export default function Navbar() {
 
           {/* Mobile Hamburger */}
           <button
+            ref={mobileBtnRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className={`lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border transition-colors ${
+            className={`lg:hidden min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg border transition-all active:scale-95 cursor-pointer ${
               isDarkNav
                 ? 'border-white/20 text-white hover:bg-white/10'
-                : 'border-[#E2DDD4] text-[#0C131F] hover:bg-[#F3EFE8]'
+                : 'border-[#E7DEC9] bg-white text-[#0C131F] hover:bg-[#FAF5EC]'
             }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -210,6 +242,7 @@ export default function Navbar() {
       <AnimatePresence mode="wait">
         {activeMega && (
           <motion.div
+            ref={megaPanelRef}
             key="mega-menu-panel"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -218,7 +251,7 @@ export default function Navbar() {
             onMouseEnter={() => {
               if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
             }}
-            className="hidden lg:block border-t border-[#E2DDD4] bg-[#FFFFFF] text-[#0C131F] shadow-xl"
+            className="hidden lg:block border-t border-[#E7DEC9] bg-[#FFFFFF] text-[#0C131F] shadow-xl"
           >
             <div className="mx-auto max-w-7xl px-6 py-8">
               {activeMega === 'divisions' && (
@@ -255,7 +288,9 @@ export default function Navbar() {
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
                               <span
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white"
+                                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                                  div.accent === '#FFD400' ? 'text-[#0C131F]' : 'text-white'
+                                }`}
                                 style={{ backgroundColor: div.accent }}
                               >
                                 <Icon className="h-4 w-4" />
@@ -362,80 +397,88 @@ export default function Navbar() {
       {/* Mobile Menu Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="lg:hidden border-t border-[#E2DDD4] bg-[#FAF8F4] text-[#0C131F] max-h-[calc(100vh-74px)] overflow-y-auto"
-          >
-            <nav aria-label="Mobile Navigation" className="px-4 py-6 space-y-6">
-              <div className="space-y-1">
-                <p className="px-3 text-xs font-semibold uppercase tracking-wider text-[#667385]">
-                  Company
-                </p>
-                {[
-                  { label: 'Home', path: '/' },
-                  { label: 'About Us', path: '/about' },
-                  { label: 'Case Studies', path: '/case-studies' },
-                  { label: 'Insights & Blogs', path: '/insights' },
-                  { label: 'Careers', path: '/careers' },
-                ].map((link) => (
-                  <NavLink
-                    key={link.path}
-                    to={link.path}
-                    className={({ isActive }) =>
-                      `flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-medium ${
-                        isActive
-                          ? 'bg-[#E61626]/10 text-[#E61626]'
-                          : 'text-[#0C131F] hover:bg-[#F3EFE8]'
-                      }`
-                    }
-                  >
-                    <span>{link.label}</span>
-                    <ArrowRight className="h-4 w-4 opacity-50" />
-                  </NavLink>
-                ))}
-              </div>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 top-[74px] bg-[#0C131F]/40 backdrop-blur-[2px] lg:hidden z-[-1]"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.22 }}
+              className="lg:hidden border-t border-[#E7DEC9] bg-[#FFFDF9] text-[#0C131F] max-h-[calc(100dvh-74px)] overflow-y-auto overscroll-contain shadow-xl"
+            >
+              <nav aria-label="Mobile Navigation" className="px-4 py-5 space-y-5">
+                <div className="space-y-1">
+                  <p className="px-3 text-xs font-semibold uppercase tracking-wider text-[#667385]">
+                    Company
+                  </p>
+                  {[
+                    { label: 'Home', path: '/' },
+                    { label: 'About Us', path: '/about' },
+                    { label: 'Case Studies', path: '/case-studies' },
+                    { label: 'Insights & Blogs', path: '/insights' },
+                    { label: 'Careers', path: '/careers' },
+                  ].map((link) => (
+                    <NavLink
+                      key={link.path}
+                      to={link.path}
+                      className={({ isActive }) =>
+                        `flex min-h-[46px] items-center justify-between rounded-xl px-3.5 text-base font-medium transition-colors active:scale-[0.99] ${
+                          isActive
+                            ? 'bg-[#E61626]/10 text-[#E61626] font-semibold'
+                            : 'text-[#0C131F] hover:bg-[#FAF5EC] active:bg-[#EFE5D3]'
+                        }`
+                      }
+                    >
+                      <span>{link.label}</span>
+                      <ArrowRight className="h-4 w-4 opacity-50" />
+                    </NavLink>
+                  ))}
+                </div>
 
-              <div className="space-y-1 border-t border-[#E2DDD4] pt-4">
-                <p className="px-3 text-xs font-semibold uppercase tracking-wider text-[#667385]">
-                  Business Divisions & Products
-                </p>
-                {[
-                  { label: 'IT Services', path: '/it-services' },
-                  { label: 'SaaS Products', path: '/saas-products' },
-                  { label: 'Digital Platforms', path: '/digital-platforms' },
-                  { label: 'Products Ecosystem (UK RentServe)', path: '/products' },
-                ].map((link) => (
-                  <NavLink
-                    key={link.path}
-                    to={link.path}
-                    className={({ isActive }) =>
-                      `flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-medium ${
-                        isActive
-                          ? 'bg-[#E61626]/10 text-[#E61626]'
-                          : 'text-[#0C131F] hover:bg-[#F3EFE8]'
-                      }`
-                    }
-                  >
-                    <span>{link.label}</span>
-                    <ArrowRight className="h-4 w-4 opacity-50" />
-                  </NavLink>
-                ))}
-              </div>
+                <div className="space-y-1 border-t border-[#E7DEC9] pt-4">
+                  <p className="px-3 text-xs font-semibold uppercase tracking-wider text-[#667385]">
+                    Business Divisions & Products
+                  </p>
+                  {[
+                    { label: 'IT Services', path: '/it-services' },
+                    { label: 'SaaS Products', path: '/saas-products' },
+                    { label: 'Digital Platforms', path: '/digital-platforms' },
+                    { label: 'Products Ecosystem (UK RentServe)', path: '/products' },
+                  ].map((link) => (
+                    <NavLink
+                      key={link.path}
+                      to={link.path}
+                      className={({ isActive }) =>
+                        `flex min-h-[46px] items-center justify-between rounded-xl px-3.5 text-base font-medium transition-colors active:scale-[0.99] ${
+                          isActive
+                            ? 'bg-[#E61626]/10 text-[#E61626] font-semibold'
+                            : 'text-[#0C131F] hover:bg-[#FAF5EC] active:bg-[#EFE5D3]'
+                        }`
+                      }
+                    >
+                      <span>{link.label}</span>
+                      <ArrowRight className="h-4 w-4 opacity-50" />
+                    </NavLink>
+                  ))}
+                </div>
 
-              <div className="pt-2">
-                <Link
-                  to="/contact"
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#E61626] px-5 text-base font-semibold text-white hover:bg-[#C4101E]"
-                >
-                  <span>Start a Business Enquiry</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </nav>
-          </motion.div>
+                <div className="pt-2 pb-2">
+                  <Link
+                    to="/contact"
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#E61626] px-5 text-base font-semibold text-white hover:bg-[#C4101E] active:scale-[0.99] transition-all shadow-sm"
+                  >
+                    <span>Start a Business Enquiry</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </nav>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

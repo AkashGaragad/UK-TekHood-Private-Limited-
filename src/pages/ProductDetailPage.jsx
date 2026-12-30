@@ -21,17 +21,17 @@ export default function ProductDetailPage() {
       />
 
       {/* Product Hero */}
-      <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-14 lg:py-20 bg-arch-grid-light">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-12 lg:py-20 bg-arch-grid-light">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#0C131F]"
+            className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#0C131F]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Products Ecosystem</span>
           </Link>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
               <div className="flex flex-wrap items-center gap-3">
                 <span
@@ -39,7 +39,7 @@ export default function ProductDetailPage() {
                     product.statusTone === 'live'
                       ? 'bg-[#E61626] text-white'
                       : product.statusTone === 'upcoming'
-                      ? 'bg-[#FFD400]/20 text-[#8A5000]'
+                      ? 'bg-[#FFD400]/25 text-[#7A4400]'
                       : 'bg-[#0C131F] text-white'
                   }`}
                 >
@@ -61,19 +61,19 @@ export default function ProductDetailPage() {
                 />
               )}
 
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 {product.name}
               </h1>
               <p className="text-base font-medium text-[#E61626]">{product.subtitle}</p>
               <p className="text-base leading-relaxed text-[#4C5766]">{product.overview}</p>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
                 {product.links.website ? (
                   <a
                     href={product.links.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
+                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
                   >
                     <span>{product.links.websiteLabel}</span>
                     <ArrowUpRight className="h-4 w-4" />
@@ -81,7 +81,7 @@ export default function ProductDetailPage() {
                 ) : (
                   <a
                     href="#product-enquiry"
-                    className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#0C131F] px-6 text-sm font-semibold text-white hover:bg-[#1E2B3E]"
+                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-6 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all"
                   >
                     <span>Request Pilot / Early Access</span>
                   </a>

@@ -25,14 +25,14 @@ export default function ProductsPage() {
         path="/products"
       />
 
-      <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-16 lg:py-24 bg-arch-grid-light">
+      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-4">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 UK TekHood Product Ecosystem
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 Proprietary platforms built for real operational markets.
               </h1>
               <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
@@ -40,16 +40,18 @@ export default function ProductsPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div role="tablist" aria-label="Filter products by release stage" className="mobile-scroll-tabs gap-2 pb-1 lg:pb-0">
               {['All', 'Production', 'Upcoming & R&D'].map((tab) => (
                 <button
                   key={tab}
+                  role="tab"
                   type="button"
+                  aria-selected={filter === tab}
                   onClick={() => setFilter(tab)}
-                  className={`min-h-[42px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                     filter === tab
                       ? 'bg-[#0C131F] text-white'
-                      : 'bg-white border border-[#E2DDD4] text-[#4C5766] hover:text-[#0C131F]'
+                      : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
                   }`}
                 >
                   {tab}
@@ -61,18 +63,18 @@ export default function ProductsPage() {
       </section>
 
       {/* Product Registry Cards */}
-      <section className="py-16 lg:py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="py-14 lg:py-20 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
           {filtered.map((product, idx) => (
             <RevealBlock key={product.slug} direction="up" delay={idx * 0.06}>
             <div
-              className={`rounded-2xl border p-7 sm:p-10 transition-all ${
+              className={`rounded-2xl border p-6 sm:p-8 lg:p-10 transition-all ${
                 product.statusTone === 'live'
                   ? 'border-[#E61626]/40 bg-[#FFFDF9] shadow-sm'
                   : 'border-[#E7DEC9] bg-white'
               }`}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                 <div className="lg:col-span-8 space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <span
@@ -80,7 +82,7 @@ export default function ProductsPage() {
                         product.statusTone === 'live'
                           ? 'bg-[#E61626] text-white'
                           : product.statusTone === 'upcoming'
-                          ? 'bg-[#FFD400]/20 text-[#8A5000]'
+                          ? 'bg-[#FFD400]/25 text-[#7A4400]'
                           : 'bg-[#0C131F]/10 text-[#0C131F]'
                       }`}
                     >

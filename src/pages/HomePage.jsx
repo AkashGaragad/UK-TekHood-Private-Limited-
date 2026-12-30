@@ -217,18 +217,18 @@ export default function HomePage() {
           }}
         />
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 lg:pt-14 lg:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Copy Column — immediate first-paint for optimal LCP */}
-            <div className="lg:col-span-7 space-y-6 relative z-10">
-              <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#FFD400]/55 bg-[#FFD400]/18 px-4 py-1.5 text-xs font-semibold text-[#8A4B00]">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 relative z-10">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#FFD400]/65 bg-[#FFD400]/18 px-3.5 py-1.5 text-xs font-semibold text-[#7A4400]">
                 <span className="h-2 w-2 rounded-full bg-[#E61626]" />
                 <span className="font-kannada">{COMPANY.kannadaHeroBanner}</span>
-                <span className="text-[#8A4B00]/40">|</span>
+                <span className="text-[#7A4400]/40" aria-hidden="true">|</span>
                 <span className="tracking-wider uppercase text-[#E61626]">{hero.badgeLocation}</span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold tracking-[-0.03em] leading-[1.06] text-[#0C131F]">
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#0C131F]">
                 <span className="block">{hero.headlineLine1}</span>
                 <span className="block">{hero.headlineLine2}</span>
               </h1>
@@ -241,7 +241,7 @@ export default function HomePage() {
                   {COMPANY.corporateTagline} UK TekHood Pvt Ltd delivers business ERP suites, multi-tenant SaaS products, mobile apps, and live digital platforms led by{' '}
                   <Link
                     to="/products/uk-rentserve"
-                    className="font-semibold text-[#E61626] underline decoration-[#E61626]/40 underline-offset-4 hover:text-[#FF6B00]"
+                    className="font-semibold text-[#E61626] underline decoration-[#E61626]/40 underline-offset-4 hover:text-[#C4101E]"
                   >
                     UK RentServe
                   </Link>
@@ -249,11 +249,11 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Link to="/contact">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 pt-1">
+                <Link to="/contact" className="w-full sm:w-auto">
                   <MagneticButton
                     as="span"
-                    className="min-h-[48px] inline-flex items-center gap-2.5 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white shadow-md shadow-[#E61626]/20 hover:bg-[#C4101E] transition-colors cursor-pointer"
+                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white shadow-md shadow-[#E61626]/20 hover:bg-[#C4101E] active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <span>{hero.primaryCtaLabel}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -262,22 +262,22 @@ export default function HomePage() {
 
                 <Link
                   to="/products/uk-rentserve"
-                  className="min-h-[48px] inline-flex items-center gap-2 rounded-lg border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] hover:text-[#E61626] transition-colors shadow-xs"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] hover:text-[#E61626] active:scale-[0.98] transition-all shadow-xs"
                 >
                   <span>{hero.secondaryCtaLabel}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#FF6B00]" />
+                  <ArrowUpRight className="h-4 w-4 text-[#C44D00]" />
                 </Link>
               </div>
 
               {/* Quick Division Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-[#E7DEC9]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-5 border-t border-[#E7DEC9]">
                 {BUSINESS_DIVISIONS.map((div) => (
                   <Link
                     key={div.id}
                     to={div.path}
-                    className="group block rounded-lg p-2 -mx-2 hover:bg-white transition-colors"
+                    className="group min-h-[48px] block rounded-xl border border-transparent p-2.5 hover:border-[#E7DEC9] hover:bg-white transition-all active:scale-[0.99]"
                   >
-                    <p className="text-[11px] font-semibold tracking-wider text-[#FF6B00]">
+                    <p className="text-[11px] font-bold tracking-wider text-[#C44D00]">
                       {div.code}
                     </p>
                     <p className="mt-0.5 font-display text-sm font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
@@ -297,13 +297,13 @@ export default function HomePage() {
       </section>
 
       {/* 2. FOUR CORE BUSINESS DIVISIONS (SCROLL STAGGER) */}
-      <section className="py-20 lg:py-24 bg-[#FFFDF9] bg-arch-grid-light border-b border-[#E7DEC9]">
+      <section className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] bg-arch-grid-light border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Core Operating Ecosystem
             </p>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
               Four integrated divisions built for Karnataka & national enterprises.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#4C5766]">
@@ -311,16 +311,18 @@ export default function HomePage() {
             </p>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
             {BUSINESS_DIVISIONS.map((div) => {
               const Icon = DIV_ICON_MAP[div.id] || Layers;
               return (
                 <ScrollStaggerItem key={div.id}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-7 sm:p-8 shadow-sm hover:border-[#E61626]/60 transition-colors">
-                    <div className="flex items-start justify-between gap-4">
+                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 sm:p-7 shadow-sm hover:border-[#E61626]/60 transition-colors flex flex-col justify-between">
+                    <div>
                       <div className="flex items-center gap-3.5">
                         <span
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white"
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                            div.accent === '#FFD400' ? 'text-[#0C131F]' : 'text-white'
+                          }`}
                           style={{ backgroundColor: div.accent }}
                         >
                           <Icon className="h-5 w-5" />
@@ -329,37 +331,30 @@ export default function HomePage() {
                           <span className="text-xs font-semibold tracking-wider text-[#667385]">
                             {div.code} · {div.deliverableModel}
                           </span>
-                          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0C131F]">
+                          <h3 className="font-display text-xl font-bold text-[#0C131F]">
                             {div.name}
                           </h3>
                         </div>
                       </div>
-                      <Link
-                        to={div.path}
-                        aria-label={`Explore ${div.name}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E7DEC9] text-[#0C131F] hover:bg-[#E61626] hover:text-white hover:border-[#E61626] transition-colors"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Link>
+
+                      <p className="mt-4 text-sm leading-relaxed text-[#4C5766]">
+                        {div.summary}
+                      </p>
+
+                      <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#E7DEC9] pt-4">
+                        {div.capabilities.map((cap) => (
+                          <li key={cap} className="flex items-start gap-2 text-xs font-medium text-[#0C131F]">
+                            <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
+                            <span>{cap}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-[#4C5766]">
-                      {div.summary}
-                    </p>
-
-                    <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#E7DEC9] pt-5">
-                      {div.capabilities.map((cap) => (
-                        <li key={cap} className="flex items-start gap-2 text-xs font-medium text-[#0C131F]">
-                          <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
-                          <span>{cap}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-6">
+                    <div className="mt-5 pt-2">
                       <Link
                         to={div.path}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
+                        className="inline-flex min-h-[36px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
                       >
                         <span>Explore {div.name}</span>
                         <ArrowRight className="h-4 w-4" />
@@ -373,22 +368,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. ERP & BUSINESS MANAGEMENT SOFTWARE (FROM KARNATAKA BROCHURE, FULL SCROLL ANIMATION) */}
-      <section className="py-20 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
+      {/* 3. ERP & BUSINESS MANAGEMENT SOFTWARE */}
+      <section className="py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E61626] px-5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-sm">
+          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               ERP & Business Management Software
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0C131F]">
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
               Complete Operational Suites for Growing Businesses
             </h2>
-            <p className="font-kannada inline-block rounded-full bg-[#FFD400]/25 border border-[#FFD400]/50 px-4 py-1 text-sm font-semibold text-[#7A4400]">
+            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
               ನಿಮ್ಮ ಸಂಪೂರ್ಣ ವ್ಯಾಪಾರ ನಿರ್ವಹಣೆಗೆ ಒಂದೇ ಸ್ಮಾರ್ಟ್ ಪರಿಹಾರ!
             </p>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {ERP_SUITES.map((suite) => {
               const Icon = ERP_ICONS[suite.id] || Store;
               return (
@@ -396,10 +391,10 @@ export default function HomePage() {
                   <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 shadow-sm hover:border-[#E61626] transition-colors flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E61626]/10 text-[#E61626]">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E61626]/10 text-[#E61626]">
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2.5 py-1 text-[11px] font-bold text-[#9A5B00]">
+                        <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2.5 py-1 text-[11px] font-bold text-[#7A4400]">
                           {suite.number} · {suite.tag}
                         </span>
                       </div>
@@ -413,7 +408,7 @@ export default function HomePage() {
                     <ul className="mt-5 pt-4 border-t border-[#E7DEC9] space-y-1.5">
                       {suite.highlights.map((h) => (
                         <li key={h} className="flex items-center gap-2 text-xs font-medium text-[#0C131F]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#FFD400]" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B00] shrink-0" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -427,26 +422,26 @@ export default function HomePage() {
       </section>
 
       {/* 4. SAAS, WEBSITE & MOBILE APP DEVELOPMENT */}
-      <section className="py-20 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#0C131F] px-5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#FFD400]">
+          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               SaaS, Website & Mobile App Development
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0C131F]">
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
               Customer-Facing Portals, Booking Systems & Mobile Apps
             </h2>
-            <p className="font-kannada inline-block rounded-full bg-[#FFD400]/20 border border-[#FFD400]/45 px-4 py-1 text-sm font-semibold text-[#7A4400]">
+            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
               ನಿಮ್ಮ ಆಲೋಚನೆಗಳಿಗೆ ಡಿಜಿಟಲ್ ರೂಪ ನೀಡಿ!
             </p>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {SAAS_APP_SOLUTIONS.map((app) => (
               <ScrollStaggerItem key={app.id}>
                 <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:bg-white hover:border-[#FF6B00] transition-all flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-xs font-extrabold tracking-widest text-[#E61626]">
                         APP / WEB {app.number}
                       </span>
@@ -466,7 +461,7 @@ export default function HomePage() {
                   <div className="mt-5 pt-3 border-t border-[#E7DEC9]">
                     <Link
                       to={app.featuredLink || '/digital-platforms'}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
                     >
                       <span>{app.featuredLink ? 'Explore UK RentServe' : 'View Platform Capabilities'}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -479,11 +474,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. FEATURED PRODUCT SPOTLIGHT: UK RENTSERVE + SCROLL HORIZONTAL TRACK */}
-      <section className="py-20 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
+      {/* 5. FEATURED PRODUCT SPOTLIGHT: UK RENTSERVE */}
+      <section className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <RevealBlock direction="left" className="lg:col-span-5 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <RevealBlock direction="left" className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#E61626]/10 px-3.5 py-1.5 text-xs font-semibold text-[#E61626]">
                 <span className="h-2 w-2 rounded-full bg-[#E61626]" />
                 <span>FLAGSHIP LIVE PLATFORM · NORTH KARNATAKA</span>
@@ -499,7 +494,7 @@ export default function HomePage() {
                   decoding="async"
                   className="h-12 w-auto object-contain mb-4 mix-blend-multiply"
                 />
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
                   UK RentServe: Built & Operated by UK TekHood
                 </h2>
               </div>
@@ -511,17 +506,17 @@ export default function HomePage() {
               <div className="space-y-2.5">
                 {rentServe.businessBenefits.slice(0, 3).map((benefit) => (
                   <div key={benefit} className="flex items-start gap-2.5 text-sm text-[#0C131F]">
-                    <Check className="h-4 w-4 text-[#FF6B00] shrink-0 mt-1" />
+                    <Check className="h-4 w-4 text-[#C44D00] shrink-0 mt-1" />
                     <span>{benefit}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link to="/products/uk-rentserve">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
+                <Link to="/products/uk-rentserve" className="w-full sm:w-auto">
                   <MagneticButton
                     as="span"
-                    className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer"
+                    className="min-h-[46px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <span>Inspect Product Page</span>
                     <ArrowRight className="h-4 w-4" />
@@ -529,7 +524,7 @@ export default function HomePage() {
                 </Link>
                 <Link
                   to="/products"
-                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg border border-[#E7DEC9] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#E61626]"
+                  className="min-h-[46px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7DEC9] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] active:scale-[0.98] transition-all"
                 >
                   <span>Full Product Roadmap</span>
                 </Link>
@@ -574,18 +569,29 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
                     <div
                       role="tablist"
                       aria-label="Filter product ecosystem by stage"
-                      className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E7DEC9] bg-[#FAF5EC] p-1"
+                      onKeyDown={(e) => {
+                        const order = ['all', ...stages.map((s) => s.key)];
+                        const cur = order.indexOf(ecosystemFilter);
+                        if (e.key === 'ArrowRight') {
+                          e.preventDefault();
+                          setEcosystemFilter(order[(cur + 1) % order.length]);
+                        } else if (e.key === 'ArrowLeft') {
+                          e.preventDefault();
+                          setEcosystemFilter(order[(cur - 1 + order.length) % order.length]);
+                        }
+                      }}
+                      className="mobile-scroll-tabs gap-1.5 rounded-xl border border-[#E7DEC9] bg-[#FAF5EC] p-1"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={ecosystemFilter === 'all'}
                         onClick={() => setEcosystemFilter('all')}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-[40px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                           ecosystemFilter === 'all'
                             ? 'bg-[#0C131F] text-white shadow-xs'
                             : 'text-[#4C5766] hover:text-[#0C131F]'
@@ -600,7 +606,7 @@ export default function HomePage() {
                           role="tab"
                           aria-selected={ecosystemFilter === stage.key}
                           onClick={() => setEcosystemFilter(stage.key)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          className={`min-h-[40px] shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                             ecosystemFilter === stage.key
                               ? 'bg-[#0C131F] text-white shadow-xs'
                               : 'text-[#4C5766] hover:text-[#0C131F]'
@@ -616,7 +622,7 @@ export default function HomePage() {
 
                     <Link
                       to="/products"
-                      className="ml-auto lg:ml-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
                     >
                       <span>Compare All Products</span>
                       <ArrowRight className="h-4 w-4" />
@@ -736,35 +742,37 @@ export default function HomePage() {
       </section>
 
       {/* 6. WHY CHOOSE UK TEKHOOD (KARNATAKA TRUST & SUPPORT PILLARS) */}
-      <section className="heavy-section-deferred py-20 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
+      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#E61626] px-5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white">
-              Why Choose UK TekHood?
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0C131F]">
+          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
+              Why Choose UK TekHood
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
               Built for Affordability, Reliability & Local Support
             </h2>
-            <p className="font-kannada inline-block rounded-full bg-[#FFD400]/25 border border-[#FFD400]/50 px-4 py-1 text-sm font-semibold text-[#7A4400]">
+            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
               ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಬೆಳವಣಿಗೆಗೆ ನಮ್ಮ ಭರವಸೆ!
             </p>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {WHY_CHOOSE_PILLARS.map((pillar) => {
               const Icon = WHY_ICONS[pillar.id] || Shield;
               return (
                 <ScrollStaggerItem key={pillar.id}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#FFD400]/45 bg-white p-5 text-center flex flex-col items-center shadow-sm hover:border-[#E61626] transition-colors">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E61626] text-white shadow-sm">
+                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 flex items-start gap-4 shadow-sm hover:border-[#E61626] transition-colors">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E61626]/10 text-[#E61626]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-4 font-display text-sm font-bold text-[#0C131F]">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#4C5766]">
-                      {pillar.detail}
-                    </p>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-[#0C131F]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#4C5766]">
+                        {pillar.detail}
+                      </p>
+                    </div>
                   </InteractiveCard>
                 </ScrollStaggerItem>
               );
@@ -774,20 +782,33 @@ export default function HomePage() {
       </section>
 
       {/* 7. INDUSTRY-SPECIFIC SOLUTIONS */}
-      <section className="heavy-section-deferred py-20 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-10">
+          <RevealBlock direction="up" className="max-w-2xl mb-8 lg:mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Domain Focus
             </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
               Industry-specific architectures built for Indian operational realities.
             </h2>
           </RevealBlock>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <RevealBlock direction="left" className="lg:col-span-5 space-y-2.5" >
-              <div role="tablist" aria-label="Industry Solutions" className="space-y-2.5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <RevealBlock direction="left" className="lg:col-span-5">
+              <div
+                role="tablist"
+                aria-label="Industry Solutions"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    setActiveIndustryIdx((i) => (i + 1) % INDUSTRIES.length);
+                  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    setActiveIndustryIdx((i) => (i - 1 + INDUSTRIES.length) % INDUSTRIES.length);
+                  }
+                }}
+                className="mobile-scroll-tabs gap-2.5 lg:block lg:space-y-2.5 pb-1 lg:pb-0"
+              >
                 {INDUSTRIES.map((ind, idx) => {
                   const selected = idx === activeIndustryIdx;
                   return (
@@ -797,17 +818,17 @@ export default function HomePage() {
                       type="button"
                       aria-selected={selected}
                       onClick={() => setActiveIndustryIdx(idx)}
-                      className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
+                      className={`shrink-0 min-h-[46px] lg:w-full text-left rounded-xl border px-4 py-3 lg:p-4 transition-all active:scale-[0.99] cursor-pointer ${
                         selected
                           ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
                           : 'border-[#E7DEC9] bg-[#FAF5EC]/60 hover:bg-white'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-display text-base font-bold text-[#0C131F]">
+                        <span className="font-display text-sm sm:text-base font-bold text-[#0C131F] whitespace-nowrap lg:whitespace-normal">
                           {ind.sector}
                         </span>
-                        <span className="text-xs font-semibold text-[#E61626]">
+                        <span className="hidden lg:inline text-xs font-semibold text-[#E61626]">
                           {ind.relatedDivision}
                         </span>
                       </div>
@@ -818,27 +839,27 @@ export default function HomePage() {
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-7">
-              <div className="animated-conic-border-light p-7 sm:p-9 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="animated-conic-border-light p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                     <Building2 className="h-4 w-4" />
                     {activeIndustry.sector}
                   </span>
-                  <span className="rounded-md bg-[#FAF5EC] px-3 py-1 text-xs font-semibold text-[#0C131F]">
+                  <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-3 py-1 text-xs font-semibold text-[#0C131F]">
                     Anchor: {activeIndustry.featuredProduct}
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
+                <h3 className="mt-4 font-display text-xl sm:text-2xl lg:text-3xl font-bold text-[#0C131F]">
                   {activeIndustry.headline}
                 </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#4C5766]">
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#4C5766]">
                   {activeIndustry.description}
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 border-t border-[#E7DEC9] pt-5">
+                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#E7DEC9] pt-4">
                   {activeIndustry.capabilities.map((cap) => (
                     <div key={cap} className="flex items-center gap-3 text-sm font-medium text-[#0C131F]">
-                      <span className="h-2 w-2 rounded-full bg-[#FFD400]" />
+                      <span className="h-2 w-2 rounded-full bg-[#FF6B00] shrink-0" />
                       <span>{cap}</span>
                     </div>
                   ))}
@@ -850,23 +871,23 @@ export default function HomePage() {
       </section>
 
       {/* 8. COMPANY VISION & MISSION (DARK CONTRAST BAND WITH SCROLL PARALLAX) */}
-      <section className="py-20 lg:py-24 bg-[#0C131F] text-white border-b border-white/10 overflow-hidden">
+      <section className="py-14 sm:py-18 lg:py-24 bg-[#0C131F] text-white border-b border-white/10 overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <ScrollParallax offset={18} className="lg:col-span-4 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <ScrollParallax offset={18} className="lg:col-span-4 space-y-4 sm:space-y-5">
               <OfficialLogoBadge />
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
                 Corporate Mandate
               </p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-white">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
                 {COMPANY.closingTagline}
               </h2>
             </ScrollParallax>
 
-            <ScrollStaggerGrid className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <ScrollStaggerGrid className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
               <ScrollStaggerItem>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-7 space-y-3">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#E61626] text-white">
+                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-6 sm:p-7 space-y-3">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E61626] text-white">
                     <Compass className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-xl font-bold text-white">{websiteContent.vision.title}</h3>
@@ -877,8 +898,8 @@ export default function HomePage() {
               </ScrollStaggerItem>
 
               <ScrollStaggerItem>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-7 space-y-3">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFD400] text-[#0C131F]">
+                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-6 sm:p-7 space-y-3">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFD400] text-[#0C131F]">
                     <Shield className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-xl font-bold text-white">{websiteContent.mission.title}</h3>
@@ -893,15 +914,15 @@ export default function HomePage() {
       </section>
 
       {/* 9. INTERACTIVE DEVELOPMENT & DELIVERY PROCESS (STICKY SCROLL STORYTELLING) */}
-      <section ref={processSectionRef} className="py-20 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
+      <section ref={processSectionRef} className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
               <RevealBlock direction="up">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                   Engineering Delivery Lifecycle
                 </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+                <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
                   Predictable delivery from workflow discovery to local support.
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-[#4C5766]">
@@ -909,7 +930,7 @@ export default function HomePage() {
                 </p>
               </RevealBlock>
 
-              <div className="rounded-xl border border-[#E7DEC9] bg-white p-5 space-y-2 shadow-sm">
+              <div className="hidden lg:block rounded-xl border border-[#E7DEC9] bg-white p-5 space-y-2 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                   Active Stage · {DELIVERY_PROCESS[activeProcessIdx]?.step}
                 </p>
@@ -922,15 +943,17 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 space-y-5">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
               {DELIVERY_PROCESS.map((stage, idx) => {
                 const isActive = idx === activeProcessIdx;
                 return (
                   <RevealBlock key={stage.step} direction="up" delay={idx * 0.04}>
-                    <div
+                    <button
+                      type="button"
                       data-process-step
+                      aria-pressed={isActive}
                       onClick={() => setActiveProcessIdx(idx)}
-                      className={`rounded-2xl border p-6 sm:p-7 transition-all cursor-pointer ${
+                      className={`w-full text-left rounded-2xl border p-5 sm:p-7 transition-all active:scale-[0.99] cursor-pointer ${
                         isActive
                           ? 'border-[#E61626] bg-white shadow-md'
                           : 'border-[#E7DEC9] bg-white/75 hover:bg-white'
@@ -940,11 +963,11 @@ export default function HomePage() {
                         <span className="font-display text-xs font-bold tracking-widest uppercase text-[#E61626]">
                           Stage {stage.step}
                         </span>
-                        <span className="rounded-full bg-[#FAF5EC] px-3 py-0.5 text-xs font-medium text-[#4C5766]">
+                        <span className="rounded-full bg-[#FAF5EC] border border-[#E7DEC9] px-3 py-0.5 text-xs font-medium text-[#4C5766]">
                           {stage.duration}
                         </span>
                       </div>
-                      <h3 className="mt-2 font-display text-xl font-bold text-[#0C131F]">
+                      <h3 className="mt-2 font-display text-lg sm:text-xl font-bold text-[#0C131F]">
                         {stage.phase}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-[#4C5766]">
@@ -960,7 +983,7 @@ export default function HomePage() {
                           </span>
                         ))}
                       </div>
-                    </div>
+                    </button>
                   </RevealBlock>
                 );
               })}
@@ -970,36 +993,36 @@ export default function HomePage() {
       </section>
 
       {/* 10. CASE STUDIES & PROJECT PORTFOLIO */}
-      <section className="heavy-section-deferred py-20 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Engineering Portfolio
               </p>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
                 Selected Case Studies & Architectural Implementations
               </h2>
             </div>
             <Link
               to="/case-studies"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
+              className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
             >
               <span>Browse All Case Studies</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
             {CASE_STUDIES.map((cs) => (
               <ScrollStaggerItem key={cs.slug}>
                 <Link
                   to={`/case-studies?highlight=${cs.slug}`}
-                  className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7 hover:bg-white hover:border-[#E61626] transition-all flex flex-col justify-between"
+                  className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 sm:p-7 hover:bg-white hover:border-[#E61626] transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#C44D00]">
                         {cs.division}
                       </span>
                       <span className="text-xs font-medium text-[#667385]">{cs.region}</span>
@@ -1012,7 +1035,7 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#E7DEC9] flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-5 pt-4 border-t border-[#E7DEC9] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
                       {cs.tags.slice(0, 3).map((tag) => (
                         <span
@@ -1035,13 +1058,13 @@ export default function HomePage() {
       </section>
 
       {/* 11. TECHNOLOGY ECOSYSTEM */}
-      <section className="heavy-section-deferred py-20 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
+      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl mb-12">
+          <RevealBlock direction="up" className="max-w-3xl mb-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Technology Ecosystem
             </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
               Modern, vendor-neutral engineering stack built for longevity.
             </h2>
           </RevealBlock>
@@ -1062,27 +1085,27 @@ export default function HomePage() {
       </section>
 
       {/* 12. COMPANY NEWS & INSIGHTS */}
-      <section className="heavy-section-deferred py-20 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Engineering Journal
               </p>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0C131F]">
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
                 Insights & Architectural Briefs
               </h2>
             </div>
             <Link
               to="/insights"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
+              className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
             >
               <span>All Insights & News</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </RevealBlock>
 
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
             {INSIGHTS.map((post) => (
               <ScrollStaggerItem key={post.slug}>
                 <Link
@@ -1116,9 +1139,9 @@ export default function HomePage() {
 
       {/* 13. KARNATAKA CALLOUT BANNER + BUSINESS ENQUIRY */}
       <section className="heavy-section-deferred bg-[#E61626] text-white border-b-4 border-[#FFD400]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-          <RevealBlock direction="scale" className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="space-y-2">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-9 sm:py-10">
+          <RevealBlock direction="scale" className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6">
+            <div className="space-y-1.5 sm:space-y-2">
               <p className="font-kannada text-sm font-semibold text-[#FFD400]">
                 {websiteContent.calloutBanner.kannadaLine}
               </p>
@@ -1128,7 +1151,7 @@ export default function HomePage() {
             </div>
             <a
               href="#enquiry-heading"
-              className="min-h-[48px] shrink-0 whitespace-nowrap inline-flex items-center gap-2 rounded-lg bg-[#FFD400] px-6 text-sm font-bold text-[#0C131F] hover:bg-[#FFD400] transition-colors"
+              className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFD400] px-6 text-sm font-bold text-[#0C131F] hover:bg-[#FFE033] active:scale-[0.98] transition-all shadow-sm"
             >
               <span>{websiteContent.calloutBanner.ctaLabel}</span>
               <ArrowRight className="h-4 w-4" />

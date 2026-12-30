@@ -81,27 +81,29 @@ export default function InsightsPage() {
         path="/insights"
       />
 
-      <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-16 lg:py-24 bg-arch-grid-light">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Insights & Engineering Journal
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
+            <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
               Technical perspectives from our architecture teams.
             </h1>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div role="tablist" aria-label="Filter insights by category" className="mobile-scroll-tabs gap-2 pb-1 sm:pb-0">
             {categories.map((cat) => (
               <button
                 key={cat}
+                role="tab"
                 type="button"
+                aria-selected={category === cat}
                 onClick={() => setCategory(cat)}
-                className={`min-h-[42px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                   category === cat
                     ? 'bg-[#0C131F] text-white'
-                    : 'bg-white border border-[#E2DDD4] text-[#4C5766] hover:text-[#0C131F]'
+                    : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
                 }`}
               >
                 {cat}
@@ -111,8 +113,8 @@ export default function InsightsPage() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-20 bg-white">
-        <ScrollStaggerGrid className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section className="py-14 lg:py-20 bg-white">
+        <ScrollStaggerGrid className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
           {visible.map((post) => (
             <ScrollStaggerItem key={post.slug}>
               <Link
