@@ -265,20 +265,7 @@ export default function AdminLogin({ onAuthenticated }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0C131F]">
-              <ShieldCheck className="h-4 w-4 text-[#C8102E]" />
-              <span>Authorized Department Portals</span>
-            </div>
-            <div className="space-y-3 divide-y divide-[#F2ECE0]">
-              {ROLE_SCOPES.map((item) => (
-                <div key={item.role} className="pt-2.5 first:pt-0">
-                  <p className="text-xs font-bold text-[#0C131F]">{item.role}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#4C5766]">{item.scope}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          
         </div>
 
         {/* Right Sign-In Form */}
