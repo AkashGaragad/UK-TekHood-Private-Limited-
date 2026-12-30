@@ -41,7 +41,7 @@ export default function CareersPage() {
 
       <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-16 lg:py-24 bg-arch-grid-light border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 max-w-4xl space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#F5A623]/55 bg-[#F5A623]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/55 bg-[#FFD400]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
             Careers at {COMPANY.shortName}
           </span>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
@@ -65,7 +65,7 @@ export default function CareersPage() {
                   onClick={() => setSelectedDept(dept)}
                   className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold cursor-pointer ${
                     selectedDept === dept
-                      ? 'bg-[#C8102E] text-white'
+                      ? 'bg-[#E61626] text-white'
                       : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
                   }`}
                 >
@@ -83,11 +83,11 @@ export default function CareersPage() {
                     className="rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#FF5A00]">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
                         {role.department} · {role.division}
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4C5766]">
-                        <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
+                        <MapPin className="h-3.5 w-3.5 text-[#E61626]" />
                         {role.location}
                       </span>
                     </div>
@@ -100,7 +100,7 @@ export default function CareersPage() {
                           setApplyingRole(role.title);
                           setSubmitted(false);
                         }}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C8102E] hover:text-[#A60D26]"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
                       >
                         <span>Apply for this role</span>
                         <ArrowRight className="h-4 w-4" />
@@ -114,19 +114,19 @@ export default function CareersPage() {
             {/* Application Box */}
             <div id="apply-form" className="lg:col-span-5 rounded-2xl border border-[#E2DDD4] bg-white p-6 sm:p-8 shadow-sm">
               <div className="flex items-center gap-2.5 mb-4">
-                <Briefcase className="h-5 w-5 text-[#C8102E]" />
+                <Briefcase className="h-5 w-5 text-[#E61626]" />
                 <h3 className="font-display text-xl font-bold text-[#0C131F]">Direct Application</h3>
               </div>
 
               {submitted ? (
                 <div className="py-6 space-y-3">
-                  <CheckCircle2 className="h-8 w-8 text-[#C8102E]" />
+                  <CheckCircle2 className="h-8 w-8 text-[#E61626]" />
                   <h4 className="font-display text-lg font-bold text-[#0C131F]">
                     Application Prepared
                   </h4>
                   <p className="text-sm text-[#4C5766]">
                     Thank you, {candidate.name}. Your interest in <strong>{applyingRole}</strong> is ready—you can also send your CV directly to{' '}
-                    <a href={`mailto:${COMPANY.careersEmail}`} className="font-semibold text-[#C8102E]">
+                    <a href={`mailto:${COMPANY.careersEmail}`} className="font-semibold text-[#E61626]">
                       {COMPANY.careersEmail}
                     </a>.
                   </p>
@@ -219,7 +219,7 @@ export default function CareersPage() {
 
                   <button
                     type="submit"
-                    className="min-h-[46px] w-full rounded-lg bg-[#C8102E] text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                    className="min-h-[46px] w-full rounded-lg bg-[#E61626] text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
                   >
                     Submit Application
                   </button>

@@ -37,9 +37,9 @@ export default function ProductDetailPage() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     product.statusTone === 'live'
-                      ? 'bg-[#C8102E] text-white'
+                      ? 'bg-[#E61626] text-white'
                       : product.statusTone === 'upcoming'
-                      ? 'bg-[#F5A623]/20 text-[#8A5000]'
+                      ? 'bg-[#FFD400]/20 text-[#8A5000]'
                       : 'bg-[#0C131F] text-white'
                   }`}
                 >
@@ -54,6 +54,9 @@ export default function ProductDetailPage() {
                 <img
                   src={product.logoPath}
                   alt={`${product.name} official logo`}
+                  width={301}
+                  height={137}
+                  decoding="async"
                   className="h-12 w-auto object-contain mix-blend-multiply"
                 />
               )}
@@ -61,7 +64,7 @@ export default function ProductDetailPage() {
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
                 {product.name}
               </h1>
-              <p className="text-base font-medium text-[#C8102E]">{product.subtitle}</p>
+              <p className="text-base font-medium text-[#E61626]">{product.subtitle}</p>
               <p className="text-base leading-relaxed text-[#4C5766]">{product.overview}</p>
 
               <div className="flex flex-wrap gap-3 pt-2">
@@ -70,7 +73,7 @@ export default function ProductDetailPage() {
                     href={product.links.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26]"
+                    className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
                   >
                     <span>{product.links.websiteLabel}</span>
                     <ArrowUpRight className="h-4 w-4" />
@@ -119,13 +122,13 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="rounded-2xl border border-[#E2DDD4] bg-white p-7 space-y-4">
               <div className="flex items-center gap-2.5">
-                <Users className="h-5 w-5 text-[#C8102E]" />
+                <Users className="h-5 w-5 text-[#E61626]" />
                 <h2 className="font-display text-2xl font-bold text-[#0C131F]">Target Audience</h2>
               </div>
               <ul className="space-y-3">
                 {product.targetAudience.map((aud) => (
                   <li key={aud} className="flex items-start gap-2.5 text-sm text-[#4C5766]">
-                    <Check className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
                     <span>{aud}</span>
                   </li>
                 ))}
@@ -137,7 +140,7 @@ export default function ProductDetailPage() {
               <ul className="space-y-3">
                 {product.businessBenefits.map((ben) => (
                   <li key={ben} className="flex items-start gap-2.5 text-sm text-slate-300">
-                    <Check className="h-4 w-4 text-[#F5A623] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#FFD400] shrink-0 mt-0.5" />
                     <span>{ben}</span>
                   </li>
                 ))}

@@ -29,7 +29,7 @@ export default function InsightsPage() {
           <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
             <Link
               to="/insights"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#C8102E] hover:text-[#A60D26]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>All Insights & Announcements</span>
@@ -37,7 +37,7 @@ export default function InsightsPage() {
 
             <header className="space-y-4 border-b border-[#E2DDD4] pb-8">
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#667385]">
-                <span className="rounded-full bg-[#C8102E]/10 px-2.5 py-0.5 text-[#C8102E] uppercase tracking-wider">
+                <span className="rounded-full bg-[#E61626]/10 px-2.5 py-0.5 text-[#E61626] uppercase tracking-wider">
                   {article.kind === 'announcement' ? 'Announcement' : article.category}
                 </span>
                 <span>· {article.date}</span>
@@ -84,7 +84,7 @@ export default function InsightsPage() {
       <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-16 lg:py-24 bg-arch-grid-light">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Insights & Engineering Journal
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
@@ -117,21 +117,21 @@ export default function InsightsPage() {
             <ScrollStaggerItem key={post.slug}>
               <Link
                 to={`/insights/${post.slug}`}
-                className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7 hover:bg-white hover:border-[#C8102E] transition-all flex flex-col justify-between"
+                className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7 hover:bg-white hover:border-[#E61626] transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#667385]">
-                    <span className="font-semibold text-[#C8102E]">{post.category}</span>
+                    <span className="font-semibold text-[#E61626]">{post.category}</span>
                     <span>{post.readTime}</span>
                   </div>
-                  <h2 className="mt-3 font-display text-xl font-bold text-[#0C131F] group-hover:text-[#C8102E]">
+                  <h2 className="mt-3 font-display text-xl font-bold text-[#0C131F] group-hover:text-[#E61626]">
                     {post.title}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#4C5766]">{post.excerpt}</p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-[#E7DEC9] flex items-center justify-between text-xs font-semibold text-[#0C131F]">
                   <span>{post.date}</span>
-                  <span className="inline-flex items-center gap-1 group-hover:text-[#C8102E]">
+                  <span className="inline-flex items-center gap-1 group-hover:text-[#E61626]">
                     Read Article <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>

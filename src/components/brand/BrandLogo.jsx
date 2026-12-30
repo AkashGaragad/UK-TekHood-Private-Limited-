@@ -59,6 +59,10 @@ export function TekHoodLogo({ variant = 'light', showSubtitle = true, size = 'md
         <img
           src="/images/uk-tekhood-mark.png"
           alt="UK TekHood Logo Mark"
+          width={200}
+          height={128}
+          decoding="async"
+          fetchPriority={size === 'md' ? 'high' : undefined}
           className={`${markHeight} w-auto object-contain ${
             isDarkSurface ? '' : 'mix-blend-multiply'
           }`}

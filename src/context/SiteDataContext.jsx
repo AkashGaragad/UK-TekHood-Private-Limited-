@@ -15,12 +15,16 @@ import { PRODUCTS } from '../data/products';
 import { CASE_STUDIES } from '../data/caseStudies';
 import { INSIGHTS } from '../data/insights';
 import { sanitizeSafeUrl, sanitizeText, slugify } from '../utils/adminSecurity';
-import { createClient } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import {
+  createEphemeralSupabase,
+  getSupabase,
+  isSupabaseConfigured,
+} from '../lib/supabaseClient';
 import {
   fetchProtectedAdminSnapshot,
   fetchPublicSnapshot,
   mappers,
+  restInsertPublic,
   seedDatabaseFromState,
 } from '../lib/supabaseSync';
 
@@ -716,17 +720,24 @@ export function SiteDataProvider({ children }) {
       module,
       summary: sanitizeText(summary, 300),
     };
-    if (isSupabaseConfigured && supabase && actor?.authSource === 'supabase') {
-      supabase.from('audit_logs').insert(mappers.auditToRow(entry)).then(() => {});
+    if (isSupabaseConfigured && actor?.authSource === 'supabase') {
+      getSupabase()
+        .then((client) => client?.from('audit_logs').insert(mappers.auditToRow(entry)))
+        .catch(() => {});
     }
     return [entry, ...(prevLog || [])].slice(0, 150);
   }, []);
 
   const syncWrite = useCallback(
-    (promise) => {
-      if (!isSupabaseConfigured || !supabase) return;
-      Promise.resolve(promise)
-        .then(({ error }) => {
+    (queryFn) => {
+      if (!isSupabaseConfigured) return;
+      getSupabase()
+        .then((client) => {
+          if (!client) return null;
+          return queryFn(client);
+        })
+        .then((res) => {
+          const error = res?.error;
           if (error && !isSchemaMissingErrorSafe(error)) {
             setDbError(error.message);
           }
@@ -755,9 +766,11 @@ export function SiteDataProvider({ children }) {
         const services = exists
           ? prev.services.map((s) => (s.id === id ? cleanItem : s))
           : [...prev.services, cleanItem];
-        if (supabase && actor?.authSource === 'supabase') {
+        if (actor?.authSource === 'supabase') {
           const idx = services.findIndex((s) => s.id === id);
-          syncWrite(supabase.from('services').upsert(mappers.serviceToRow(cleanItem, Math.max(0, idx))));
+          syncWrite((client) =>
+            client.from('services').upsert(mappers.serviceToRow(cleanItem, Math.max(0, idx)))
+          );
         }
         return {
           ...prev,
@@ -777,8 +790,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteService = useCallback(
     (id, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('services').delete().eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('services').delete().eq('id', id));
       }
       setState((prev) => {
         const target = prev.services.find((s) => s.id === id);
@@ -816,8 +829,8 @@ export function SiteDataProvider({ children }) {
           enquiryContext: sanitizeText(item.links?.enquiryContext || `${item.name} Enquiry`, 120),
         },
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('products').upsert(mappers.productToRow(cleanItem, catalogType)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('products').upsert(mappers.productToRow(cleanItem, catalogType)));
       }
       setState((prev) => {
         const list = prev[collectionKey] || [];
@@ -842,8 +855,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteProduct = useCallback(
     (collectionKey, slug, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('products').delete().eq('slug', slug));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('products').delete().eq('slug', slug));
       }
       setState((prev) => {
         const list = prev[collectionKey] || [];
@@ -877,8 +890,8 @@ export function SiteDataProvider({ children }) {
         challenge: sanitizeText(item.challenge, 800),
         solution: sanitizeText(item.solution, 800),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('case_studies').upsert(mappers.caseStudyToRow(cleanItem)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('case_studies').upsert(mappers.caseStudyToRow(cleanItem)));
       }
       setState((prev) => {
         const exists = prev.caseStudies.some((c) => c.slug === slug);
@@ -903,8 +916,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteCaseStudy = useCallback(
     (slug, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('case_studies').delete().eq('slug', slug));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('case_studies').delete().eq('slug', slug));
       }
       setState((prev) => {
         const target = prev.caseStudies.find((c) => c.slug === slug);
@@ -938,8 +951,8 @@ export function SiteDataProvider({ children }) {
           ? item.content.map((p) => sanitizeText(p, 2000)).filter(Boolean)
           : [],
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('insights').upsert(mappers.insightToRow(cleanItem)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('insights').upsert(mappers.insightToRow(cleanItem)));
       }
       setState((prev) => {
         const exists = prev.insights.some((i) => i.slug === slug);
@@ -964,8 +977,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteInsight = useCallback(
     (slug, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('insights').delete().eq('slug', slug));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('insights').delete().eq('slug', slug));
       }
       setState((prev) => {
         const target = prev.insights.find((i) => i.slug === slug);
@@ -994,8 +1007,8 @@ export function SiteDataProvider({ children }) {
         title: sanitizeText(item.title, 140),
         summary: sanitizeText(item.summary, 600),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('careers').upsert(mappers.careerToRow(cleanItem)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('careers').upsert(mappers.careerToRow(cleanItem)));
       }
       setState((prev) => {
         const exists = prev.careers.some((c) => c.id === id);
@@ -1020,8 +1033,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteCareer = useCallback(
     (id, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('careers').delete().eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('careers').delete().eq('id', id));
       }
       setState((prev) => {
         const target = prev.careers.find((c) => c.id === id);
@@ -1054,8 +1067,8 @@ export function SiteDataProvider({ children }) {
         status: 'New',
         submittedAt: new Date().toISOString(),
       };
-      if (supabase) {
-        syncWrite(supabase.from('job_applications').insert(mappers.appToRow(record)));
+      if (isSupabaseConfigured) {
+        restInsertPublic('job_applications', mappers.appToRow(record)).catch(() => {});
       }
       setState((prev) => ({
         ...prev,
@@ -1063,13 +1076,13 @@ export function SiteDataProvider({ children }) {
       }));
       return id;
     },
-    [syncWrite]
+    []
   );
 
   const updateJobApplicationStatus = useCallback(
     (id, status, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('job_applications').update({ status }).eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('job_applications').update({ status }).eq('id', id));
       }
       setState((prev) => ({
         ...prev,
@@ -1101,8 +1114,8 @@ export function SiteDataProvider({ children }) {
         notes: '',
         createdAt: new Date().toISOString(),
       };
-      if (supabase) {
-        syncWrite(supabase.from('business_enquiries').insert(mappers.enquiryToRow(record)));
+      if (isSupabaseConfigured) {
+        restInsertPublic('business_enquiries', mappers.enquiryToRow(record)).catch(() => {});
       }
       setState((prev) => ({
         ...prev,
@@ -1110,13 +1123,13 @@ export function SiteDataProvider({ children }) {
       }));
       return record;
     },
-    [syncWrite]
+    []
   );
 
   const updateEnquiry = useCallback(
     (id, patch, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('business_enquiries').update(patch).eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('business_enquiries').update(patch).eq('id', id));
       }
       setState((prev) => ({
         ...prev,
@@ -1135,8 +1148,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteEnquiry = useCallback(
     (id, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('business_enquiries').delete().eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('business_enquiries').delete().eq('id', id));
       }
       setState((prev) => ({
         ...prev,
@@ -1165,9 +1178,11 @@ export function SiteDataProvider({ children }) {
         notes: enquiry.projectScope,
         updatedAt: new Date().toISOString(),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('customer_leads').upsert(mappers.leadToRow(newLead)));
-        syncWrite(supabase.from('business_enquiries').update({ status: 'Converted' }).eq('id', enquiry.id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('customer_leads').upsert(mappers.leadToRow(newLead)));
+        syncWrite((client) =>
+          client.from('business_enquiries').update({ status: 'Converted' }).eq('id', enquiry.id)
+        );
       }
       setState((prev) => {
         const alreadyConverted = prev.leads.some((l) => l.sourceEnquiryId === enquiry.id);
@@ -1205,8 +1220,8 @@ export function SiteDataProvider({ children }) {
         notes: sanitizeText(lead.notes, 1000),
         updatedAt: new Date().toISOString(),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('customer_leads').upsert(mappers.leadToRow(cleanLead)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('customer_leads').upsert(mappers.leadToRow(cleanLead)));
       }
       setState((prev) => {
         const exists = prev.leads.some((l) => l.id === id);
@@ -1231,8 +1246,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteLead = useCallback(
     (id, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('customer_leads').delete().eq('id', id));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('customer_leads').delete().eq('id', id));
       }
       setState((prev) => {
         const target = prev.leads.find((l) => l.id === id);
@@ -1267,8 +1282,8 @@ export function SiteDataProvider({ children }) {
         usage: sanitizeText(item.usage, 140),
         createdAt: item.createdAt || new Date().toISOString(),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('website_media').upsert(mappers.mediaToRow(cleanMedia)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('website_media').upsert(mappers.mediaToRow(cleanMedia)));
       }
       setState((prev) => {
         const exists = prev.media.some((m) => m.id === id);
@@ -1296,10 +1311,12 @@ export function SiteDataProvider({ children }) {
     (id, actor) => {
       setState((prev) => {
         const target = prev.media.find((m) => m.id === id);
-        if (supabase && actor?.authSource === 'supabase') {
-          syncWrite(supabase.from('website_media').delete().eq('id', id));
+        if (actor?.authSource === 'supabase') {
+          syncWrite((client) => client.from('website_media').delete().eq('id', id));
           if (target?.storagePath) {
-            supabase.storage.from('site-media').remove([target.storagePath]).catch(() => {});
+            getSupabase()
+              .then((client) => client?.storage.from('site-media').remove([target.storagePath]))
+              .catch(() => {});
           }
         }
         return {
@@ -1330,8 +1347,8 @@ export function SiteDataProvider({ children }) {
         ogImage: sanitizeSafeUrl(entry.ogImage, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
         updatedAt: new Date().toISOString().slice(0, 10),
       };
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(supabase.from('seo_metadata').upsert(mappers.seoToRow(clean)));
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) => client.from('seo_metadata').upsert(mappers.seoToRow(clean)));
       }
       setState((prev) => {
         const exists = prev.seoMetadata.some((s) => s.path === clean.path);
@@ -1356,9 +1373,9 @@ export function SiteDataProvider({ children }) {
 
   const updateWebsiteContent = useCallback(
     (sectionKey, nextValue, actor) => {
-      if (supabase && actor?.authSource === 'supabase') {
-        syncWrite(
-          supabase.from('website_content').upsert({
+      if (actor?.authSource === 'supabase') {
+        syncWrite((client) =>
+          client.from('website_content').upsert({
             section_key: sectionKey,
             payload: nextValue,
             updated_at: new Date().toISOString(),
@@ -1411,6 +1428,7 @@ export function SiteDataProvider({ children }) {
 
   const updateOperatorRole = useCallback(
     async (userId, nextRole, actor) => {
+      const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase
         .from('admin_profiles')
@@ -1428,6 +1446,7 @@ export function SiteDataProvider({ children }) {
 
   const createOperatorAccount = useCallback(
     async ({ email, password, name, title, role }, actor) => {
+      const supabase = await getSupabase();
       if (!supabase || !isSupabaseConfigured) {
         return { ok: false, error: 'Supabase is not configured.' };
       }
@@ -1457,18 +1476,11 @@ export function SiteDataProvider({ children }) {
       if (invErr) return { ok: false, error: invErr.message };
 
       // 2. Create Auth user using a non-persisted ephemeral client so Super Admin stays signed in
-      const ephemeral = createClient(
-        import.meta.env.VITE_SUPABASE_URL,
-        import.meta.env.VITE_SUPABASE_ANON_KEY,
-        {
-          auth: {
-            persistSession: false,
-            autoRefreshToken: false,
-            detectSessionInUrl: false,
-            storageKey: 'uk-tekhood-ephemeral-operator',
-          },
-        }
-      );
+      const ephemeral = await createEphemeralSupabase();
+      if (!ephemeral) {
+        await supabase.from('admin_invites').delete().eq('email', cleanEmail);
+        return { ok: false, error: 'Supabase is not configured.' };
+      }
 
       const { data: signUpData, error: signUpErr } = await ephemeral.auth.signUp({
         email: cleanEmail,
@@ -1518,6 +1530,7 @@ export function SiteDataProvider({ children }) {
 
   const inviteOperator = useCallback(
     async ({ email, name, title, role }, actor) => {
+      const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const cleanEmail = sanitizeText(email, 140).toLowerCase();
       if (!cleanEmail) return { ok: false, error: 'Valid operator email required.' };
@@ -1543,6 +1556,7 @@ export function SiteDataProvider({ children }) {
 
   const revokeInvite = useCallback(
     async (email, actor) => {
+      const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase.from('admin_invites').delete().eq('email', email);
       if (error) return { ok: false, error: error.message };
@@ -1555,6 +1569,7 @@ export function SiteDataProvider({ children }) {
 
   const removeOperatorProfile = useCallback(
     async (userId, email, actor) => {
+      const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase.rpc('admin_delete_operator', { p_user_id: userId });
       if (error) {

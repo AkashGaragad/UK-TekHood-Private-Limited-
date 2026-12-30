@@ -22,7 +22,7 @@ export default function PageMeta({
   const effectiveDescription = seoOverride?.description || description;
   const effectiveKeywords = seoOverride?.keywords || keywords;
   const effectiveOgImage = seoOverride?.ogImage || ogImage;
-  const effectiveRobots = robots || seoOverride?.robots || 'index, follow';
+  const effectiveRobots = robots || seoOverride?.robots || 'index, follow, max-image-preview:large';
   const companyName = websiteContent?.company?.legalName || 'UK TekHood Pvt Ltd';
 
   const fullTitle = effectiveTitle
@@ -43,19 +43,22 @@ export default function PageMeta({
       tag.setAttribute('content', value);
     };
 
+    const pageUrl = `${window.location.origin}${path}`;
+    const rawImg = effectiveOgImage || '/images/uk-tekhood-logo.jpg';
+    const absImg = rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
+
     setMeta('meta[name="description"]', 'name', 'description', effectiveDescription);
     setMeta('meta[name="keywords"]', 'name', 'keywords', effectiveKeywords);
     setMeta('meta[name="robots"]', 'name', 'robots', effectiveRobots);
     setMeta('meta[property="og:title"]', 'property', 'og:title', fullTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', effectiveDescription);
     setMeta('meta[property="og:type"]', 'property', 'og:type', type);
-    setMeta('meta[property="og:url"]', 'property', 'og:url', `${window.location.origin}${path}`);
-    if (effectiveOgImage) {
-      const absImg = effectiveOgImage.startsWith('http')
-        ? effectiveOgImage
-        : `${window.location.origin}${effectiveOgImage}`;
-      setMeta('meta[property="og:image"]', 'property', 'og:image', absImg);
-    }
+    setMeta('meta[property="og:url"]', 'property', 'og:url', pageUrl);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', absImg);
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', effectiveDescription);
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absImg);
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -63,21 +66,49 @@ export default function PageMeta({
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', `${window.location.origin}${path}`);
+    canonical.setAttribute('href', pageUrl);
 
     const scriptId = 'uk-tekhood-jsonld';
     const existing = document.getElementById(scriptId);
     if (existing) existing.remove();
 
-    if (schema) {
+    const breadcrumbSchema =
+      path !== '/'
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: window.location.origin,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: effectiveTitle || path.replace(/^\//, ''),
+                item: pageUrl,
+              },
+            ],
+          }
+        : null;
+
+    const payload =
+      schema && breadcrumbSchema
+        ? { '@context': 'https://schema.org', '@graph': [schema, breadcrumbSchema] }
+        : schema || breadcrumbSchema;
+
+    if (payload) {
       const script = document.createElement('script');
       script.id = scriptId;
       script.type = 'application/ld+json';
-      script.textContent = JSON.stringify(schema);
+      script.textContent = JSON.stringify(payload);
       document.head.appendChild(script);
     }
   }, [
     fullTitle,
+    effectiveTitle,
     effectiveDescription,
     effectiveKeywords,
     effectiveOgImage,

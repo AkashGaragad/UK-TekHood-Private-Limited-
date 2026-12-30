@@ -43,7 +43,7 @@ import {
 } from '../components/admin/BrandMediaSeoModules';
 import { SecurityAuditModule } from '../components/admin/SecurityAuditModule';
 import { useSiteData } from '../context/SiteDataContext';
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import { getSupabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import {
   INACTIVITY_TIMEOUT_MS,
   ROLE_LABELS,
@@ -129,32 +129,35 @@ export default function AdminPage() {
 
   // Hydrate existing Supabase Auth session if present
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured) return;
     let active = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active || !data?.session?.user) return;
-      const { data: profile } = await supabase
-        .from('admin_profiles')
-        .select('*')
-        .eq('user_id', data.session.user.id)
-        .maybeSingle();
-      if (profile && active) {
-        const nextSession = {
-          token: data.session.access_token,
-          operatorId: profile.user_id,
-          email: profile.email,
-          name: profile.name,
-          title: profile.title,
-          role: profile.role,
-          authSource: 'supabase',
-          issuedAt: Date.now(),
-          expiresAt: Date.now() + 4 * 60 * 60 * 1000,
-          lastActivityAt: Date.now(),
-        };
-        saveAdminSession(nextSession);
-        setSession(nextSession);
-        refreshFromSupabase({ includeProtected: true, role: profile.role });
-      }
+    getSupabase().then((supabase) => {
+      if (!active || !supabase) return;
+      supabase.auth.getSession().then(async ({ data }) => {
+        if (!active || !data?.session?.user) return;
+        const { data: profile } = await supabase
+          .from('admin_profiles')
+          .select('*')
+          .eq('user_id', data.session.user.id)
+          .maybeSingle();
+        if (profile && active) {
+          const nextSession = {
+            token: data.session.access_token,
+            operatorId: profile.user_id,
+            email: profile.email,
+            name: profile.name,
+            title: profile.title,
+            role: profile.role,
+            authSource: 'supabase',
+            issuedAt: Date.now(),
+            expiresAt: Date.now() + 4 * 60 * 60 * 1000,
+            lastActivityAt: Date.now(),
+          };
+          saveAdminSession(nextSession);
+          setSession(nextSession);
+          refreshFromSupabase({ includeProtected: true, role: profile.role });
+        }
+      });
     });
     return () => {
       active = false;
@@ -182,8 +185,10 @@ export default function AdminPage() {
         (fresh.lastActivityAt && Date.now() - fresh.lastActivityAt > INACTIVITY_TIMEOUT_MS)
       ) {
         clearAdminSession();
-        if (supabase && session.authSource === 'supabase') {
-          supabase.auth.signOut().catch(() => {});
+        if (session.authSource === 'supabase') {
+          getSupabase()
+            .then((supabase) => supabase?.auth.signOut())
+            .catch(() => {});
         }
         setSession(null);
       }
@@ -215,8 +220,11 @@ export default function AdminPage() {
       recordSecurityEvent(session, 'AUTH_LOGOUT', `Operator ${session.email} signed out.`);
     }
     clearAdminSession();
-    if (supabase && session?.authSource === 'supabase') {
-      await supabase.auth.signOut().catch(() => {});
+    if (session?.authSource === 'supabase') {
+      const supabase = await getSupabase();
+      if (supabase) {
+        await supabase.auth.signOut().catch(() => {});
+      }
     }
     setSession(null);
   };
@@ -243,6 +251,7 @@ export default function AdminPage() {
       setPwdError('Passwords do not match.');
       return;
     }
+    const supabase = await getSupabase();
     if (!supabase) {
       setPwdError('Authentication service unavailable.');
       return;
@@ -311,7 +320,7 @@ export default function AdminPage() {
               <Link to="/" aria-label="UK TekHood Home">
                 <TekHoodLogo variant="dark" showSubtitle size="sm" />
               </Link>
-              <span className="rounded bg-[#C8102E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded bg-[#E61626] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 Admin
               </span>
             </div>
@@ -332,7 +341,7 @@ export default function AdminPage() {
                         onClick={() => selectModule(item.key)}
                         className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#C8102E] text-white'
+                            ? 'bg-[#E61626] text-white'
                             : 'text-slate-300 hover:bg-white/8 hover:text-white'
                         }`}
                       >
@@ -341,7 +350,7 @@ export default function AdminPage() {
                           <span className="truncate">{item.label}</span>
                         </span>
                         {item.key === 'enquiries' && newEnquiryCount > 0 && (
-                          <span className="rounded-full bg-[#F5A623] px-2 py-0.5 text-[10px] font-extrabold text-[#0C131F]">
+                          <span className="rounded-full bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold text-[#0C131F]">
                             {newEnquiryCount}
                           </span>
                         )}
@@ -355,7 +364,7 @@ export default function AdminPage() {
             <div className="p-4 border-t border-white/10 space-y-3">
               <div className="rounded-xl bg-[#131D2D] p-3">
                 <p className="text-xs font-bold text-white truncate">{session.name}</p>
-                <p className="text-[11px] text-[#F5A623] font-semibold">
+                <p className="text-[11px] text-[#FFD400] font-semibold">
                   {ROLE_LABELS[session.role]}
                 </p>
                 <p className="text-[10px] text-slate-400 truncate mt-0.5">{session.email}</p>
@@ -370,7 +379,7 @@ export default function AdminPage() {
                   }}
                   className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-[#F5A623]" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#FFD400]" />
                   <span>Password</span>
                 </button>
                 <button
@@ -399,7 +408,7 @@ export default function AdminPage() {
                   {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C8102E]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E61626]">
                     {ROLE_LABELS[session.role]}
                   </p>
                   <h1 className="font-display text-base font-bold text-[#0C131F]">
@@ -432,7 +441,7 @@ export default function AdminPage() {
                   to="/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#C8102E]"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#E61626]"
                 >
                   <span>View Live Site</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -446,7 +455,7 @@ export default function AdminPage() {
                   }}
                   className="lg:hidden min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-white px-3 text-xs font-semibold text-[#0C131F]"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-[#C8102E]" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#E61626]" />
                   <span>Password</span>
                 </button>
                 <button
@@ -479,7 +488,7 @@ export default function AdminPage() {
                             onClick={() => selectModule(item.key)}
                             className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold ${
                               active
-                                ? 'bg-[#C8102E] text-white'
+                                ? 'bg-[#E61626] text-white'
                                 : 'text-slate-200 hover:bg-white/10'
                             }`}
                           >
@@ -500,7 +509,7 @@ export default function AdminPage() {
             {isSupabaseConfigured &&
               dbStatus === 'connected_empty' &&
               session.role === 'super_admin' && (
-                <div className="mx-4 sm:mx-8 mt-5 rounded-2xl border border-[#F5A623]/60 bg-[#FAF5EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mx-4 sm:mx-8 mt-5 rounded-2xl border border-[#FFD400]/60 bg-[#FAF5EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
                       Database Ready — Seed Initial Corporate Data
@@ -508,13 +517,13 @@ export default function AdminPage() {
                     <p className="text-xs text-[#4C5766]">
                       Populate all tables with the UK TekHood baseline dataset so live edits sync immediately.
                     </p>
-                    {dbError && <p className="text-[11px] font-mono text-[#C8102E]">{dbError}</p>}
+                    {dbError && <p className="text-[11px] font-mono text-[#E61626]">{dbError}</p>}
                   </div>
                   <button
                     type="button"
                     disabled={seeding}
                     onClick={handleSeedDatabase}
-                    className="min-h-[40px] shrink-0 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                    className="min-h-[40px] shrink-0 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
                   >
                     {seeding ? 'Seeding…' : 'Seed Initial Data to Supabase'}
                   </button>
@@ -581,7 +590,7 @@ export default function AdminPage() {
               {pwdError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#C8102E]/30 bg-[#C8102E]/8 px-4 py-3 text-xs font-semibold text-[#C8102E]"
+                  className="rounded-xl border border-[#E61626]/30 bg-[#E61626]/8 px-4 py-3 text-xs font-semibold text-[#E61626]"
                 >
                   {pwdError}
                 </div>
@@ -590,7 +599,7 @@ export default function AdminPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="self-pwd-new" className="block text-xs font-semibold text-[#0C131F]">
-                    New Password <span className="text-[#C8102E]">*</span>
+                    New Password <span className="text-[#E61626]">*</span>
                   </label>
                   <button
                     type="button"
@@ -612,13 +621,13 @@ export default function AdminPage() {
                   value={pwdForm.nextPassword}
                   onChange={(e) => setPwdForm((p) => ({ ...p, nextPassword: e.target.value }))}
                   placeholder="Minimum 8 characters"
-                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
                 <label htmlFor="self-pwd-confirm" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
-                  Confirm New Password <span className="text-[#C8102E]">*</span>
+                  Confirm New Password <span className="text-[#E61626]">*</span>
                 </label>
                 <input
                   id="self-pwd-confirm"
@@ -629,7 +638,7 @@ export default function AdminPage() {
                   value={pwdForm.confirmPassword}
                   onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
                   placeholder="Re-enter new password"
-                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -644,7 +653,7 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={pwdSaving}
-                  className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 cursor-pointer"
+                  className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
                 >
                   {pwdSaving ? 'Updating…' : 'Update Password'}
                 </button>
@@ -658,11 +667,11 @@ export default function AdminPage() {
               aria-live="polite"
               className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 shadow-lg flex items-center gap-2.5 text-xs font-semibold ${
                 toast.tone === 'error'
-                  ? 'border-[#C8102E] bg-[#C8102E] text-white'
+                  ? 'border-[#E61626] bg-[#E61626] text-white'
                   : 'border-[#0C131F] bg-[#0C131F] text-white'
               }`}
             >
-              <CheckCircle2 className="h-4 w-4 text-[#F5A623] shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#FFD400] shrink-0" />
               <span>{toast.message}</span>
             </div>
           )}

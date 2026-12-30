@@ -72,7 +72,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: services.length,
       meta: `${services.filter((s) => s.active !== false).length} active on site`,
       icon: Code2,
-      accent: 'bg-[#C8102E]',
+      accent: 'bg-[#E61626]',
     },
     {
       key: 'saas-products',
@@ -80,7 +80,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: saasProducts.length,
       meta: `${saasProducts.filter((p) => p.active !== false).length} published`,
       icon: Layers,
-      accent: 'bg-[#FF5A00]',
+      accent: 'bg-[#FF6B00]',
     },
     {
       key: 'digital-platforms',
@@ -88,7 +88,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: digitalPlatforms.length,
       meta: 'Led by UK RentServe',
       icon: Globe,
-      accent: 'bg-[#F5A623]',
+      accent: 'bg-[#FFD400]',
     },
     {
       key: 'case-studies',
@@ -104,7 +104,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: insights.length,
       meta: `${insights.filter((i) => i.kind === 'announcement').length} announcements`,
       icon: FileText,
-      accent: 'bg-[#C8102E]',
+      accent: 'bg-[#E61626]',
     },
     {
       key: 'careers',
@@ -120,7 +120,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: enquiries.length,
       meta: `${newEnquiries} awaiting review`,
       icon: MailQuestion,
-      accent: 'bg-[#FF5A00]',
+      accent: 'bg-[#FF6B00]',
     },
     {
       key: 'leads',
@@ -128,7 +128,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: formatInr(openPipelineInr),
       meta: `${leads.length} leads · ${formatInr(wonInr)} won`,
       icon: TrendingUp,
-      accent: 'bg-[#C8102E]',
+      accent: 'bg-[#E61626]',
     },
     {
       key: 'media',
@@ -144,7 +144,7 @@ export default function AdminOverview({ session, onNavigate }) {
       value: seoMetadata.length,
       meta: 'Managed route metadata',
       icon: SearchCheck,
-      accent: 'bg-[#FF5A00]',
+      accent: 'bg-[#FF6B00]',
     },
     {
       key: 'content',
@@ -164,7 +164,7 @@ export default function AdminOverview({ session, onNavigate }) {
       {/* Welcome Banner */}
       <div className="rounded-2xl border border-[#E7DEC9] bg-gradient-to-r from-[#0C131F] via-[#131D2D] to-[#1E2B3E] p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#F5A623]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD400]">
             <Shield className="h-3.5 w-3.5" />
             <span>{ROLE_LABELS[session.role]}</span>
           </div>
@@ -181,7 +181,7 @@ export default function AdminOverview({ session, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('enquiries')}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <span>Review Enquiries ({newEnquiries})</span>
               <ArrowRight className="h-4 w-4" />
@@ -193,7 +193,7 @@ export default function AdminOverview({ session, onNavigate }) {
               onClick={() => onNavigate('seo')}
               className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
             >
-              <SearchCheck className="h-4 w-4 text-[#F5A623]" />
+              <SearchCheck className="h-4 w-4 text-[#FFD400]" />
               <span>SEO Console</span>
             </button>
           )}
@@ -209,7 +209,7 @@ export default function AdminOverview({ session, onNavigate }) {
               key={card.key}
               type="button"
               onClick={() => onNavigate(card.key)}
-              className="text-left rounded-2xl border border-[#E7DEC9] bg-white p-5 hover:border-[#C8102E] hover:shadow-sm transition-all flex items-start justify-between gap-4 cursor-pointer"
+              className="text-left rounded-2xl border border-[#E7DEC9] bg-white p-5 hover:border-[#E61626] hover:shadow-sm transition-all flex items-start justify-between gap-4 cursor-pointer"
             >
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#667385]">
@@ -245,7 +245,7 @@ export default function AdminOverview({ session, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('enquiries')}
-                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
               >
                 Open Intake Desk →
               </button>
@@ -259,7 +259,7 @@ export default function AdminOverview({ session, onNavigate }) {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#C8102E]">{enq.id}</span>
+                      <span className="font-mono text-xs font-bold text-[#E61626]">{enq.id}</span>
                       <span className="text-sm font-bold text-[#0C131F] truncate">
                         {enq.organization || enq.fullName}
                       </span>
@@ -272,10 +272,10 @@ export default function AdminOverview({ session, onNavigate }) {
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       enq.status === 'New'
-                        ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                        ? 'bg-[#E61626]/10 text-[#E61626]'
                         : enq.status === 'Converted'
                         ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-[#F5A623]/20 text-[#8A5000]'
+                        : 'bg-[#FFD400]/20 text-[#8A5000]'
                     }`}
                   >
                     {enq.status}
@@ -296,7 +296,7 @@ export default function AdminOverview({ session, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('security-audit')}
-                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
               >
                 Full Log →
               </button>
@@ -308,7 +308,7 @@ export default function AdminOverview({ session, onNavigate }) {
                   key={item.id}
                   className="flex items-start gap-3 border-b border-[#F2ECE0] pb-3 last:border-0 last:pb-0"
                 >
-                  <CheckCircle2 className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#0C131F] leading-snug">
                       {item.summary}
@@ -333,7 +333,7 @@ export default function AdminOverview({ session, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('careers')}
-                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
               >
                 Manage Talent →
               </button>
@@ -362,7 +362,7 @@ export default function AdminOverview({ session, onNavigate }) {
                 <button
                   type="button"
                   onClick={() => onNavigate('leads')}
-                  className="font-bold text-[#C8102E] hover:underline cursor-pointer"
+                  className="font-bold text-[#E61626] hover:underline cursor-pointer"
                 >
                   {formatInr(openPipelineInr)} →
                 </button>
@@ -381,7 +381,7 @@ export default function AdminOverview({ session, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('blogs-announcements')}
-                className="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
               >
                 Open Editorial Desk →
               </button>
@@ -393,7 +393,7 @@ export default function AdminOverview({ session, onNavigate }) {
                   className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 space-y-1.5"
                 >
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-[#C8102E] uppercase">
+                    <span className="font-semibold text-[#E61626] uppercase">
                       {post.kind === 'announcement' ? 'Announcement' : post.category}
                     </span>
                     <span className="text-[#667385]">{post.date}</span>

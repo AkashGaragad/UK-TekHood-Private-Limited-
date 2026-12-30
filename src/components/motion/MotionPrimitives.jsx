@@ -6,50 +6,80 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLocation } from 'react-router-dom';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Coordinates one Lenis smooth-scroll instance with GSAP's ticker and ScrollTrigger.
- * Respects prefers-reduced-motion and resets scroll cleanly on route change.
+ * Defers loading Lenis + GSAP until after first paint so FCP/LCP/TBT stay unblocked.
  */
 export function LenisScrollProvider({ children }) {
   const prefersReduced = useReducedMotion();
   const lenisRef = useRef(null);
+  const scrollTriggerRef = useRef(null);
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith('/admin');
 
   useEffect(() => {
     if (prefersReduced || isAdminRoute) {
       window.scrollTo(0, 0);
-      ScrollTrigger.refresh();
+      scrollTriggerRef.current?.refresh();
       return;
     }
 
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
-    lenisRef.current = lenis;
+    let cancelled = false;
+    let cleanupFns = [];
 
-    lenis.on('scroll', ScrollTrigger.update);
+    const setupSmoothScroll = async () => {
+      try {
+        const [{ default: Lenis }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
+          import('lenis'),
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ]);
+        if (cancelled) return;
 
-    const tick = (time) => {
-      lenis.raf(time * 1000);
+        gsap.registerPlugin(ScrollTrigger);
+        scrollTriggerRef.current = ScrollTrigger;
+
+        const lenis = new Lenis({
+          duration: 1.05,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          touchMultiplier: 1.4,
+        });
+        lenisRef.current = lenis;
+
+        lenis.on('scroll', ScrollTrigger.update);
+
+        const tick = (time) => {
+          lenis.raf(time * 1000);
+        };
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+
+        cleanupFns.push(() => {
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+          lenisRef.current = null;
+        });
+      } catch {
+        // Fallback to native smooth scroll cleanly if dynamic import fails
+      }
     };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+
+    const scheduleId =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(setupSmoothScroll, { timeout: 600 })
+        : window.setTimeout(setupSmoothScroll, 250);
 
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      lenisRef.current = null;
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(scheduleId);
+      } else {
+        window.clearTimeout(scheduleId);
+      }
+      cleanupFns.forEach((fn) => fn());
     };
   }, [prefersReduced, isAdminRoute]);
 
@@ -60,7 +90,7 @@ export function LenisScrollProvider({ children }) {
       window.scrollTo(0, 0);
     }
     const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
+      scrollTriggerRef.current?.refresh();
     }, 120);
     return () => clearTimeout(timer);
   }, [pathname]);
@@ -86,7 +116,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="fixed top-[74px] inset-x-0 z-40 h-[3px] bg-gradient-to-r from-[#C8102E] via-[#FF5A00] to-[#F5A623]"
+      className="fixed top-[74px] inset-x-0 z-40 h-[3px] bg-gradient-to-r from-[#FFD400] via-[#FF6B00] to-[#E61626]"
     />
   );
 }

@@ -31,7 +31,7 @@ export default function AppLayout({ children }) {
       <Navbar />
       <ScrollProgressBar />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false} mode="wait">
         <motion.main
           key={pathname}
           id="main-content"
@@ -45,7 +45,7 @@ export default function AppLayout({ children }) {
           {banner?.enabled && banner?.text && (
             <div className="bg-[#0C131F] text-white border-b border-white/10">
               <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E61626] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                   <Megaphone className="h-3 w-3" />
                   {banner.badge || 'Announcement'}
                 </span>
@@ -53,7 +53,7 @@ export default function AppLayout({ children }) {
                 {banner.linkPath && (
                   <Link
                     to={banner.linkPath}
-                    className="inline-flex items-center gap-1 font-semibold text-[#F5A623] hover:text-[#FACC15] transition-colors"
+                    className="inline-flex items-center gap-1 font-semibold text-[#FFD400] hover:text-[#FFD400] transition-colors"
                   >
                     <span>{banner.linkLabel || 'Read More'}</span>
                     <ArrowRight className="h-3 w-3" />

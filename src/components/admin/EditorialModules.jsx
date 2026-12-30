@@ -95,7 +95,7 @@ export function CaseStudiesModule({ actor, notify }) {
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>New Case Study</span>
@@ -139,7 +139,7 @@ export function CaseStudiesModule({ actor, notify }) {
                   <p className="font-display font-bold text-[#0C131F]">{cs.title}</p>
                   <p className="mt-0.5 text-xs text-[#4C5766] line-clamp-1">{cs.summary}</p>
                 </th>
-                <td data-label="Division" className="px-5 py-4 text-xs font-semibold text-[#C8102E]">
+                <td data-label="Division" className="px-5 py-4 text-xs font-semibold text-[#E61626]">
                   {cs.division}
                 </td>
                 <td data-label="Region" className="px-5 py-4 text-xs text-[#4C5766]">
@@ -162,7 +162,7 @@ export function CaseStudiesModule({ actor, notify }) {
                       type="button"
                       onClick={() => openEdit(cs)}
                       aria-label={`Edit ${cs.title}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
@@ -170,7 +170,7 @@ export function CaseStudiesModule({ actor, notify }) {
                       type="button"
                       onClick={() => setConfirmTarget(cs)}
                       aria-label={`Delete ${cs.title}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -340,7 +340,7 @@ export function CaseStudiesModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Case Study
               </button>
@@ -472,7 +472,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => openNew('announcement')}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[#C8102E] bg-white px-4 text-sm font-semibold text-[#C8102E] hover:bg-[#C8102E]/5 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[#E61626] bg-white px-4 text-sm font-semibold text-[#E61626] hover:bg-[#E61626]/5 cursor-pointer"
           >
             <Megaphone className="h-4 w-4" />
             <span>New Announcement</span>
@@ -480,7 +480,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => openNew('blog')}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>New Blog Post</span>
@@ -529,13 +529,13 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-semibold ${
                     post.kind === 'announcement'
-                      ? 'bg-[#FF5A00]/15 text-[#B53D00]'
+                      ? 'bg-[#FF6B00]/15 text-[#B53D00]'
                       : 'bg-[#0C131F]/10 text-[#0C131F]'
                   }`}
                 >
                   {post.kind === 'announcement' ? 'Announcement' : 'Blog'}
                 </span>
-                <span className="font-semibold text-[#C8102E]">{post.category}</span>
+                <span className="font-semibold text-[#E61626]">{post.category}</span>
                 <span className="text-[#667385]">· {post.date}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -556,9 +556,9 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
                 type="button"
                 onClick={() => pinToTopBar(post)}
                 title="Promote this item to the top sitewide announcement bar"
-                className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#F5A623] cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#FFD400] cursor-pointer"
               >
-                <Pin className="h-3.5 w-3.5 text-[#FF5A00]" />
+                <Pin className="h-3.5 w-3.5 text-[#FF6B00]" />
                 <span>Pin to Banner</span>
               </button>
               <a
@@ -573,7 +573,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
               <button
                 type="button"
                 onClick={() => openEdit(post)}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                 aria-label={`Edit ${post.title}`}
               >
                 <Edit3 className="h-4 w-4" />
@@ -581,7 +581,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
               <button
                 type="button"
                 onClick={() => setConfirmTarget(post)}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                 aria-label={`Delete ${post.title}`}
               >
                 <Trash2 className="h-4 w-4" />
@@ -733,7 +733,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save & Publish
               </button>
@@ -812,7 +812,7 @@ export function CareersModule({ actor, notify }) {
         <button
           type="button"
           onClick={openNewRole}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Post Open Role</span>
@@ -896,7 +896,7 @@ export function CareersModule({ actor, notify }) {
                       <button
                         type="button"
                         onClick={() => setEditing(role)}
-                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                         aria-label={`Edit ${role.title}`}
                       >
                         <Edit3 className="h-4 w-4" />
@@ -904,7 +904,7 @@ export function CareersModule({ actor, notify }) {
                       <button
                         type="button"
                         onClick={() => setConfirmTarget(role)}
-                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                         aria-label={`Delete ${role.title}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -937,7 +937,7 @@ export function CareersModule({ actor, notify }) {
                 <tr key={app.id} className="hover:bg-[#FFFDF9]">
                   <th scope="row" className="px-5 py-4 font-normal">
                     <p className="font-display font-bold text-[#0C131F]">{app.name}</p>
-                    <p className="text-xs text-[#C8102E]">{app.email}</p>
+                    <p className="text-xs text-[#E61626]">{app.email}</p>
                   </th>
                   <td data-label="Role" className="px-5 py-4 text-xs font-semibold text-[#0C131F]">
                     {app.roleTitle}
@@ -949,7 +949,7 @@ export function CareersModule({ actor, notify }) {
                         href={app.portfolio}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 font-semibold text-[#C8102E] hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 font-semibold text-[#E61626] hover:underline"
                       >
                         <span>Portfolio / GitHub</span>
                         <ExternalLink className="h-3 w-3" />
@@ -1098,7 +1098,7 @@ export function CareersModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Role
               </button>

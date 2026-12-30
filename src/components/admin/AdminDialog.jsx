@@ -132,8 +132,8 @@ export function ConfirmDeleteDialog({
   return (
     <AdminModal open={open} onClose={onClose} title={title} maxWidthClass="max-w-md">
       <div className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-[#C8102E]/25 bg-[#C8102E]/5 p-4">
-          <AlertTriangle className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-xl border border-[#E61626]/25 bg-[#E61626]/5 p-4">
+          <AlertTriangle className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
           <p className="text-sm text-[#0C131F] leading-relaxed">{message}</p>
         </div>
 
@@ -152,7 +152,7 @@ export function ConfirmDeleteDialog({
               onConfirm?.();
               onClose?.();
             }}
-            className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+            className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             {confirmLabel}
           </button>

@@ -52,21 +52,21 @@ export default function KarnatakaHeroVisual() {
       {/* Karnataka Crimson & Gold Accent Ribbon Top */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C8102E] via-[#FF5A00] to-[#F5A623]"
+        className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E61626] via-[#FF6B00] to-[#FFD400]"
       />
 
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 pt-1 border-b border-[#E7DEC9]">
         <div>
-          <p className="font-kannada text-xs font-semibold text-[#C8102E]">
+          <p className="font-kannada text-xs font-semibold text-[#E61626]">
             {activeMode.kannada}
           </p>
           <p className="font-display text-base font-bold text-[#0C131F] mt-0.5">
             {activeMode.heading}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5A623]/50 bg-[#FAF5EC] px-3 py-1 text-[11px] font-semibold text-[#9A5B00]">
-          <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD400]/50 bg-[#FAF5EC] px-3 py-1 text-[11px] font-semibold text-[#9A5B00]">
+          <MapPin className="h-3.5 w-3.5 text-[#E61626]" />
           Karnataka, India
         </span>
       </div>
@@ -85,7 +85,7 @@ export default function KarnatakaHeroVisual() {
               onClick={() => setActiveIdx(idx)}
               className={`min-h-[40px] rounded-lg px-2.5 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-[#C8102E] text-white shadow-sm'
+                  ? 'bg-[#E61626] text-white shadow-sm'
                   : 'bg-[#FAF5EC] text-[#4C5766] hover:bg-[#EFE5D3] hover:text-[#0C131F]'
               }`}
             >
@@ -99,9 +99,9 @@ export default function KarnatakaHeroVisual() {
       {/* Animated Feature List */}
       <motion.div
         key={activeMode.id}
-        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="mt-4 space-y-2.5"
       >
         {activeMode.items.map((item) => (
@@ -109,7 +109,7 @@ export default function KarnatakaHeroVisual() {
             key={item}
             className="flex items-center gap-3 rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] px-3.5 py-2.5"
           >
-            <CheckCircle2 className="h-4 w-4 text-[#FF5A00] shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#FF6B00] shrink-0" />
             <span className="text-xs sm:text-sm font-medium text-[#0C131F]">{item}</span>
           </div>
         ))}
@@ -119,10 +119,10 @@ export default function KarnatakaHeroVisual() {
       <div className="mt-5 rounded-xl border border-[#E7DEC9] bg-[#FAF5EC] p-4">
         <div className="flex items-center justify-between text-[11px] font-semibold text-[#4C5766] mb-2">
           <span className="inline-flex items-center gap-1.5 text-[#0C131F]">
-            <Layers className="h-3.5 w-3.5 text-[#FF5A00]" />
+            <Layers className="h-3.5 w-3.5 text-[#FF6B00]" />
             Karnataka Delivery & Support Grid
           </span>
-          <span className="text-[#C8102E]">English · ಕನ್ನಡ</span>
+          <span className="text-[#E61626]">English · ಕನ್ನಡ</span>
         </div>
 
         <svg
@@ -141,7 +141,7 @@ export default function KarnatakaHeroVisual() {
           {!prefersReduced && (
             <motion.circle
               r="4"
-              fill="#FF5A00"
+              fill="#FF6B00"
               animate={{ cx: [28, 125, 220, 315, 412], cy: [32, 18, 34, 48, 32] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
             />
@@ -155,7 +155,7 @@ export default function KarnatakaHeroVisual() {
                   cx={cx}
                   cy={cy}
                   r="5.5"
-                  fill={idx === 0 ? '#C8102E' : '#F5A623'}
+                  fill={idx === 0 ? '#E61626' : '#FFD400'}
                   stroke="#FFFFFF"
                   strokeWidth="2"
                 />
@@ -177,10 +177,10 @@ export default function KarnatakaHeroVisual() {
 
         <div className="mt-2 flex items-center justify-between text-[11px] text-[#4C5766] pt-2 border-t border-[#E7DEC9]">
           <span className="inline-flex items-center gap-1 font-medium text-[#0C131F]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#C8102E]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#E61626]" />
             Local Technical Support
           </span>
-          <span className="font-semibold text-[#C8102E]">www.uktekhood.in</span>
+          <span className="font-semibold text-[#E61626]">www.uktekhood.in</span>
         </div>
       </div>
     </div>

@@ -62,7 +62,7 @@ export default function SaasProductsPage() {
       <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-16 lg:py-24 bg-arch-grid-light border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5A00]/35 bg-[#FF5A00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
               DIV-02 · SaaS Products Division
             </span>
             <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
@@ -74,14 +74,14 @@ export default function SaasProductsPage() {
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
                 to="/products/tekflow-ops"
-                className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26]"
+                className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
               >
                 <span>Inspect TekFlow Ops (Beta)</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/insights/multi-tenant-saas-isolation-patterns"
-                className="min-h-[46px] inline-flex items-center rounded-lg border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#C8102E]"
+                className="min-h-[46px] inline-flex items-center rounded-lg border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626]"
               >
                 Read Tenancy Engineering Brief
               </Link>
@@ -94,7 +94,7 @@ export default function SaasProductsPage() {
       <section className="py-16 lg:py-24 bg-[#FAF8F4] border-b border-[#E2DDD4]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               SaaS Reference Architecture
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -129,7 +129,7 @@ export default function SaasProductsPage() {
               return (
                 <ScrollStaggerItem key={item.title}>
                   <div className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#FF5A00]/12 text-[#FF5A00]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#FF6B00]/12 text-[#FF6B00]">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="font-display text-lg font-bold text-[#0C131F]">{item.title}</h3>
@@ -147,7 +147,7 @@ export default function SaasProductsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Interactive Architecture Explorer
               </p>
               <h2 className="font-display text-3xl font-bold text-[#0C131F]">
@@ -161,11 +161,11 @@ export default function SaasProductsPage() {
                     onClick={() => setTenancyIdx(idx)}
                     className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
                       tenancyIdx === idx
-                        ? 'border-[#FF5A00] bg-[#FAF8F4]'
+                        ? 'border-[#FF6B00] bg-[#FAF8F4]'
                         : 'border-[#E2DDD4] bg-white hover:border-[#0C131F]/30'
                     }`}
                   >
-                    <p className="text-xs font-semibold text-[#FF5A00]">{mode.fit}</p>
+                    <p className="text-xs font-semibold text-[#FF6B00]">{mode.fit}</p>
                     <p className="mt-1 font-display text-base font-bold text-[#0C131F]">{mode.name}</p>
                   </button>
                 ))}
@@ -174,7 +174,7 @@ export default function SaasProductsPage() {
 
             <div className="lg:col-span-7">
               <div className="animated-conic-border p-7 sm:p-9 text-white">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#F5A623]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#FFD400]">
                   {activeTenancy.fit}
                 </span>
                 <h3 className="mt-2 font-display text-2xl font-bold text-white">
@@ -186,7 +186,7 @@ export default function SaasProductsPage() {
                 <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
                   {activeTenancy.benefits.map((b) => (
                     <div key={b} className="flex items-start gap-2.5 text-sm text-slate-200">
-                      <Check className="h-4 w-4 text-[#F5A623] shrink-0 mt-0.5" />
+                      <Check className="h-4 w-4 text-[#FFD400] shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </div>
                   ))}
@@ -203,7 +203,7 @@ export default function SaasProductsPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-5 space-y-4">
-                <span className="inline-flex rounded-full bg-[#F5A623]/20 px-3 py-1 text-xs font-semibold text-[#8A5000]">
+                <span className="inline-flex rounded-full bg-[#FFD400]/20 px-3 py-1 text-xs font-semibold text-[#8A5000]">
                   {tekflow.status} · Proprietary SaaS
                 </span>
                 <h2 className="font-display text-3xl font-bold text-[#0C131F]">
@@ -212,7 +212,7 @@ export default function SaasProductsPage() {
                 <p className="text-base text-[#4C5766] leading-relaxed">{tekflow.overview}</p>
                 <Link
                   to={`/products/${tekflow.slug}`}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#C8102E] hover:text-[#A60D26]"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
                 >
                   <span>Full {tekflow.name} Specifications</span>
                   <ArrowRight className="h-4 w-4" />
@@ -233,17 +233,17 @@ export default function SaasProductsPage() {
                     <Link
                       key={prod.slug}
                       to={`/products/${prod.slug}`}
-                      className="rounded-2xl border border-[#E7DEC9] bg-white p-6 hover:border-[#C8102E] transition-all flex flex-col justify-between gap-3"
+                      className="rounded-2xl border border-[#E7DEC9] bg-white p-6 hover:border-[#E61626] transition-all flex flex-col justify-between gap-3"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#FF5A00]">{prod.pricingTier || prod.division}</span>
+                          <span className="text-xs font-semibold text-[#FF6B00]">{prod.pricingTier || prod.division}</span>
                           <span className="rounded-full bg-[#FAF5EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C131F]">{prod.status}</span>
                         </div>
                         <h4 className="mt-2 font-display text-lg font-bold text-[#0C131F]">{prod.name}</h4>
                         <p className="mt-1 text-sm text-[#4C5766]">{prod.tagline}</p>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E61626]">
                         <span>View Product</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>

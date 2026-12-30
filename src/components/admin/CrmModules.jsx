@@ -176,7 +176,7 @@ export function EnquiriesModule({ actor, notify }) {
               <tr key={enq.id} className="hover:bg-[#FFFDF9]">
                 <th scope="row" className="px-5 py-4 font-normal">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#C8102E]">{enq.id}</span>
+                    <span className="font-mono text-xs font-bold text-[#E61626]">{enq.id}</span>
                     <span className="font-display font-bold text-[#0C131F]">
                       {enq.fullName}
                     </span>
@@ -194,7 +194,7 @@ export function EnquiriesModule({ actor, notify }) {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       enq.priority === 'High'
-                        ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                        ? 'bg-[#E61626]/10 text-[#E61626]'
                         : 'bg-[#FAF5EC] text-[#4C5766]'
                     }`}
                   >
@@ -230,7 +230,7 @@ export function EnquiriesModule({ actor, notify }) {
                         title="Promote to Customer Lead"
                         className="min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-[#0C131F] px-2.5 text-xs font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer"
                       >
-                        <ArrowRightCircle className="h-3.5 w-3.5 text-[#F5A623]" />
+                        <ArrowRightCircle className="h-3.5 w-3.5 text-[#FFD400]" />
                         <span>Promote</span>
                       </button>
                     )}
@@ -238,7 +238,7 @@ export function EnquiriesModule({ actor, notify }) {
                       type="button"
                       onClick={() => setInspecting({ ...enq })}
                       aria-label={`Inspect ${enq.id}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
@@ -246,7 +246,7 @@ export function EnquiriesModule({ actor, notify }) {
                       type="button"
                       onClick={() => setConfirmTarget(enq)}
                       aria-label={`Delete ${enq.id}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -337,7 +337,7 @@ export function EnquiriesModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Review
               </button>
@@ -459,7 +459,7 @@ export function CustomerLeadsModule({ actor, notify }) {
           <button
             type="button"
             onClick={openNew}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Lead</span>
@@ -475,7 +475,7 @@ export function CustomerLeadsModule({ actor, notify }) {
         </div>
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#667385]">Active Pipeline</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#FF5A00]">
+          <p className="mt-1 font-display text-2xl font-extrabold text-[#FF6B00]">
             {formatInr(activePipeline)}
           </p>
         </div>
@@ -574,7 +574,7 @@ export function CustomerLeadsModule({ actor, notify }) {
                     <button
                       type="button"
                       onClick={() => setEditing(lead)}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                       aria-label={`Edit ${lead.company}`}
                     >
                       <Edit3 className="h-4 w-4" />
@@ -582,7 +582,7 @@ export function CustomerLeadsModule({ actor, notify }) {
                     <button
                       type="button"
                       onClick={() => setConfirmTarget(lead)}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                       aria-label={`Delete ${lead.company}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -760,7 +760,7 @@ export function CustomerLeadsModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Lead
               </button>

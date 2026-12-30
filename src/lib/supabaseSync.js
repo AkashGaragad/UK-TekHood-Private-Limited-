@@ -1,4 +1,9 @@
-import { isSupabaseConfigured, supabase } from './supabaseClient';
+import {
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL,
+  getSupabase,
+  isSupabaseConfigured,
+} from './supabaseClient';
 
 export function isSchemaMissingError(err) {
   if (!err) return false;
@@ -10,6 +15,51 @@ export function isSchemaMissingError(err) {
     msg.includes('could not find the table') ||
     msg.includes('does not exist')
   );
+}
+
+/* ============================================================================
+ * Lightweight Zero-SDK REST Helpers for Public Pages (0 KB SDK overhead)
+ * ==========================================================================*/
+async function restGet(table, query = 'select=*') {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+  });
+  if (!res.ok) {
+    let body = {};
+    try {
+      body = await res.json();
+    } catch {
+      // ignore
+    }
+    return { data: null, error: { code: body.code || String(res.status), message: body.message || res.statusText } };
+  }
+  return { data: await res.json(), error: null };
+}
+
+export async function restInsertPublic(table, row) {
+  if (!isSupabaseConfigured) return { error: null };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify(row),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return { error: { code: body.code, message: body.message || res.statusText } };
+    }
+    return { error: null };
+  } catch (err) {
+    return { error: { message: err?.message || 'Network error' } };
+  }
 }
 
 /* ============================================================================
@@ -316,7 +366,7 @@ export const mappers = {
  * Public & Admin Fetch Helpers
  * ==========================================================================*/
 export async function fetchPublicSnapshot() {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!isSupabaseConfigured) {
     return { status: 'offline' };
   }
 
@@ -330,14 +380,14 @@ export async function fetchPublicSnapshot() {
     seoRes,
     wcRes,
   ] = await Promise.all([
-    supabase.from('services').select('*').order('sort_order', { ascending: true }),
-    supabase.from('products').select('*'),
-    supabase.from('case_studies').select('*'),
-    supabase.from('insights').select('*'),
-    supabase.from('careers').select('*'),
-    supabase.from('website_media').select('*').order('created_at', { ascending: false }),
-    supabase.from('seo_metadata').select('*'),
-    supabase.from('website_content').select('*'),
+    restGet('services', 'select=*&order=sort_order.asc'),
+    restGet('products', 'select=*'),
+    restGet('case_studies', 'select=*'),
+    restGet('insights', 'select=*'),
+    restGet('careers', 'select=*'),
+    restGet('website_media', 'select=*&order=created_at.desc'),
+    restGet('seo_metadata', 'select=*'),
+    restGet('website_content', 'select=*'),
   ]);
 
   const firstErr = [svcRes, prodRes, csRes, insRes, carRes, medRes, seoRes, wcRes]
@@ -386,7 +436,8 @@ export async function fetchPublicSnapshot() {
 }
 
 export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
-  if (!isSupabaseConfigured || !supabase) return null;
+  const supabase = await getSupabase();
+  if (!supabase) return null;
 
   const canReadCrm = role === 'super_admin' || role === 'crm_hr_manager';
   const isSuper = role === 'super_admin';
@@ -423,7 +474,8 @@ export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
 }
 
 export async function seedDatabaseFromState(state) {
-  if (!isSupabaseConfigured || !supabase) {
+  const supabase = await getSupabase();
+  if (!supabase) {
     return { ok: false, error: 'Supabase is not configured.' };
   }
 
@@ -485,7 +537,8 @@ export async function seedDatabaseFromState(state) {
 }
 
 export async function uploadMediaToBucket(file) {
-  if (!isSupabaseConfigured || !supabase) {
+  const supabase = await getSupabase();
+  if (!supabase) {
     return { ok: false, error: 'Supabase not configured.' };
   }
   const ext = (file.name.split('.').pop() || 'png').replace(/[^a-z0-9]/gi, '').toLowerCase();

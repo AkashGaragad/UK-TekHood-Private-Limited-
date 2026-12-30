@@ -152,7 +152,7 @@ export function SecurityAuditModule({ actor, notify }) {
             onClick={handleExport}
             className="min-h-[42px] inline-flex items-center gap-2 rounded-lg bg-[#0C131F] px-4 text-xs font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer"
           >
-            <Download className="h-4 w-4 text-[#F5A623]" />
+            <Download className="h-4 w-4 text-[#FFD400]" />
             <span>Export JSON Backup</span>
           </button>
           <label className="min-h-[42px] inline-flex items-center gap-2 rounded-lg border border-[#D4CEC3] bg-white px-4 text-xs font-semibold text-[#0C131F] hover:border-[#0C131F] cursor-pointer">
@@ -163,7 +163,7 @@ export function SecurityAuditModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => setConfirmResetOpen(true)}
-            className="min-h-[42px] inline-flex items-center gap-2 rounded-lg border border-[#C8102E]/40 bg-[#C8102E]/8 px-4 text-xs font-semibold text-[#C8102E] hover:bg-[#C8102E]/15 cursor-pointer"
+            className="min-h-[42px] inline-flex items-center gap-2 rounded-lg border border-[#E61626]/40 bg-[#E61626]/8 px-4 text-xs font-semibold text-[#E61626] hover:bg-[#E61626]/15 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Factory Reset</span>
@@ -176,7 +176,7 @@ export function SecurityAuditModule({ actor, notify }) {
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-[#C8102E]" />
+              <Users className="h-5 w-5 text-[#E61626]" />
               <div>
                 <h3 className="font-display text-base font-bold text-[#0C131F]">
                   Authorized Operators &amp; Role Scope
@@ -192,7 +192,7 @@ export function SecurityAuditModule({ actor, notify }) {
                 setCreateError('');
                 setCreateOpen(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
               <span>Add User &amp; Password</span>
@@ -231,7 +231,7 @@ export function SecurityAuditModule({ actor, notify }) {
                       onClick={() => setDeleteUserTarget(prof)}
                       aria-label={`Permanently delete ${prof.email}`}
                       title={`Permanently delete ${prof.email}`}
-                      className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                      className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -248,17 +248,17 @@ export function SecurityAuditModule({ actor, notify }) {
       {isSupabaseConfigured && (
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C131F] text-[#F5A623] shrink-0">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C131F] text-[#FFD400] shrink-0">
               <Database className="h-5 w-5" />
             </span>
             <div>
               <p className="text-sm font-bold text-[#0C131F]">
-                Database Status: <span className="text-[#C8102E] uppercase">{dbStatus}</span>
+                Database Status: <span className="text-[#E61626] uppercase">{dbStatus}</span>
               </p>
               <p className="text-xs text-[#4C5766] mt-0.5">
                 Connected to {import.meta.env.VITE_SUPABASE_URL || 'configured Supabase project'}
               </p>
-              {dbError && <p className="mt-1 text-xs font-mono text-[#C8102E]">{dbError}</p>}
+              {dbError && <p className="mt-1 text-xs font-mono text-[#E61626]">{dbError}</p>}
             </div>
           </div>
 
@@ -277,7 +277,7 @@ export function SecurityAuditModule({ actor, notify }) {
                 type="button"
                 disabled={syncing}
                 onClick={handleSeedOrPush}
-                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-4 text-xs font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 <Database className="h-3.5 w-3.5" />
                 <span>Sync / Seed Database</span>
@@ -299,7 +299,7 @@ export function SecurityAuditModule({ actor, notify }) {
           </div>
         </div>
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
+          <ShieldCheck className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-bold text-[#0C131F]">Strict Role Isolation</p>
             <p className="text-xs text-[#4C5766] mt-0.5">
@@ -308,7 +308,7 @@ export function SecurityAuditModule({ actor, notify }) {
           </div>
         </div>
         <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-[#FF5A00] shrink-0 mt-0.5" />
+          <ShieldCheck className="h-5 w-5 text-[#FF6B00] shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-bold text-[#0C131F]">Immutable Audit Stream</p>
             <p className="text-xs text-[#4C5766] mt-0.5">
@@ -358,7 +358,7 @@ export function SecurityAuditModule({ actor, notify }) {
                   {item.actorEmail}
                 </td>
                 <td data-label="Action" className="px-5 py-3.5">
-                  <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 text-[11px] font-bold text-[#C8102E]">
+                  <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 text-[11px] font-bold text-[#E61626]">
                     {item.action}
                   </span>
                 </td>
@@ -386,7 +386,7 @@ export function SecurityAuditModule({ actor, notify }) {
           {createError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#C8102E]/30 bg-[#C8102E]/8 px-4 py-3 text-xs font-semibold text-[#C8102E]"
+              className="rounded-xl border border-[#E61626]/30 bg-[#E61626]/8 px-4 py-3 text-xs font-semibold text-[#E61626]"
             >
               {createError}
             </div>
@@ -395,7 +395,7 @@ export function SecurityAuditModule({ actor, notify }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="usr-email" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
-                Work Email <span className="text-[#C8102E]">*</span>
+                Work Email <span className="text-[#E61626]">*</span>
               </label>
               <input
                 id="usr-email"
@@ -406,13 +406,13 @@ export function SecurityAuditModule({ actor, notify }) {
                 value={userForm.email}
                 onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))}
                 placeholder="operator@uktekhood.in"
-                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="usr-name" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
-                Full Name <span className="text-[#C8102E]">*</span>
+                Full Name <span className="text-[#E61626]">*</span>
               </label>
               <input
                 id="usr-name"
@@ -421,7 +421,7 @@ export function SecurityAuditModule({ actor, notify }) {
                 value={userForm.name}
                 onChange={(e) => setUserForm((p) => ({ ...p, name: e.target.value }))}
                 placeholder="Kavya Patil"
-                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -435,19 +435,19 @@ export function SecurityAuditModule({ actor, notify }) {
                 value={userForm.title}
                 onChange={(e) => setUserForm((p) => ({ ...p, title: e.target.value }))}
                 placeholder="Product & SEO Lead"
-                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="usr-role" className="block text-xs font-semibold text-[#0C131F] mb-1.5">
-                Assigned Role <span className="text-[#C8102E]">*</span>
+                Assigned Role <span className="text-[#E61626]">*</span>
               </label>
               <select
                 id="usr-role"
                 value={userForm.role}
                 onChange={(e) => setUserForm((p) => ({ ...p, role: e.target.value }))}
-                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm font-medium text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm font-medium text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
               >
                 <option value="content_editor">Content &amp; SEO Editor</option>
                 <option value="crm_hr_manager">CRM &amp; Talent Manager</option>
@@ -459,7 +459,7 @@ export function SecurityAuditModule({ actor, notify }) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="usr-pass" className="block text-xs font-semibold text-[#0C131F]">
-                Initial Password <span className="text-[#C8102E]">*</span>
+                Initial Password <span className="text-[#E61626]">*</span>
               </label>
               <button
                 type="button"
@@ -480,12 +480,12 @@ export function SecurityAuditModule({ actor, notify }) {
               value={userForm.password}
               onChange={(e) => setUserForm((p) => ({ ...p, password: e.target.value }))}
               placeholder="Minimum 8 characters (user can change after login)"
-              className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+              className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-4 space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#E61626]">
               Permitted Scope · {ROLE_LABELS[userForm.role]}
             </p>
             <p className="text-xs leading-relaxed text-[#4C5766]">
@@ -509,7 +509,7 @@ export function SecurityAuditModule({ actor, notify }) {
             <button
               type="submit"
               disabled={creating}
-              className="min-h-[44px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 cursor-pointer"
+              className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
             >
               {creating ? 'Creating Account…' : 'Create User'}
             </button>
@@ -542,8 +542,8 @@ export function SecurityAuditModule({ actor, notify }) {
         maxWidthClass="max-w-md"
       >
         <form onSubmit={handleReset} className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl border border-[#C8102E]/25 bg-[#C8102E]/5 p-4">
-            <ShieldAlert className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-xl border border-[#E61626]/25 bg-[#E61626]/5 p-4">
+            <ShieldAlert className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
             <p className="text-xs leading-relaxed text-[#0C131F]">
               This will restore all Services, Products, Platforms, Case Studies, Blogs, Enquiries, Leads, Media, SEO, and Content to the initial UK TekHood baseline. Type <strong>RESET UK TEKHOOD</strong> below to confirm.
             </p>
@@ -569,7 +569,7 @@ export function SecurityAuditModule({ actor, notify }) {
             <button
               type="submit"
               disabled={resetPhrase.trim() !== 'RESET UK TEKHOOD'}
-              className="min-h-[42px] rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white disabled:opacity-45 cursor-pointer"
+              className="min-h-[42px] rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white disabled:opacity-45 cursor-pointer"
             >
               Confirm Reset
             </button>

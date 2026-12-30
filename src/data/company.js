@@ -32,7 +32,7 @@ export const BUSINESS_DIVISIONS = [
     name: 'IT Services & ERP',
     shortTitle: 'ERP & Custom Business Software',
     path: '/it-services',
-    accent: '#C8102E',
+    accent: '#E61626',
     summary:
       'End-to-end ERP suites, GST billing & accounting automation, cloud infrastructure, and legacy software modernization tailored for Indian enterprises.',
     capabilities: [
@@ -49,7 +49,7 @@ export const BUSINESS_DIVISIONS = [
     name: 'SaaS Products',
     shortTitle: 'Multi-Tenant Cloud Software',
     path: '/saas-products',
-    accent: '#FF5A00',
+    accent: '#FF6B00',
     summary:
       'Design and engineering of resilient, subscription-ready SaaS applications built with tenant isolation, role-based access control, and telemetry.',
     capabilities: [
@@ -66,7 +66,7 @@ export const BUSINESS_DIVISIONS = [
     name: 'Digital Platforms',
     shortTitle: 'Websites, Mobile Apps & Marketplaces',
     path: '/digital-platforms',
-    accent: '#F5A623',
+    accent: '#FFD400',
     summary:
       'High-availability service marketplaces, real estate & rental platforms, e-commerce apps, and booking ecosystems built for regional Karnataka scale.',
     capabilities: [

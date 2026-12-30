@@ -9,7 +9,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'motion-vendor': ['framer-motion', 'gsap', 'lenis'],
+          'motion-vendor': ['framer-motion'],
+          'scroll-vendor': ['gsap', 'lenis'],
           'supabase-vendor': ['@supabase/supabase-js'],
           'icons-vendor': ['lucide-react'],
         },

@@ -17,7 +17,7 @@ export default function LegalPage({ initialTab = 'privacy' }) {
 
       <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-14 lg:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
             Corporate Governance & Legal
           </p>
           <h1 className="font-display text-4xl font-extrabold text-[#0C131F]">
@@ -84,7 +84,7 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                 </h2>
                 <p>
                   To request correction or deletion of submitted contact information, email{' '}
-                  <a href={`mailto:${COMPANY.email}`} className="font-semibold text-[#C8102E]">
+                  <a href={`mailto:${COMPANY.email}`} className="font-semibold text-[#E61626]">
                     {COMPANY.email}
                   </a>.
                 </p>

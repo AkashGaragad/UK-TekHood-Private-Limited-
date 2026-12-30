@@ -93,7 +93,7 @@ export default function Navbar() {
           {/* Brand Lockup */}
           <Link
             to="/"
-            className="min-h-[44px] inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#C8102E] rounded-md"
+            className="min-h-[44px] inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#E61626] rounded-md"
             aria-label="UK TekHood Pvt Ltd Home"
           >
             <TekHoodLogo variant={isDarkNav ? 'dark' : 'light'} size="md" />
@@ -121,7 +121,7 @@ export default function Navbar() {
                         active || isMegaOpen
                           ? isDarkNav
                             ? 'text-white'
-                            : 'text-[#C8102E]'
+                            : 'text-[#E61626]'
                           : isDarkNav
                           ? 'text-slate-300 hover:text-white'
                           : 'text-[#4C5766] hover:text-[#0C131F]'
@@ -136,7 +136,7 @@ export default function Navbar() {
                       {active && (
                         <motion.span
                           layoutId="nav-active-bar"
-                          className="absolute bottom-1.5 left-4 right-4 h-[2px] rounded-full bg-[#C8102E]"
+                          className="absolute bottom-1.5 left-4 right-4 h-[2px] rounded-full bg-[#E61626]"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         />
                       )}
@@ -154,7 +154,7 @@ export default function Navbar() {
                     active
                       ? isDarkNav
                         ? 'text-white'
-                        : 'text-[#C8102E]'
+                        : 'text-[#E61626]'
                       : isDarkNav
                       ? 'text-slate-300 hover:text-white'
                       : 'text-[#4C5766] hover:text-[#0C131F]'
@@ -164,7 +164,7 @@ export default function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="nav-active-bar"
-                      className="absolute bottom-1.5 left-4 right-4 h-[2px] rounded-full bg-[#C8102E]"
+                      className="absolute bottom-1.5 left-4 right-4 h-[2px] rounded-full bg-[#E61626]"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
@@ -181,7 +181,7 @@ export default function Navbar() {
             >
               <MagneticButton
                 as="span"
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#A60D26] transition-colors cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#C4101E] transition-colors cursor-pointer"
               >
                 <span>Start an Enquiry</span>
                 <ArrowRight className="h-4 w-4" />
@@ -225,7 +225,7 @@ export default function Navbar() {
                 <div className="grid grid-cols-12 gap-8">
                   <div className="col-span-4 border-r border-[#E2DDD4] pr-6 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C8102E]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E61626]">
                         Operating Structure
                       </p>
                       <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0C131F]">
@@ -237,7 +237,7 @@ export default function Navbar() {
                     </div>
                     <Link
                       to="/about"
-                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#C8102E] hover:text-[#A60D26]"
+                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
                     >
                       <span>Explore Company Ecosystem</span>
                       <ArrowRight className="h-4 w-4" />
@@ -250,7 +250,7 @@ export default function Navbar() {
                         <Link
                           key={div.id}
                           to={div.path}
-                          className="group rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] p-4 hover:border-[#C8102E] hover:bg-white transition-all"
+                          className="group rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] p-4 hover:border-[#E61626] hover:bg-white transition-all"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
@@ -264,12 +264,12 @@ export default function Navbar() {
                                 <span className="text-[11px] font-semibold tracking-wider text-[#667385]">
                                   {div.code}
                                 </span>
-                                <h4 className="font-display text-base font-bold text-[#0C131F] group-hover:text-[#C8102E] transition-colors">
+                                <h4 className="font-display text-base font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
                                   {div.name}
                                 </h4>
                               </div>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#8D99A8] group-hover:translate-x-1 group-hover:text-[#C8102E] transition-all" />
+                            <ArrowRight className="h-4 w-4 text-[#8D99A8] group-hover:translate-x-1 group-hover:text-[#E61626] transition-all" />
                           </div>
                           <p className="mt-2.5 text-xs leading-relaxed text-[#4C5766]">
                             {div.shortTitle} — {div.deliverableModel}
@@ -285,7 +285,7 @@ export default function Navbar() {
                 <div className="grid grid-cols-12 gap-8">
                   <div className="col-span-4 border-r border-[#E2DDD4] pr-6 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF5A00]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF6B00]">
                         Product Ecosystem
                       </p>
                       <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0C131F]">
@@ -297,7 +297,7 @@ export default function Navbar() {
                     </div>
                     <Link
                       to="/products"
-                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#C8102E] hover:text-[#A60D26]"
+                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
                     >
                       <span>View Full Product Registry</span>
                       <ArrowRight className="h-4 w-4" />
@@ -308,21 +308,21 @@ export default function Navbar() {
                       <Link
                         key={prod.slug}
                         to={`/products/${prod.slug}`}
-                        className="group flex flex-col justify-between rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] p-4 hover:border-[#C8102E] hover:bg-white transition-all"
+                        className="group flex flex-col justify-between rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] p-4 hover:border-[#E61626] hover:bg-white transition-all"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 prod.statusTone === 'live'
-                                  ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                                  ? 'bg-[#E61626]/10 text-[#E61626]'
                                   : prod.statusTone === 'upcoming'
-                                  ? 'bg-[#F5A623]/15 text-[#9A5B00]'
+                                  ? 'bg-[#FFD400]/15 text-[#9A5B00]'
                                   : 'bg-[#0C131F]/10 text-[#0C131F]'
                               }`}
                             >
                               {prod.statusTone === 'live' && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#E61626]" />
                               )}
                               {prod.status}
                             </span>
@@ -331,10 +331,14 @@ export default function Navbar() {
                             <img
                               src={prod.logoPath}
                               alt={`${prod.name} logo`}
+                              width={301}
+                              height={137}
+                              loading="lazy"
+                              decoding="async"
                               className="mt-3 h-8 w-auto object-contain"
                             />
                           ) : (
-                            <h4 className="mt-3 font-display text-base font-bold text-[#0C131F] group-hover:text-[#C8102E]">
+                            <h4 className="mt-3 font-display text-base font-bold text-[#0C131F] group-hover:text-[#E61626]">
                               {prod.name}
                             </h4>
                           )}
@@ -342,7 +346,7 @@ export default function Navbar() {
                             {prod.tagline}
                           </p>
                         </div>
-                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0C131F] group-hover:text-[#C8102E]">
+                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0C131F] group-hover:text-[#E61626]">
                           Inspect Product <ArrowRight className="h-3.5 w-3.5" />
                         </span>
                       </Link>
@@ -383,7 +387,7 @@ export default function Navbar() {
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-medium ${
                         isActive
-                          ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                          ? 'bg-[#E61626]/10 text-[#E61626]'
                           : 'text-[#0C131F] hover:bg-[#F3EFE8]'
                       }`
                     }
@@ -410,7 +414,7 @@ export default function Navbar() {
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-medium ${
                         isActive
-                          ? 'bg-[#C8102E]/10 text-[#C8102E]'
+                          ? 'bg-[#E61626]/10 text-[#E61626]'
                           : 'text-[#0C131F] hover:bg-[#F3EFE8]'
                       }`
                     }
@@ -424,7 +428,7 @@ export default function Navbar() {
               <div className="pt-2">
                 <Link
                   to="/contact"
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-5 text-base font-semibold text-white hover:bg-[#A60D26]"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#E61626] px-5 text-base font-semibold text-white hover:bg-[#C4101E]"
                 >
                   <span>Start a Business Enquiry</span>
                   <ArrowRight className="h-4 w-4" />

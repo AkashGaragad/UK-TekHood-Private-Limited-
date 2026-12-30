@@ -91,13 +91,13 @@ export default function ItServicesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <RevealBlock direction="left" className="lg:col-span-7 space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8102E]/25 bg-[#C8102E]/8 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E61626]/25 bg-[#E61626]/8 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                 DIV-01 · IT Services & ERP Division
               </span>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F] leading-[1.08]">
                 ERP Suites, Custom Software & Cloud Modernization.
               </h1>
-              <p className="font-kannada text-sm font-semibold text-[#C8102E]">
+              <p className="font-kannada text-sm font-semibold text-[#E61626]">
                 ನಿಮ್ಮ ಸಂಪೂರ್ಣ ವ್ಯಾಪಾರ ನಿರ್ವಹಣೆಗೆ ಒಂದೇ ಸ್ಮಾರ್ಟ್ ಪರಿಹಾರ!
               </p>
               <p className="text-base sm:text-lg leading-relaxed text-[#4C5766] max-w-2xl">
@@ -106,7 +106,7 @@ export default function ItServicesPage() {
               <div className="flex flex-wrap gap-4 pt-1">
                 <a
                   href="#engagement-models"
-                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26]"
+                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
                 >
                   <span>Explore Engagement Models</span>
                   <ArrowRight className="h-4 w-4" />
@@ -122,7 +122,7 @@ export default function ItServicesPage() {
 
             <RevealBlock direction="right" className="lg:col-span-5">
               <div className="rounded-2xl border border-[#E7DEC9] bg-[#0C131F] p-7 text-white space-y-5 shadow-lg">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F5A623]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FFD400]">
                   Delivery Commitments
                 </p>
                 <div className="space-y-4">
@@ -147,7 +147,7 @@ export default function ItServicesPage() {
       <section className="py-16 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Technical Capabilities
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -162,7 +162,7 @@ export default function ItServicesPage() {
                 <ScrollStaggerItem key={domain.title}>
                   <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7">
                     <div className="flex items-center gap-3.5">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0C131F] text-[#F5A623]">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0C131F] text-[#FFD400]">
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="font-display text-xl font-bold text-[#0C131F]">{domain.title}</h3>
@@ -170,7 +170,7 @@ export default function ItServicesPage() {
                     <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {domain.points.map((pt) => (
                         <li key={pt} className="flex items-center gap-2 text-sm text-[#4C5766]">
-                          <Check className="h-4 w-4 text-[#C8102E] shrink-0" />
+                          <Check className="h-4 w-4 text-[#E61626] shrink-0" />
                           <span>{pt}</span>
                         </li>
                       ))}
@@ -187,7 +187,7 @@ export default function ItServicesPage() {
       <section className="py-16 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Vertical ERP Modules
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -199,7 +199,7 @@ export default function ItServicesPage() {
             {activeServices.map((s) => (
               <ScrollStaggerItem key={s.id}>
                 <div className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-2">
-                  <span className="text-xs font-bold text-[#C8102E]">{s.number} · {s.tag}</span>
+                  <span className="text-xs font-bold text-[#E61626]">{s.number} · {s.tag}</span>
                   <h3 className="font-display text-lg font-bold text-[#0C131F]">{s.title}</h3>
                   <p className="text-sm text-[#4C5766]">{s.summary}</p>
                 </div>
@@ -213,7 +213,7 @@ export default function ItServicesPage() {
       <section id="engagement-models" className="py-16 lg:py-24 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF5A00]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6B00]">
               Collaboration Structures
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -230,18 +230,18 @@ export default function ItServicesPage() {
                   onClick={() => setSelectedModel(idx)}
                   className={`w-full text-left rounded-xl border p-5 transition-all cursor-pointer ${
                     selectedModel === idx
-                      ? 'border-[#C8102E] bg-[#FFFDF9] shadow-sm'
+                      ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
                       : 'border-[#E7DEC9] bg-white hover:border-[#0C131F]/30'
                   }`}
                 >
-                  <p className="text-xs font-semibold text-[#C8102E]">{model.cadence}</p>
+                  <p className="text-xs font-semibold text-[#E61626]">{model.cadence}</p>
                   <h3 className="mt-1 font-display text-lg font-bold text-[#0C131F]">{model.name}</h3>
                 </button>
               ))}
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-7 rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-7 sm:p-9 shadow-sm">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF5A00]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
                 {currentModel.cadence}
               </span>
               <h3 className="mt-2 font-display text-2xl font-bold text-[#0C131F]">
@@ -253,7 +253,7 @@ export default function ItServicesPage() {
               <div className="mt-6 space-y-3 border-t border-[#E7DEC9] pt-5">
                 {currentModel.includes.map((inc) => (
                   <div key={inc} className="flex items-start gap-2.5 text-sm font-medium text-[#0C131F]">
-                    <Check className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
                     <span>{inc}</span>
                   </div>
                 ))}

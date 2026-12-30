@@ -37,7 +37,7 @@ export default function CaseStudiesPage() {
       <section className="bg-[#FAF8F4] border-b border-[#E2DDD4] py-16 lg:py-24 bg-arch-grid-light">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Architectural Case Studies
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
@@ -76,7 +76,7 @@ export default function CaseStudiesPage() {
               <article
                 className={`rounded-2xl border transition-all ${
                   isOpen
-                    ? 'border-[#C8102E] bg-[#FFFDF9] shadow-sm'
+                    ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
                     : 'border-[#E7DEC9] bg-white hover:border-[#0C131F]/30'
                 }`}
               >
@@ -88,7 +88,7 @@ export default function CaseStudiesPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-3 text-xs">
-                      <span className="font-semibold uppercase tracking-wider text-[#C8102E]">
+                      <span className="font-semibold uppercase tracking-wider text-[#E61626]">
                         {cs.division}
                       </span>
                       <span className="text-[#667385]">· {cs.clientType}</span>
@@ -101,7 +101,7 @@ export default function CaseStudiesPage() {
                   </div>
                   <ChevronDown
                     className={`h-5 w-5 text-[#0C131F] shrink-0 mt-1 transition-transform ${
-                      isOpen ? 'rotate-180 text-[#C8102E]' : ''
+                      isOpen ? 'rotate-180 text-[#E61626]' : ''
                     }`}
                   />
                 </button>
@@ -109,13 +109,13 @@ export default function CaseStudiesPage() {
                 {isOpen && (
                   <div className="px-6 sm:px-8 pb-8 pt-2 border-t border-[#E2DDD4] grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-4 space-y-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#FF5A00]">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
                         Problem Statement
                       </h3>
                       <p className="text-sm leading-relaxed text-[#4C5766]">{cs.challenge}</p>
                     </div>
                     <div className="lg:col-span-4 space-y-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                         Engineering Solution
                       </h3>
                       <p className="text-sm leading-relaxed text-[#4C5766]">{cs.solution}</p>
@@ -127,7 +127,7 @@ export default function CaseStudiesPage() {
                       <ul className="space-y-2">
                         {cs.architecture.map((item) => (
                           <li key={item} className="flex items-start gap-2 text-xs text-[#0C131F]">
-                            <Check className="h-4 w-4 text-[#C8102E] shrink-0 mt-0.5" />
+                            <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
                             <span>{item}</span>
                           </li>
                         ))}

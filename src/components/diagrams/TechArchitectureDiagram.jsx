@@ -12,9 +12,9 @@ export default function TechArchitectureDiagram() {
   const TECH_ECOSYSTEM = websiteContent.techEcosystem;
 
   const nodes = [
-    { id: 'client', label: 'Client & Edge Layer', sub: 'React · Next.js · WebGL', x: 70, y: 55, color: '#C8102E' },
-    { id: 'gateway', label: 'API & Identity Mesh', sub: 'OAuth 2.1 · Rate Limiter', x: 320, y: 55, color: '#FF5A00' },
-    { id: 'data', label: 'Tenant Data & Events', sub: 'PostgreSQL RLS · Kafka', x: 570, y: 55, color: '#F5A623' },
+    { id: 'client', label: 'Client & Edge Layer', sub: 'React · Next.js · WebGL', x: 70, y: 55, color: '#E61626' },
+    { id: 'gateway', label: 'API & Identity Mesh', sub: 'OAuth 2.1 · Rate Limiter', x: 320, y: 55, color: '#FF6B00' },
+    { id: 'data', label: 'Tenant Data & Events', sub: 'PostgreSQL RLS · Kafka', x: 570, y: 55, color: '#FFD400' },
     { id: 'cloud', label: 'Cloud & SRE Control', sub: 'Kubernetes · OpenTelemetry', x: 320, y: 185, color: '#1E2B3E' },
   ];
 
@@ -31,7 +31,7 @@ export default function TechArchitectureDiagram() {
               onClick={() => setActiveLayerIdx(idx)}
               className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
                 isActive
-                  ? 'border-[#C8102E] bg-white shadow-sm'
+                  ? 'border-[#E61626] bg-white shadow-sm'
                   : 'border-[#E2DDD4] bg-[#FAF8F4] hover:border-[#0C131F]/30'
               }`}
             >
@@ -42,7 +42,7 @@ export default function TechArchitectureDiagram() {
                 <span
                   className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                     isActive
-                      ? 'bg-[#C8102E] text-white'
+                      ? 'bg-[#E61626] text-white'
                       : 'bg-[#E5DFD5] text-[#4C5766]'
                   }`}
                 >
@@ -70,7 +70,7 @@ export default function TechArchitectureDiagram() {
         <div className="rounded-2xl border border-[#E2DDD4] bg-[#0C131F] p-5 sm:p-8 text-white shadow-lg overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F5A623]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
                 System Topology Blueprint
               </p>
               <h3 className="font-display text-lg font-bold text-white mt-0.5">
@@ -136,19 +136,19 @@ export default function TechArchitectureDiagram() {
               <>
                 <motion.circle
                   r="4.5"
-                  fill="#FF5A00"
+                  fill="#FF6B00"
                   animate={{ cx: [190, 320], cy: [90, 90] }}
                   transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
                 />
                 <motion.circle
                   r="4.5"
-                  fill="#F5A623"
+                  fill="#FFD400"
                   animate={{ cx: [440, 570], cy: [90, 90] }}
                   transition={{ duration: 1.8, delay: 0.6, repeat: Infinity, ease: 'linear' }}
                 />
                 <motion.circle
                   r="4"
-                  fill="#C8102E"
+                  fill="#E61626"
                   animate={{ cx: [380, 380], cy: [125, 185] }}
                   transition={{ duration: 1.5, delay: 0.3, repeat: Infinity, ease: 'linear' }}
                 />

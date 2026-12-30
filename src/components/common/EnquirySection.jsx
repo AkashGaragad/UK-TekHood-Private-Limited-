@@ -65,7 +65,7 @@ export default function EnquirySection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Narrative */}
           <RevealBlock direction="left" className="lg:col-span-5 space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E7DEC9] bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E7DEC9] bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
               Business & Product Enquiry
             </span>
             <h2
@@ -80,7 +80,7 @@ export default function EnquirySection({
 
             <div className="space-y-4 pt-2 border-t border-[#E7DEC9]">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
+                <ShieldCheck className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-semibold text-[#0C131F]">
                     Karnataka Local Technical Support
@@ -91,7 +91,7 @@ export default function EnquirySection({
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-[#FF5A00] shrink-0 mt-0.5" />
+                <Mail className="h-5 w-5 text-[#FF6B00] shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-semibold text-[#0C131F]">
                     Direct Contact Desk
@@ -100,7 +100,7 @@ export default function EnquirySection({
                     Email{' '}
                     <a
                       href={`mailto:${COMPANY.email}`}
-                      className="font-medium text-[#C8102E] underline underline-offset-2"
+                      className="font-medium text-[#E61626] underline underline-offset-2"
                     >
                       {COMPANY.email}
                     </a>{' '}
@@ -122,7 +122,7 @@ export default function EnquirySection({
             <div className="rounded-2xl border border-[#E2DDD4] bg-white p-6 sm:p-8 shadow-sm">
               {submittedRef ? (
                 <div className="py-8 text-center space-y-4" role="status" aria-live="polite">
-                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#C8102E]/10 text-[#C8102E]">
+                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E61626]/10 text-[#E61626]">
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
                   <h3 className="font-display text-2xl font-bold text-[#0C131F]">
@@ -158,7 +158,7 @@ export default function EnquirySection({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                       <label htmlFor="enq-name" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                        Full Name <span className="text-[#C8102E]">*</span>
+                        Full Name <span className="text-[#E61626]">*</span>
                       </label>
                       <input
                         id="enq-name"
@@ -167,16 +167,16 @@ export default function EnquirySection({
                         onChange={handleChange('fullName')}
                         placeholder="Aarav Kulkarni"
                         aria-invalid={Boolean(errors.fullName)}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                       {errors.fullName && (
-                        <p className="mt-1.5 text-xs font-medium text-[#C8102E]">{errors.fullName}</p>
+                        <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.fullName}</p>
                       )}
                     </div>
 
                     <div>
                       <label htmlFor="enq-email" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                        Work Email <span className="text-[#C8102E]">*</span>
+                        Work Email <span className="text-[#E61626]">*</span>
                       </label>
                       <input
                         id="enq-email"
@@ -185,10 +185,10 @@ export default function EnquirySection({
                         onChange={handleChange('workEmail')}
                         placeholder="name@company.com"
                         aria-invalid={Boolean(errors.workEmail)}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                       {errors.workEmail && (
-                        <p className="mt-1.5 text-xs font-medium text-[#C8102E]">{errors.workEmail}</p>
+                        <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.workEmail}</p>
                       )}
                     </div>
                   </div>
@@ -204,7 +204,7 @@ export default function EnquirySection({
                         value={form.organization}
                         onChange={handleChange('organization')}
                         placeholder="Organization name"
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       />
                     </div>
 
@@ -216,7 +216,7 @@ export default function EnquirySection({
                         id="enq-div"
                         value={form.division}
                         onChange={handleChange('division')}
-                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                        className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       >
                         <option value="IT Services">IT Services & Modernization</option>
                         <option value="SaaS Products">SaaS Products Engineering</option>
@@ -230,7 +230,7 @@ export default function EnquirySection({
 
                   <div>
                     <label htmlFor="enq-scope" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                      Project Scope or Business Objective <span className="text-[#C8102E]">*</span>
+                      Project Scope or Business Objective <span className="text-[#E61626]">*</span>
                     </label>
                     <textarea
                       id="enq-scope"
@@ -239,10 +239,10 @@ export default function EnquirySection({
                       onChange={handleChange('projectScope')}
                       placeholder="Outline the system, platform, or product challenge you want to solve..."
                       aria-invalid={Boolean(errors.projectScope)}
-                      className="w-full rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] p-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                      className="w-full rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] p-3.5 text-sm text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                     />
                     {errors.projectScope && (
-                      <p className="mt-1.5 text-xs font-medium text-[#C8102E]">{errors.projectScope}</p>
+                      <p className="mt-1.5 text-xs font-medium text-[#E61626]">{errors.projectScope}</p>
                     )}
                   </div>
 
@@ -252,7 +252,7 @@ export default function EnquirySection({
                     </p>
                     <MagneticButton
                       type="submit"
-                      className="min-h-[46px] shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26] transition-colors cursor-pointer"
+                      className="min-h-[46px] shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] transition-colors cursor-pointer"
                     >
                       <span>Submit Business Enquiry</span>
                       <ArrowRight className="h-4 w-4 shrink-0" />

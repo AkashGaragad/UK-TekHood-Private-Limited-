@@ -151,7 +151,7 @@ export function MediaLibraryModule({ actor, notify }) {
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <ImagePlus className="h-4 w-4" />
           <span>Upload / Register Media</span>
@@ -209,7 +209,7 @@ export function MediaLibraryModule({ actor, notify }) {
               </button>
               <div className="p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="rounded bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 font-semibold text-[#C8102E]">
+                  <span className="rounded bg-[#FAF5EC] border border-[#E7DEC9] px-2 py-0.5 font-semibold text-[#E61626]">
                     {item.category}
                   </span>
                   <span className="text-[#667385]">{item.sizeLabel}</span>
@@ -230,7 +230,7 @@ export function MediaLibraryModule({ actor, notify }) {
               <button
                 type="button"
                 onClick={() => copyPath(item)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C131F] hover:text-[#C8102E] cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C131F] hover:text-[#E61626] cursor-pointer"
               >
                 {copiedId === item.id ? (
                   <>
@@ -253,7 +253,7 @@ export function MediaLibraryModule({ actor, notify }) {
                     setEditing(item);
                   }}
                   aria-label={`Edit ${item.name}`}
-                  className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                  className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
@@ -261,7 +261,7 @@ export function MediaLibraryModule({ actor, notify }) {
                   type="button"
                   onClick={() => setConfirmTarget(item)}
                   aria-label={`Delete ${item.name}`}
-                  className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                  className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -280,7 +280,7 @@ export function MediaLibraryModule({ actor, notify }) {
         {editing && (
           <form onSubmit={handleSave} className="space-y-4">
             {uploadError && (
-              <div role="alert" className="rounded-lg border border-[#C8102E]/30 bg-[#C8102E]/8 px-3 py-2 text-xs font-semibold text-[#C8102E]">
+              <div role="alert" className="rounded-lg border border-[#E61626]/30 bg-[#E61626]/8 px-3 py-2 text-xs font-semibold text-[#E61626]">
                 {uploadError}
               </div>
             )}
@@ -387,7 +387,7 @@ export function MediaLibraryModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Media
               </button>
@@ -476,7 +476,7 @@ export function SeoMetadataModule({ actor, notify }) {
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Route SEO</span>
@@ -502,7 +502,7 @@ export function SeoMetadataModule({ actor, notify }) {
             {seoMetadata.map((entry) => (
               <tr key={entry.path} className="hover:bg-[#FFFDF9]">
                 <th scope="row" className="px-5 py-4 font-normal whitespace-nowrap">
-                  <span className="font-mono text-xs font-bold text-[#C8102E]">{entry.path}</span>
+                  <span className="font-mono text-xs font-bold text-[#E61626]">{entry.path}</span>
                   <p className="text-xs text-[#667385]">{entry.label}</p>
                 </th>
                 <td data-label="Meta" className="px-5 py-4">
@@ -524,7 +524,7 @@ export function SeoMetadataModule({ actor, notify }) {
                   <button
                     type="button"
                     onClick={() => setEditing({ ...entry })}
-                    className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                    className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>Configure</span>
@@ -656,7 +656,7 @@ export function SeoMetadataModule({ actor, notify }) {
             {/* Live Search Result Preview */}
             <div className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-4 space-y-1">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#667385] flex items-center gap-1.5">
-                <Globe className="h-3.5 w-3.5 text-[#C8102E]" />
+                <Globe className="h-3.5 w-3.5 text-[#E61626]" />
                 <span>Live Search Engine Snippet Preview</span>
               </p>
               <p className="text-xs text-emerald-800 font-mono">
@@ -680,7 +680,7 @@ export function SeoMetadataModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save SEO Config
               </button>
@@ -896,7 +896,7 @@ export function WebsiteContentModule({ actor, notify }) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Company Content</span>
@@ -1016,7 +1016,7 @@ export function WebsiteContentModule({ actor, notify }) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Hero & Callout</span>
@@ -1033,7 +1033,7 @@ export function WebsiteContentModule({ actor, notify }) {
               type="checkbox"
               checked={Boolean(bannerForm.enabled)}
               onChange={(e) => setBannerForm((p) => ({ ...p, enabled: e.target.checked }))}
-              className="h-4 w-4 accent-[#C8102E]"
+              className="h-4 w-4 accent-[#E61626]"
             />
             <label htmlFor="ban-enabled" className="text-sm font-semibold text-[#0C131F]">
               Display sitewide announcement bar under public navigation
@@ -1095,7 +1095,7 @@ export function WebsiteContentModule({ actor, notify }) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Announcement Bar</span>
@@ -1157,7 +1157,7 @@ export function WebsiteContentModule({ actor, notify }) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Vision & Mission</span>
@@ -1211,7 +1211,7 @@ export function WebsiteContentModule({ actor, notify }) {
                   type="button"
                   onClick={() => setHubs((prev) => prev.filter((_, i) => i !== idx))}
                   aria-label={`Remove hub ${idx + 1}`}
-                  className="sm:col-span-1 min-h-[40px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] cursor-pointer"
+                  className="sm:col-span-1 min-h-[40px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -1222,7 +1222,7 @@ export function WebsiteContentModule({ actor, notify }) {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Hubs</span>

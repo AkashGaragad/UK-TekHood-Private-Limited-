@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { TekHoodLogo } from '../brand/BrandLogo';
 import { useSiteData } from '../../context/SiteDataContext';
-import { isSupabaseConfigured, supabase } from '../../lib/supabaseClient';
+import { getSupabase, isSupabaseConfigured } from '../../lib/supabaseClient';
 import {
   MAX_FAILED_ATTEMPTS,
   SESSION_TTL_MS,
@@ -56,12 +56,12 @@ export default function AdminLogin({ onAuthenticated }) {
   const company = websiteContent?.company || {};
 
   useEffect(() => {
-    if (!schemaReady || !supabase) return;
-    supabase
-      .rpc('has_any_admin')
-      .then(({ data, error: rpcErr }) => {
-        if (!rpcErr && typeof data === 'boolean') {
-          setHasExistingAdmin(data);
+    if (!schemaReady) return;
+    getSupabase()
+      .then((supabase) => supabase?.rpc('has_any_admin'))
+      .then((res) => {
+        if (res && !res.error && typeof res.data === 'boolean') {
+          setHasExistingAdmin(res.data);
         }
       })
       .catch(() => {});
@@ -81,7 +81,7 @@ export default function AdminLogin({ onAuthenticated }) {
     return () => clearInterval(timer);
   }, []);
 
-  const resolveSupabaseProfile = async (user, fallbackName) => {
+  const resolveSupabaseProfile = async (supabase, user, fallbackName) => {
     // 1. Check existing profile first
     const { data: existing } = await supabase
       .from('admin_profiles')
@@ -135,6 +135,7 @@ export default function AdminLogin({ onAuthenticated }) {
       return;
     }
 
+    const supabase = await getSupabase();
     if (!isSupabaseConfigured || !supabase || !schemaReady) {
       setError('Administration service is currently unavailable. Please contact the system administrator.');
       return;
@@ -167,7 +168,7 @@ export default function AdminLogin({ onAuthenticated }) {
           setAuthTab('signin');
           return;
         }
-        const profile = await resolveSupabaseProfile(data.user, fullName.trim());
+        const profile = await resolveSupabaseProfile(supabase, data.user, fullName.trim());
         clearLockoutState();
         const sessionObj = {
           token: data.session.access_token,
@@ -204,7 +205,7 @@ export default function AdminLogin({ onAuthenticated }) {
         return;
       }
 
-      const profile = await resolveSupabaseProfile(data.user);
+      const profile = await resolveSupabaseProfile(supabase, data.user);
       clearLockoutState();
       const sessionObj = {
         token: data.session.access_token,
@@ -232,18 +233,18 @@ export default function AdminLogin({ onAuthenticated }) {
       <div className="mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#C8102E]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#E61626]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to {company.shortName || 'UK TekHood'} Website</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
-            <Building2 className="h-3.5 w-3.5 text-[#FF5A00]" />
+            <Building2 className="h-3.5 w-3.5 text-[#FF6B00]" />
             {company.hqSummary || 'Hubballi–Dharwad & Bengaluru, Karnataka'}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
-            <Lock className="h-3.5 w-3.5 text-[#C8102E]" />
+            <Lock className="h-3.5 w-3.5 text-[#E61626]" />
             Role-Restricted Access
           </span>
         </div>
@@ -254,7 +255,7 @@ export default function AdminLogin({ onAuthenticated }) {
         <div className="lg:col-span-5 space-y-6 pt-2">
           <TekHoodLogo variant="light" size="lg" />
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               {company.legalName || 'UK TekHood Pvt Ltd'} · Corporate Governance
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0C131F]">
@@ -285,7 +286,7 @@ export default function AdminLogin({ onAuthenticated }) {
           <div className="rounded-2xl border border-[#E2DDD4] bg-white p-6 sm:p-8 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C131F] text-[#F5A623]">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C131F] text-[#FFD400]">
                   <KeyRound className="h-5 w-5" />
                 </span>
                 <div>
@@ -336,7 +337,7 @@ export default function AdminLogin({ onAuthenticated }) {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="mb-5 rounded-xl border border-[#C8102E]/30 bg-[#C8102E]/8 px-4 py-3 text-xs font-semibold text-[#C8102E]"
+                className="mb-5 rounded-xl border border-[#E61626]/30 bg-[#E61626]/8 px-4 py-3 text-xs font-semibold text-[#E61626]"
               >
                 {error}
               </div>
@@ -379,7 +380,7 @@ export default function AdminLogin({ onAuthenticated }) {
                   className="block text-sm font-semibold text-[#0C131F] mb-1.5"
                 >
                   Work Email{' '}
-                  <span aria-hidden="true" className="text-[#C8102E]">
+                  <span aria-hidden="true" className="text-[#E61626]">
                     *
                   </span>
                 </label>
@@ -399,7 +400,7 @@ export default function AdminLogin({ onAuthenticated }) {
                     if (error) setError('');
                   }}
                   placeholder="name@uktekhood.in"
-                  className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -410,7 +411,7 @@ export default function AdminLogin({ onAuthenticated }) {
                     className="block text-sm font-semibold text-[#0C131F]"
                   >
                     Password{' '}
-                    <span aria-hidden="true" className="text-[#C8102E]">
+                    <span aria-hidden="true" className="text-[#E61626]">
                       *
                     </span>
                   </label>
@@ -445,14 +446,14 @@ export default function AdminLogin({ onAuthenticated }) {
                   placeholder={
                     authTab === 'setup' ? 'Minimum 6 characters' : 'Enter password'
                   }
-                  className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting || lockSeconds > 0 || !schemaReady}
-                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26] disabled:opacity-55 transition-colors cursor-pointer"
+                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 transition-colors cursor-pointer"
               >
                 {authTab === 'setup' && !hasExistingAdmin ? (
                   <UserPlus className="h-4 w-4" />

@@ -86,7 +86,7 @@ export function ServicesModule({ actor, notify }) {
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Service</span>
@@ -179,7 +179,7 @@ export function ServicesModule({ actor, notify }) {
                       type="button"
                       onClick={() => openEdit(svc)}
                       aria-label={`Edit ${svc.title}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#C8102E] hover:text-[#C8102E] cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F] hover:border-[#E61626] hover:text-[#E61626] cursor-pointer"
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
@@ -187,7 +187,7 @@ export function ServicesModule({ actor, notify }) {
                       type="button"
                       onClick={() => setConfirmTarget(svc)}
                       aria-label={`Delete ${svc.title}`}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -310,7 +310,7 @@ export function ServicesModule({ actor, notify }) {
                 type="checkbox"
                 checked={editing.active !== false}
                 onChange={(e) => setEditing((p) => ({ ...p, active: e.target.checked }))}
-                className="h-4 w-4 accent-[#C8102E]"
+                className="h-4 w-4 accent-[#E61626]"
               />
               <label htmlFor="svc-active" className="text-sm font-medium text-[#0C131F]">
                 Visible on public website
@@ -327,7 +327,7 @@ export function ServicesModule({ actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Service
               </button>
@@ -488,7 +488,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 text-sm font-semibold text-white hover:bg-[#A60D26] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>{isSaas ? 'Add SaaS Product' : 'Add Digital Platform'}</span>
@@ -520,9 +520,9 @@ export function ProductCatalogModule({ mode, actor, notify }) {
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     prod.statusTone === 'live'
-                      ? 'bg-[#C8102E] text-white'
+                      ? 'bg-[#E61626] text-white'
                       : prod.statusTone === 'upcoming'
-                      ? 'bg-[#F5A623]/20 text-[#8A5000]'
+                      ? 'bg-[#FFD400]/20 text-[#8A5000]'
                       : 'bg-[#0C131F]/10 text-[#0C131F]'
                   }`}
                 >
@@ -554,7 +554,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
                 )}
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#0C131F]">{prod.name}</h3>
-                  <p className="text-xs font-medium text-[#C8102E]">{prod.subtitle}</p>
+                  <p className="text-xs font-medium text-[#E61626]">{prod.subtitle}</p>
                 </div>
               </div>
 
@@ -587,7 +587,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
                 <button
                   type="button"
                   onClick={() => openEdit(prod)}
-                  className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#C8102E] cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD4] px-3 text-xs font-semibold text-[#0C131F] hover:border-[#E61626] cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                   <span>Edit</span>
@@ -595,7 +595,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
                 <button
                   type="button"
                   onClick={() => setConfirmTarget(prod)}
-                  className="min-h-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] px-2.5 text-[#C8102E] hover:bg-[#C8102E]/10 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] px-2.5 text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                   aria-label={`Delete ${prod.name}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -771,7 +771,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
                 type="checkbox"
                 checked={editing.active !== false}
                 onChange={(e) => setEditing((p) => ({ ...p, active: e.target.checked }))}
-                className="h-4 w-4 accent-[#C8102E]"
+                className="h-4 w-4 accent-[#E61626]"
               />
               <label htmlFor="prod-active" className="text-sm font-medium text-[#0C131F]">
                 Published in public product ecosystem
@@ -788,7 +788,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#C8102E] px-5 text-sm font-semibold text-white hover:bg-[#A60D26] cursor-pointer"
+                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Changes
               </button>

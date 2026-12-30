@@ -5,7 +5,7 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-kannada: "Noto Sans Kannada", "Inter", sans-serif;
 
-  /* Karnataka Brand Palette: Crimson Ribbon + Turmeric Gold + Deep Ink + Warm Ivory */
+  /* UK TekHood Brand Palette: Gold (#FFD400) + Vibrant Orange (#FF6B00) + Crimson (#E61626) + Deep Ink */
   --color-ink-950: #0C131F;
   --color-ink-900: #131D2D;
   --color-ink-800: #1E2B3E;
@@ -13,15 +13,15 @@
   --color-slate-500: #667385;
   --color-slate-400: #8D99A8;
 
-  --color-crimson-600: #C8102E;
-  --color-crimson-700: #A60D26;
-  --color-crimson-800: #88091E;
-  --color-crimson-500: #DF1C3B;
+  --color-crimson-600: #E61626;
+  --color-crimson-700: #C4101E;
+  --color-crimson-800: #9E0B17;
+  --color-crimson-500: #F22B3A;
 
-  --color-amber-500: #F5A623;
-  --color-gold-400: #FACC15;
-  --color-saffron-500: #FF5A00;
-  --color-saffron-600: #E04E00;
+  --color-amber-500: #FFD400;
+  --color-gold-400: #FFD400;
+  --color-saffron-500: #FF6B00;
+  --color-saffron-600: #E05D00;
 
   --color-cream-50: #FFFDF9;
   --color-cream-100: #FAF5EC;
@@ -35,9 +35,9 @@
   --bg-dark: #0C131F;
   --text-primary: #0C131F;
   --text-muted: #4C5766;
-  --accent-crimson: #C8102E;
-  --accent-gold: #F5A623;
-  --accent-saffron: #FF5A00;
+  --accent-crimson: #E61626;
+  --accent-gold: #FFD400;
+  --accent-saffron: #FF6B00;
   --hairline-light: #E7DEC9;
   --hairline-dark: rgba(255, 255, 255, 0.12);
 }
@@ -60,19 +60,19 @@ h1, h2, h3, h4, .font-display {
 /* Precision architectural grid texture */
 .bg-arch-grid-light {
   background-image:
-    linear-gradient(to right, rgba(200, 16, 46, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 166, 35, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(230, 22, 38, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 212, 0, 0.06) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
 .bg-arch-grid-dark {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 166, 35, 0.05) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(255, 212, 0, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
-/* Animated border accent (Crimson -> Gold -> Saffron) */
+/* Animated border accent (Gold -> Orange -> Crimson) */
 @property --border-angle {
   syntax: "<angle>";
   inherits: false;
@@ -89,7 +89,7 @@ h1, h2, h3, h4, .font-display {
   position: relative;
   border-radius: 1rem;
   background: linear-gradient(#0C131F, #0C131F) padding-box,
-    conic-gradient(from var(--border-angle), rgba(245, 166, 35, 0.85), rgba(200, 16, 46, 0.9), rgba(255, 90, 0, 0.75), rgba(255, 255, 255, 0.14) 45%, rgba(245, 166, 35, 0.85)) border-box;
+    conic-gradient(from var(--border-angle), rgba(255, 212, 0, 0.9), rgba(255, 107, 0, 0.85), rgba(230, 22, 38, 0.9), rgba(255, 255, 255, 0.14) 45%, rgba(255, 212, 0, 0.9)) border-box;
   border: 1.5px solid transparent;
   animation: border-spin 7s linear infinite;
 }
@@ -98,7 +98,7 @@ h1, h2, h3, h4, .font-display {
   position: relative;
   border-radius: 1rem;
   background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-    conic-gradient(from var(--border-angle), rgba(200, 16, 46, 0.78), rgba(245, 166, 35, 0.85), rgba(255, 90, 0, 0.65), rgba(12, 19, 31, 0.08) 45%, rgba(200, 16, 46, 0.78)) border-box;
+    conic-gradient(from var(--border-angle), rgba(255, 212, 0, 0.9), rgba(255, 107, 0, 0.82), rgba(230, 22, 38, 0.85), rgba(12, 19, 31, 0.08) 45%, rgba(255, 212, 0, 0.9)) border-box;
   border: 1.5px solid transparent;
   animation: border-spin 8s linear infinite;
 }
@@ -109,7 +109,7 @@ h1, h2, h3, h4, .font-display {
   top: -100px;
   left: 1rem;
   z-index: 100;
-  background: #C8102E;
+  background: #E61626;
   color: #FFFFFF;
   padding: 0.65rem 1.25rem;
   border-radius: 0.5rem;
@@ -120,12 +120,12 @@ h1, h2, h3, h4, .font-display {
 
 .skip-link:focus {
   top: 1rem;
-  outline: 2px solid #F5A623;
+  outline: 2px solid #FFD400;
   outline-offset: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid #C8102E;
+  outline: 2px solid #E61626;
   outline-offset: 2px;
 }
 
@@ -151,7 +151,7 @@ h1, h2, h3, h4, .font-display {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8102E;
+  background: #E61626;
 }
 
 /* Native <dialog> modal scroll containment & backdrop */
@@ -240,5 +240,11 @@ dialog.admin-dialog::backdrop {
 input:user-invalid,
 textarea:user-invalid,
 select:user-invalid {
-  border-color: #C8102E;
+  border-color: #E61626;
+}
+
+/* Defer layout/paint work strictly for below-the-fold sections with size hint to keep CLS 0 */
+.heavy-section-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }

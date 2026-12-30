@@ -19,14 +19,18 @@ export default function ProductDemoFrame({ product }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DDD4] bg-[#FAF8F4] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#C8102E]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F5A623]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E61626]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FFD400]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#1E2B3E]/30" />
           </div>
           {product.logoPath ? (
             <img
               src={product.logoPath}
               alt={`${product.name} interface preview`}
+              width={301}
+              height={137}
+              loading="lazy"
+              decoding="async"
               className="h-6 w-auto object-contain mix-blend-multiply"
             />
           ) : (
@@ -37,7 +41,7 @@ export default function ProductDemoFrame({ product }) {
         </div>
 
         <div className="flex items-center gap-2 text-xs font-medium text-[#4C5766]">
-          <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
+          <MapPin className="h-3.5 w-3.5 text-[#E61626]" />
           <span>{activePreset.location}</span>
         </div>
       </div>
@@ -78,7 +82,7 @@ export default function ProductDemoFrame({ product }) {
       <div className="p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C8102E]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E61626]">
               Interactive Module Preview
             </p>
             <h4 className="font-display text-base font-bold text-[#0C131F]">
@@ -86,7 +90,7 @@ export default function ProductDemoFrame({ product }) {
             </h4>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2DDD4] bg-[#FAF8F4] px-2.5 py-1 text-xs font-medium text-[#4C5766]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF5A00]" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF6B00]" />
             Select row to inspect
           </span>
         </div>
@@ -101,7 +105,7 @@ export default function ProductDemoFrame({ product }) {
                 onClick={() => setSelectedItemIdx(idx)}
                 className={`w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
                   isRowSelected
-                    ? 'border-[#C8102E] bg-[#FAF8F4]'
+                    ? 'border-[#E61626] bg-[#FAF8F4]'
                     : 'border-[#E2DDD4] bg-white hover:border-[#0C131F]/25'
                 }`}
               >
@@ -110,7 +114,7 @@ export default function ProductDemoFrame({ product }) {
                     <p className="text-sm font-semibold text-[#0C131F]">{item.title}</p>
                     <p className="mt-0.5 text-xs text-[#4C5766]">{item.meta}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#F5A623]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#8A5000]">
+                  <span className="shrink-0 rounded-full bg-[#FFD400]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#8A5000]">
                     {item.tag}
                   </span>
                 </div>
@@ -123,7 +127,7 @@ export default function ProductDemoFrame({ product }) {
         {activeItem && (
           <div className="rounded-xl bg-[#0C131F] p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-[#F5A623] shrink-0 mt-0.5" />
+              <ShieldCheck className="h-5 w-5 text-[#FFD400] shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold text-slate-300">
                   Selected Record State: {activeItem.tag}
@@ -131,7 +135,7 @@ export default function ProductDemoFrame({ product }) {
                 <p className="text-sm font-medium text-white">{activeItem.title}</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5A623] shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFD400] shrink-0">
               <CheckCircle2 className="h-4 w-4" />
               Verified Workflow
             </span>

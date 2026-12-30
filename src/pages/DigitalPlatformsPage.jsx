@@ -55,7 +55,7 @@ export default function DigitalPlatformsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#F5A623]/55 bg-[#F5A623]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/55 bg-[#FFD400]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A4B00]">
                 DIV-03 · Digital Platforms Division
               </span>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#0C131F]">
@@ -68,7 +68,7 @@ export default function DigitalPlatformsPage() {
               <div className="flex flex-wrap gap-4">
                 <Link
                   to="/products/uk-rentserve"
-                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#C8102E] px-6 text-sm font-semibold text-white hover:bg-[#A60D26]"
+                  className="min-h-[46px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E]"
                 >
                   <span>Inspect UK RentServe</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -82,9 +82,12 @@ export default function DigitalPlatformsPage() {
                   <img
                     src="/images/uk-rentserve-logo.png"
                     alt="UK RentServe logo"
+                    width={301}
+                    height={137}
+                    decoding="async"
                     className="h-10 w-auto object-contain mix-blend-multiply"
                   />
-                  <span className="rounded-full bg-[#C8102E] px-3 py-1 text-xs font-semibold text-white">
+                  <span className="rounded-full bg-[#E61626] px-3 py-1 text-xs font-semibold text-white">
                     Live Platform
                   </span>
                 </div>
@@ -92,7 +95,7 @@ export default function DigitalPlatformsPage() {
                   Operating across North Karnataka, UK RentServe demonstrates UK TekHood’s end-to-end platform capability—from KYC verification to regional search and dispatch.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#0C131F] pt-2 border-t border-[#E7DEC9]">
-                  <MapPin className="h-4 w-4 text-[#C8102E]" />
+                  <MapPin className="h-4 w-4 text-[#E61626]" />
                   <span>North Karnataka Urban & Regional Hubs</span>
                 </div>
               </div>
@@ -105,7 +108,7 @@ export default function DigitalPlatformsPage() {
       <section className="py-16 lg:py-24 bg-[#FAF8F4]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Platform Orchestration Lifecycle
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -123,11 +126,11 @@ export default function DigitalPlatformsPage() {
                     onClick={() => setActiveState(idx)}
                     className={`w-full h-full text-left rounded-2xl border p-6 transition-all cursor-pointer ${
                       active
-                        ? 'border-[#C8102E] bg-white shadow-md'
+                        ? 'border-[#E61626] bg-white shadow-md'
                         : 'border-[#E7DEC9] bg-white/75 hover:bg-white'
                     }`}
                   >
-                    <span className="font-display text-xs font-bold tracking-widest text-[#FF5A00]">
+                    <span className="font-display text-xs font-bold tracking-widest text-[#FF6B00]">
                       STATE {st.step}
                     </span>
                     <h3 className="mt-2 font-display text-lg font-bold text-[#0C131F]">
@@ -142,7 +145,7 @@ export default function DigitalPlatformsPage() {
 
           <div className="mt-6 rounded-2xl border border-[#E2DDD4] bg-white p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Active State {PLATFORM_STATES[activeState].step}</span>
               </div>
@@ -154,7 +157,7 @@ export default function DigitalPlatformsPage() {
               </p>
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg bg-[#FAF8F4] border border-[#E2DDD4] px-4 py-3 text-xs font-semibold text-[#0C131F] shrink-0">
-              <CheckCircle2 className="h-4 w-4 text-[#FF5A00]" />
+              <CheckCircle2 className="h-4 w-4 text-[#FF6B00]" />
               <span>Audited Transition</span>
             </div>
           </div>
@@ -167,7 +170,7 @@ export default function DigitalPlatformsPage() {
         <section className="py-14 bg-white border-t border-[#E2DDD4]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Live & Upcoming Platforms
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-[#0C131F]">
@@ -179,19 +182,19 @@ export default function DigitalPlatformsPage() {
                 <Link
                   key={platform.slug}
                   to={`/products/${platform.slug}`}
-                  className="rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:border-[#C8102E] transition-all flex flex-col justify-between gap-4"
+                  className="rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:border-[#E61626] transition-all flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#667385]">{platform.region || platform.division}</span>
-                      <span className="rounded-full bg-[#C8102E]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#C8102E]">
+                      <span className="rounded-full bg-[#E61626]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#E61626]">
                         {platform.status}
                       </span>
                     </div>
                     <h3 className="font-display text-xl font-bold text-[#0C131F]">{platform.name}</h3>
                     <p className="text-sm text-[#4C5766]">{platform.tagline}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E61626]">
                     <span>Inspect Platform</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>

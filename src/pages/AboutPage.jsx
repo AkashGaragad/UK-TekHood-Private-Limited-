@@ -51,13 +51,13 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <RevealBlock direction="left" className="lg:col-span-8 space-y-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 Corporate Overview · {COMPANY.legalName}
               </p>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F] leading-[1.08]">
                 A Karnataka-rooted technology company engineered as a scalable business ecosystem.
               </h1>
-              <p className="font-kannada text-sm font-semibold text-[#C8102E]">
+              <p className="font-kannada text-sm font-semibold text-[#E61626]">
                 {COMPANY.kannadaHeroBanner}
               </p>
               <p className="text-base sm:text-lg leading-relaxed text-[#4C5766] max-w-2xl">
@@ -82,7 +82,7 @@ export default function AboutPage() {
       <section className="py-16 lg:py-24 bg-white border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF5A00]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6B00]">
               Organizational Architecture
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -109,7 +109,7 @@ export default function AboutPage() {
                   </div>
                   <Link
                     to={div.path}
-                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E] hover:text-[#A60D26]"
+                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
                   >
                     <span>Explore Division</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -125,7 +125,7 @@ export default function AboutPage() {
       <section className="py-16 lg:py-20 bg-[#FAF5EC] border-b border-[#E7DEC9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
               Karnataka Presence
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
@@ -137,7 +137,7 @@ export default function AboutPage() {
             {KARNATAKA_HUBS.map((hub) => (
               <ScrollStaggerItem key={hub.city}>
                 <div className="rounded-xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-[#C8102E] shrink-0 mt-0.5" />
+                  <MapPin className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-display text-base font-bold text-[#0C131F]">{hub.city}</h3>
                     <p className="text-xs text-[#4C5766] mt-0.5">{hub.focus}</p>
@@ -153,7 +153,7 @@ export default function AboutPage() {
       <section className="py-16 lg:py-24 bg-[#0C131F] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock direction="up" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F5A623]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
               Engineering Principles
             </p>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
@@ -167,7 +167,7 @@ export default function AboutPage() {
               return (
                 <ScrollStaggerItem key={pillar.title}>
                   <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-7 space-y-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#C8102E] text-white">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#E61626] text-white">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="font-display text-xl font-bold text-white">{pillar.title}</h3>

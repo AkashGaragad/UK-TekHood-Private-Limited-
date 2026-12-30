@@ -29,7 +29,7 @@ export default function ProductsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8102E]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
                 UK TekHood Product Ecosystem
               </p>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
@@ -68,7 +68,7 @@ export default function ProductsPage() {
             <div
               className={`rounded-2xl border p-7 sm:p-10 transition-all ${
                 product.statusTone === 'live'
-                  ? 'border-[#C8102E]/40 bg-[#FFFDF9] shadow-sm'
+                  ? 'border-[#E61626]/40 bg-[#FFFDF9] shadow-sm'
                   : 'border-[#E7DEC9] bg-white'
               }`}
             >
@@ -78,9 +78,9 @@ export default function ProductsPage() {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                         product.statusTone === 'live'
-                          ? 'bg-[#C8102E] text-white'
+                          ? 'bg-[#E61626] text-white'
                           : product.statusTone === 'upcoming'
-                          ? 'bg-[#F5A623]/20 text-[#8A5000]'
+                          ? 'bg-[#FFD400]/20 text-[#8A5000]'
                           : 'bg-[#0C131F]/10 text-[#0C131F]'
                       }`}
                     >
@@ -100,6 +100,9 @@ export default function ProductsPage() {
                     <img
                       src={product.logoPath}
                       alt={`${product.name} logo`}
+                      width={301}
+                      height={137}
+                      decoding="async"
                       className="h-11 w-auto object-contain mix-blend-multiply"
                     />
                   ) : null}
@@ -107,7 +110,7 @@ export default function ProductsPage() {
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
                     {product.name}
                   </h2>
-                  <p className="text-sm font-medium text-[#C8102E]">{product.subtitle}</p>
+                  <p className="text-sm font-medium text-[#E61626]">{product.subtitle}</p>
                   <p className="text-base leading-relaxed text-[#4C5766]">
                     {product.overview}
                   </p>
@@ -127,7 +130,7 @@ export default function ProductsPage() {
                       href={product.links.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] w-full lg:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2DDD4] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#C8102E]"
+                      className="min-h-[44px] w-full lg:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2DDD4] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#E61626]"
                     >
                       <span>{product.links.websiteLabel}</span>
                       <ArrowUpRight className="h-4 w-4" />

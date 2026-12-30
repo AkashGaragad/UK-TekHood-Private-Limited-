@@ -11,7 +11,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#0C131F] text-slate-300 border-t-4 border-[#F5A623]">
+    <footer className="bg-[#0C131F] text-slate-300 border-t-4 border-[#FFD400]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <RevealBlock direction="up" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
@@ -22,33 +22,33 @@ export default function Footer() {
             <p className="text-sm leading-relaxed text-slate-300 max-w-sm">
               {COMPANY.tagline} — {COMPANY.closingTagline}
             </p>
-            <p className="font-kannada text-xs text-[#F5A623]">
+            <p className="font-kannada text-xs text-[#FFD400]">
               {COMPANY.kannadaHeroBanner}
             </p>
             <div className="space-y-2.5 text-sm text-slate-300">
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-[#F5A623] shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#FFD400] shrink-0 mt-0.5" />
                 <span>{COMPANY.region}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#C8102E] shrink-0" />
+                <Phone className="h-4 w-4 text-[#E61626] shrink-0" />
                 <a href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
                   {COMPANY.phone}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#FF5A00] shrink-0" />
+                <Mail className="h-4 w-4 text-[#FF6B00] shrink-0" />
                 <a href={`mailto:${COMPANY.email}`} className="hover:text-white transition-colors">
                   {COMPANY.email}
                 </a>
               </div>
               <div className="flex items-center gap-4 pt-1 text-xs text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-[#F5A623]" />
+                  <Globe className="h-3.5 w-3.5 text-[#FFD400]" />
                   {COMPANY.domain}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Instagram className="h-3.5 w-3.5 text-[#C8102E]" />
+                  <Instagram className="h-3.5 w-3.5 text-[#E61626]" />
                   {COMPANY.instagram}
                 </span>
               </div>
@@ -93,7 +93,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/products/uk-rentserve"
-                  className="inline-flex items-center gap-1 text-[#F5A623] hover:text-white transition-colors font-medium"
+                  className="inline-flex items-center gap-1 text-[#FFD400] hover:text-white transition-colors font-medium"
                 >
                   <span>UK RentServe</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -162,7 +162,7 @@ export default function Footer() {
             <Link to="/contact" className="hover:text-white transition-colors">
               Karnataka Support Desk
             </Link>
-            <Link to="/admin" className="text-[#F5A623] hover:text-white transition-colors font-semibold">
+            <Link to="/admin" className="text-[#FFD400] hover:text-white transition-colors font-semibold">
               Admin Portal
             </Link>
           </div>
