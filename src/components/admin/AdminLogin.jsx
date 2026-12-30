@@ -120,6 +120,7 @@ export default function AdminLogin({ onAuthenticated }) {
           email: email.trim(),
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/admin`,
             data: { name: fullName.trim() || 'UK TekHood Admin' },
           },
         });
