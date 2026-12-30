@@ -162,9 +162,7 @@ export default function Footer() {
             <Link to="/contact" className="inline-flex min-h-[36px] items-center hover:text-white transition-colors">
               Karnataka Support Desk
             </Link>
-            <Link to="/admin" className="inline-flex min-h-[36px] items-center text-[#FFD400] hover:text-white transition-colors font-semibold">
-              Admin Portal
-            </Link>
+            
           </div>
         </div>
       </div>
