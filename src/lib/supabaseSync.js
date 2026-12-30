@@ -452,7 +452,10 @@ export async function seedDatabaseFromState(state) {
       : null,
     contentRows.length ? supabase.from('website_content').upsert(contentRows) : null,
     state.auditLog?.length
-      ? supabase.from('audit_logs').upsert(state.auditLog.map(mappers.auditToRow))
+      ? supabase.from('audit_logs').upsert(state.auditLog.map(mappers.auditToRow), {
+          onConflict: 'id',
+          ignoreDuplicates: true,
+        })
       : null,
   ].filter(Boolean);
 
