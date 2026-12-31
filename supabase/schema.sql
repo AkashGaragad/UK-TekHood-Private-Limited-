@@ -296,7 +296,13 @@ drop policy if exists "Public reads active services" on public.services;
 create policy "Public reads active services"
   on public.services for select
   to anon, authenticated
-  using (active = true or public.has_admin_role(array['super_admin', 'content_editor']));
+  using (active = true);
+
+drop policy if exists "Editors read all services" on public.services;
+create policy "Editors read all services"
+  on public.services for select
+  to authenticated
+  using (public.has_admin_role(array['super_admin', 'content_editor']));
 
 drop policy if exists "Editors manage services" on public.services;
 create policy "Editors manage services"
@@ -346,7 +352,13 @@ drop policy if exists "Public reads active products" on public.products;
 create policy "Public reads active products"
   on public.products for select
   to anon, authenticated
-  using (active = true or public.has_admin_role(array['super_admin', 'content_editor']));
+  using (active = true);
+
+drop policy if exists "Editors read all products" on public.products;
+create policy "Editors read all products"
+  on public.products for select
+  to authenticated
+  using (public.has_admin_role(array['super_admin', 'content_editor']));
 
 drop policy if exists "Editors manage products" on public.products;
 create policy "Editors manage products"
@@ -378,7 +390,13 @@ drop policy if exists "Public reads published case studies" on public.case_studi
 create policy "Public reads published case studies"
   on public.case_studies for select
   to anon, authenticated
-  using (status = 'published' or public.has_admin_role(array['super_admin', 'content_editor']));
+  using (status = 'published');
+
+drop policy if exists "Editors read all case studies" on public.case_studies;
+create policy "Editors read all case studies"
+  on public.case_studies for select
+  to authenticated
+  using (public.has_admin_role(array['super_admin', 'content_editor']));
 
 drop policy if exists "Editors manage case studies" on public.case_studies;
 create policy "Editors manage case studies"
@@ -409,7 +427,13 @@ drop policy if exists "Public reads published insights" on public.insights;
 create policy "Public reads published insights"
   on public.insights for select
   to anon, authenticated
-  using (status = 'published' or public.has_admin_role(array['super_admin', 'content_editor']));
+  using (status = 'published');
+
+drop policy if exists "Editors read all insights" on public.insights;
+create policy "Editors read all insights"
+  on public.insights for select
+  to authenticated
+  using (public.has_admin_role(array['super_admin', 'content_editor']));
 
 drop policy if exists "Editors manage insights" on public.insights;
 create policy "Editors manage insights"
@@ -439,7 +463,13 @@ drop policy if exists "Public reads open careers" on public.careers;
 create policy "Public reads open careers"
   on public.careers for select
   to anon, authenticated
-  using (status = 'open' or public.has_admin_role(array['super_admin', 'crm_hr_manager']));
+  using (status = 'open');
+
+drop policy if exists "HR and super admin read all careers" on public.careers;
+create policy "HR and super admin read all careers"
+  on public.careers for select
+  to authenticated
+  using (public.has_admin_role(array['super_admin', 'crm_hr_manager']));
 
 drop policy if exists "HR and super admin manage careers" on public.careers;
 create policy "HR and super admin manage careers"

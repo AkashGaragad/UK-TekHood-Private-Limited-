@@ -305,6 +305,7 @@ test('Deployment headers, CSP, and Supabase RLS schema meet hardening standards'
 
   // Supabase schema hardening checks
   assert.equal(/with check\s*\(\s*true\s*\)/i.test(schemaSql), false);
+  assert.equal(/to\s+anon[^;]*has_admin_role/i.test(schemaSql), false);
   assert.ok(schemaSql.includes('trg_audit_logs_insert_integrity'));
   assert.ok(schemaSql.includes('trg_audit_logs_immutable'));
   assert.ok(schemaSql.includes('trg_guard_admin_profiles'));
