@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
   CheckCircle2,
   Code2,
+  Database,
   FileText,
   Globe,
   Image as ImageIcon,
@@ -27,9 +28,9 @@ function formatInr(amount) {
 
 const ROLE_SUMMARIES = {
   super_admin:
-    'You have full administrative governance across all Services, SaaS Products, Digital Platforms, Editorial, CRM, Media, SEO, Website Copy, and Security Audit modules.',
+    'You have full administrative governance across Website Development, Mobile Application Development, ERPs Development, SaaS Application Development, Products, Editorial, CRM, Media, SEO, Content, and Security Audit.',
   content_editor:
-    'Your workspace is scoped to Services, SaaS Products, Digital Platforms, Case Studies, Blogs & Announcements, Media Library, SEO Metadata, and Website Content.',
+    'Your workspace is scoped to Services & ERPs, SaaS Applications, Digital Platforms, Case Studies, Blogs & Announcements, Media Library, SEO Metadata, and Website Content.',
   crm_hr_manager:
     'Your workspace is scoped to Business Enquiries, Customer Leads Pipeline, Career Opportunities, and Candidate Applications.',
 };
@@ -48,7 +49,21 @@ export default function AdminOverview({ session, onNavigate }) {
     media,
     seoMetadata,
     auditLog,
+    isSupabaseConfigured,
+    seedSupabaseNow,
   } = useSiteData();
+  const [seeding, setSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState('');
+
+  const handleSeedFromOverview = async () => {
+    setSeeding(true);
+    setSeedMessage('');
+    const res = await seedSupabaseNow(session);
+    setSeeding(false);
+    setSeedMessage(
+      res.ok ? 'All CMS tables, FAQs, and images synced to Supabase.' : res.error || 'Sync failed.'
+    );
+  };
 
   const canEnquiries = hasModuleAccess(session.role, 'enquiries');
   const canLeads = hasModuleAccess(session.role, 'leads');
@@ -68,27 +83,27 @@ export default function AdminOverview({ session, onNavigate }) {
   const allCards = [
     {
       key: 'services',
-      label: 'IT & ERP Services',
+      label: 'Core Services & ERPs',
       value: services.length,
       meta: `${services.filter((s) => s.active !== false).length} active on site`,
       icon: Code2,
-      accent: 'bg-[#E61626]',
+      accent: 'bg-amber-500',
     },
     {
       key: 'saas-products',
-      label: 'SaaS Products',
+      label: 'SaaS Applications',
       value: saasProducts.length,
       meta: `${saasProducts.filter((p) => p.active !== false).length} published`,
       icon: Layers,
-      accent: 'bg-[#FF6B00]',
+      accent: 'bg-indigo-600',
     },
     {
       key: 'digital-platforms',
-      label: 'Digital Platforms',
+      label: 'Web, Mobile & Platforms',
       value: digitalPlatforms.length,
       meta: 'Led by UK RentServe',
       icon: Globe,
-      accent: 'bg-[#FFD400]',
+      accent: 'bg-sky-600',
     },
     {
       key: 'case-studies',
@@ -148,9 +163,9 @@ export default function AdminOverview({ session, onNavigate }) {
     },
     {
       key: 'content',
-      label: 'Website Content',
+      label: 'Content, FAQs & Images',
       value: 'Live',
-      meta: 'Copy, hubs & banners',
+      meta: 'FAQs, banners, copy & hubs',
       icon: Sliders,
       accent: 'bg-[#0C131F]',
     },
@@ -162,9 +177,9 @@ export default function AdminOverview({ session, onNavigate }) {
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-2xl border border-[#E7DEC9] bg-gradient-to-r from-[#0C131F] via-[#131D2D] to-[#1E2B3E] p-5 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+      <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-[#0B1324] via-[#131D33] to-[#1E293B] p-5 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6 shadow-sm">
         <div className="space-y-2 min-w-0">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD400]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300">
             <Shield className="h-3.5 w-3.5 shrink-0" />
             <span>{ROLE_LABELS[session.role]}</span>
           </div>
@@ -181,7 +196,7 @@ export default function AdminOverview({ session, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('enquiries')}
-              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-5 text-sm font-bold text-[#0B1324] hover:brightness-105 cursor-pointer"
             >
               <span>Review Enquiries ({newEnquiries})</span>
               <ArrowRight className="h-4 w-4" />
@@ -191,14 +206,31 @@ export default function AdminOverview({ session, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('seo')}
-              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
             >
-              <SearchCheck className="h-4 w-4 text-[#FFD400]" />
+              <SearchCheck className="h-4 w-4 text-amber-300" />
               <span>SEO Console</span>
+            </button>
+          )}
+          {canSecurity && isSupabaseConfigured && (
+            <button
+              type="button"
+              disabled={seeding}
+              onClick={handleSeedFromOverview}
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-5 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 cursor-pointer disabled:opacity-60"
+            >
+              <Database className="h-4 w-4 text-amber-300" />
+              <span>{seeding ? 'Seeding…' : 'Seed to Supabase'}</span>
             </button>
           )}
         </div>
       </div>
+
+      {seedMessage && (
+        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+          {seedMessage}
+        </div>
+      )}
 
       {/* Role-Scoped KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">

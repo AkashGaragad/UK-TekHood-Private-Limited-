@@ -53,67 +53,68 @@ const ENGAGEMENT_MODELS = [
 const SERVICE_DOMAINS = [
   {
     icon: Code2,
-    title: 'Custom Enterprise & ERP Applications',
-    points: ['Jewellery & Retail ERP', 'Hospital & School Portals', 'Billing & GST Accounting', 'Custom API Integrations'],
+    title: 'Retail, Jewellery & POS ERP',
+    points: ['Barcode & Weight-Based Billing', 'Hallmark / HUID Lot Tracking', 'Size-Color Matrix Inventory', 'GST-Ready Customer Invoices'],
   },
   {
     icon: Server,
-    title: 'Cloud Infrastructure & DevOps',
-    points: ['AWS & GCP Architecture', 'Docker & Kubernetes', 'Automated Encrypted Backups', 'CI/CD Release Gates'],
+    title: 'Hospital, Clinic & Pharmacy ERP',
+    points: ['OPD/IPD Patient Registration', 'Doctor Slot Scheduling', 'Digital Prescriptions & Labs', 'Batch-Expiry Stock Alerts'],
   },
   {
     icon: Workflow,
-    title: 'API & Legacy Modernization',
-    points: ['Strangler-Fig Gateways', 'Schema Normalization', 'Webhook & Queue Orchestration', 'Read-Replica Analytics'],
+    title: 'School & College ERP',
+    points: ['Online Admissions & Fee Ledgers', 'Attendance & Exam Marks Cards', 'Timetable & Faculty Console', 'Parent & Student Portals'],
   },
   {
     icon: Shield,
-    title: 'QA Automation & Local Support',
-    points: ['End-to-End Automated Suites', 'OWASP Top-10 Hardening', 'Staff Onboarding & Training', 'Regional Karnataka Support'],
+    title: 'Billing, Inventory & Accounting',
+    points: ['Multi-Branch Stock Sync', 'Supplier Purchase Orders', 'E-Way Bill & GST Exports', 'Role-Based Access Control'],
   },
 ];
 
 export default function ItServicesPage() {
   const [selectedModel, setSelectedModel] = useState(0);
-  const { activeServices } = useSiteData();
+  const { activeErpSuites } = useSiteData();
+  const erpModules = activeErpSuites;
   const currentModel = ENGAGEMENT_MODELS[selectedModel];
 
   return (
     <>
       <PageMeta
-        title="IT Services & ERP Engineering"
-        description="Industry ERP suites, custom enterprise software development, cloud migration, and local technical support across Karnataka by UK TekHood Pvt Ltd."
+        title="ERPs Development"
+        description="Custom ERPs development for Jewellery, Retail, Hospitals, Schools, Hotels, and GST Billing & Accounting by UK TekHood Private Limited."
         path="/it-services"
       />
 
-      {/* Split Architectural Hero */}
-      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
+      {/* Split Dark Hero */}
+      <section className="bg-[#0B1324] text-white border-b border-white/10 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <RevealBlock direction="left" className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E61626]/25 bg-[#E61626]/8 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
-                DIV-01 · IT Services & ERP Division
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+                Service · ERPs Development
               </span>
-              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
-                ERP Suites, Custom Software & Cloud Modernization.
+              <h1 className="font-display text-3xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-white">
+                Custom ERPs Development &amp; Industry Suites.
               </h1>
-              <p className="font-kannada text-sm font-semibold text-[#E61626]">
+              <p className="font-kannada text-sm font-semibold text-amber-300">
                 ನಿಮ್ಮ ಸಂಪೂರ್ಣ ವ್ಯಾಪಾರ ನಿರ್ವಹಣೆಗೆ ಒಂದೇ ಸ್ಮಾರ್ಟ್ ಪರಿಹಾರ!
               </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#4C5766] max-w-2xl">
+              <p className="text-base sm:text-lg leading-relaxed text-slate-300 max-w-2xl">
                 From ready-to-deploy industry ERP software for Jewellery, Hospitals, Schools, Supermarkets, and Hotels to bespoke enterprise engineering and cloud modernization.
               </p>
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 pt-1">
                 <a
                   href="#engagement-models"
-                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] hover:brightness-105 active:scale-[0.98] transition-all"
                 >
                   <span>Explore Engagement Models</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   to="/case-studies"
-                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-[#E7DEC9] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#0C131F] active:scale-[0.98] transition-all"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.98] transition-all"
                 >
                   View Architecture Case Studies
                 </Link>
@@ -121,8 +122,8 @@ export default function ItServicesPage() {
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#E7DEC9] bg-[#0C131F] p-6 sm:p-7 text-white space-y-5 shadow-lg">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FFD400]">
+              <div className="rounded-2xl border border-white/12 bg-[#141E36] p-6 sm:p-7 text-white space-y-5 shadow-lg">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
                   Delivery Commitments
                 </p>
                 <div className="space-y-4">
@@ -196,7 +197,7 @@ export default function ItServicesPage() {
           </RevealBlock>
 
           <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {activeServices.map((s) => (
+            {erpModules.map((s) => (
               <ScrollStaggerItem key={s.id}>
                 <div className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-2">
                   <span className="text-xs font-bold text-[#E61626]">{s.number} · {s.tag}</span>
@@ -280,7 +281,7 @@ export default function ItServicesPage() {
         </div>
       </section>
 
-      <EnquirySection defaultDivision="IT Services" />
+      <EnquirySection defaultDivision="ERPs Development" />
     </>
   );
 }

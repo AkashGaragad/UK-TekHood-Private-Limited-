@@ -39,36 +39,37 @@ const PLATFORM_STATES = [
 
 export default function DigitalPlatformsPage() {
   const [activeState, setActiveState] = useState(0);
-  const { digitalPlatforms } = useSiteData();
+  const { digitalPlatforms, websiteContent } = useSiteData();
   const activePlatforms = digitalPlatforms.filter((p) => p.active !== false);
+  const rentServeLogo = websiteContent?.siteImages?.rentServeLogo || '/images/uk-rentserve-logo.png';
 
   return (
     <>
       <PageMeta
-        title="Digital Platforms & Marketplaces"
-        description="Two-sided service marketplaces, regional commerce networks, and verified platform infrastructure built by UK TekHood Pvt Ltd."
+        title="Website & Mobile Application Development"
+        description="Custom websites, Android & iOS mobile applications, and digital marketplaces engineered by UK TekHood Private Limited."
         path="/digital-platforms"
       />
 
-      {/* Bright Light Hero */}
-      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-14 lg:py-20 bg-arch-grid-light border-b border-[#E7DEC9]">
+      {/* Dark Hero */}
+      <section className="bg-[#0B1324] text-white py-14 lg:py-20 border-b border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/65 bg-[#FFD400]/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#7A4400]">
-                DIV-03 · Digital Platforms Division
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+                Service · Website &amp; Mobile Application Development
               </span>
-              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
-                High-Trust Marketplaces & Regional Digital Ecosystems.
+              <h1 className="font-display text-3xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-white">
+                Websites, Mobile Apps &amp; Regional Digital Platforms.
               </h1>
-              <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
+              <p className="text-base sm:text-lg leading-relaxed text-slate-300">
                 We architect and operate multi-sided digital platforms that connect verified service providers, property owners, and regional consumers—exemplified by our live platform{' '}
-                <strong className="text-[#0C131F]">UK RentServe</strong>.
+                <strong className="text-white">UK RentServe</strong>.
               </p>
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                 <Link
                   to="/products/uk-rentserve"
-                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] hover:brightness-105 active:scale-[0.98] transition-all"
                 >
                   <span>Inspect UK RentServe</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -80,7 +81,7 @@ export default function DigitalPlatformsPage() {
               <div className="rounded-2xl border border-[#E7DEC9] bg-white p-6 text-[#0C131F] space-y-4 shadow-md">
                 <div className="flex items-center justify-between">
                   <img
-                    src="/images/uk-rentserve-logo.png"
+                    src={rentServeLogo}
                     alt="UK RentServe logo"
                     width={301}
                     height={137}

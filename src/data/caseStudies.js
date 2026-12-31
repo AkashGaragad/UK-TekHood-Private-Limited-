@@ -1,7 +1,7 @@
 export const CASE_STUDIES = [
   {
     slug: 'uk-rentserve-regional-platform',
-    division: 'Digital Platforms',
+    division: 'Website & Mobile Apps',
     title: 'Architecting UK RentServe: Regional Rental & Service Discovery at Scale',
     clientType: 'Proprietary UK TekHood Platform',
     region: 'North Karnataka',
@@ -20,7 +20,7 @@ export const CASE_STUDIES = [
   },
   {
     slug: 'multi-tenant-saas-modernization',
-    division: 'SaaS Products',
+    division: 'SaaS Application Development',
     title: 'Multi-Tenant Control Plane & Billing Architecture for B2B Operations',
     clientType: 'Enterprise SaaS Architecture Blueprint',
     region: 'Pan-India Deployment',
@@ -39,27 +39,27 @@ export const CASE_STUDIES = [
   },
   {
     slug: 'enterprise-cloud-migration-sre',
-    division: 'IT Services',
-    title: 'Zero-Downtime Legacy Modernization & Containerized Cloud Migration',
+    division: 'ERPs Development',
+    title: 'Zero-Downtime ERP Modernization & Multi-Branch Inventory Sync',
     clientType: 'Mid-Market Distribution Enterprise',
     region: 'Karnataka & Maharashtra',
     summary:
-      'Decoupling a monolithic on-premise ERP reporting portal into containerized microservices with automated backups and observability.',
+      'Decoupling a monolithic on-premise ERP reporting portal into high-speed web modules with automated backups and GST reconciliation.',
     challenge:
       'On-premise hardware bottlenecks caused peak-hour slowdowns during month-end invoicing and lacked automated disaster recovery.',
     solution:
-      'Introduced a strangler-fig API gateway, containerized core workloads, set up read-replicas for reporting queries, and deployed OpenTelemetry monitoring.',
+      'Engineered a modern web ERP portal with read-replicas for reporting queries, GST-ready exports, and automated encrypted backups.',
     architecture: [
       'API Gateway routing incremental endpoints away from legacy monolith',
-      'Terraform-managed VPC, automated encrypted snapshots, and container orchestration',
-      'Unified Grafana dashboards for latency, queue depth, and error budgets',
+      'Automated encrypted snapshots and multi-branch inventory sync',
+      'Unified dashboards for invoicing, stock aging, and error budgets',
     ],
-    tags: ['IT Services', 'Cloud Migration', 'Terraform', 'Observability'],
+    tags: ['ERPs Development', 'GST Billing', 'Web ERP', 'Reliability'],
   },
   {
     slug: 'field-dispatch-telemetry-engine',
-    division: 'Cloud & AI Systems',
-    title: 'Offline-First Field Dispatch & Digital Sign-Off Infrastructure',
+    division: 'Mobile Application Development',
+    title: 'Offline-First Field Dispatch & Mobile Inspection App',
     clientType: 'Industrial Maintenance Network',
     region: 'South India Field Operations',
     summary:

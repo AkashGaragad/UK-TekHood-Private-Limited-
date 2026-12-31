@@ -49,48 +49,61 @@ function createSeedState() {
   const tekFlow = PRODUCTS.find((p) => p.slug === 'tekflow-ops');
 
   const services = [
-    ...ERP_SUITES.map((s) => ({
+    {
+      id: 'svc-website-dev',
+      number: '01',
+      title: 'Website Development',
+      tag: 'Web Engineering',
+      category: 'Website Development',
+      summary:
+        'Custom corporate websites, e-commerce storefronts, booking portals, and fast SEO-optimized web applications engineered for conversion.',
+      highlights: ['Responsive UI & Fast Performance', 'E-Commerce & Payment Gateways', 'SEO & Custom Admin CMS'],
+      pricingModel: 'Fixed Scope / Milestone',
+      active: true,
+    },
+    {
+      id: 'svc-mobile-dev',
+      number: '02',
+      title: 'Mobile Application Development',
+      tag: 'Android & iOS',
+      category: 'Mobile Application Development',
+      summary:
+        'Native and cross-platform Android & iOS mobile apps for customer booking, marketplaces, healthcare queues, and field operations.',
+      highlights: ['Android & iOS Cross-Platform', 'Offline-Resilient Field Sync', 'Push Alerts & Store Release'],
+      pricingModel: 'Fixed Scope / Retainer',
+      active: true,
+    },
+    {
+      id: 'svc-erp-dev',
+      number: '03',
+      title: 'ERPs Development',
+      tag: 'Enterprise ERP',
+      category: 'ERPs Development',
+      summary:
+        'Tailored ERP suites for Jewellery, Retail, Hospitals, Schools, Hotels, and GST Billing, Inventory & Multi-Branch Accounting.',
+      highlights: ['GST Invoicing & POS Billing', 'Multi-Branch Inventory Sync', 'Role-Based Access Control'],
+      pricingModel: 'Subscription / Custom',
+      active: true,
+    },
+    {
+      id: 'svc-saas-dev',
+      number: '04',
+      title: 'SaaS Application Development',
+      tag: 'Multi-Tenant SaaS',
+      category: 'SaaS Application Development',
+      summary:
+        'Multi-tenant cloud software with tenant isolation, subscription billing engines, role-based access control, and real-time analytics.',
+      highlights: ['Multi-Tenant Architecture & RLS', 'Subscription & Usage Metering', 'Scalable Cloud APIs'],
+      pricingModel: 'Dedicated Pod / Retainer',
+      active: true,
+    },
+    ...ERP_SUITES.map((s, idx) => ({
       ...s,
+      number: String(idx + 5).padStart(2, '0'),
       category: 'ERP Suite',
       pricingModel: 'Subscription / Custom',
       active: true,
     })),
-    {
-      id: 'svc-custom-erp',
-      number: '07',
-      title: 'Custom Enterprise & ERP Applications',
-      tag: 'Bespoke Engineering',
-      category: 'IT Service',
-      summary:
-        'Tailored web and desktop operational software, multi-branch inventory bridges, and custom GST/ERP integrations.',
-      highlights: ['Domain-Driven Architecture', 'GST & Payment Integrations', 'Role-Based Access Control'],
-      pricingModel: 'Dedicated Pod / Fixed Scope',
-      active: true,
-    },
-    {
-      id: 'svc-cloud-devops',
-      number: '08',
-      title: 'Cloud Infrastructure & DevOps',
-      tag: 'SRE & Cloud',
-      category: 'Cloud & DevOps',
-      summary:
-        'Production AWS & GCP infrastructure, Docker/Kubernetes orchestration, automated encrypted backups, and CI/CD release gates.',
-      highlights: ['Terraform Infrastructure', 'Automated Encrypted Backups', 'OpenTelemetry Observability'],
-      pricingModel: 'Monthly Retainer',
-      active: true,
-    },
-    {
-      id: 'svc-api-modernization',
-      number: '09',
-      title: 'API & Legacy Modernization',
-      tag: 'Modernization',
-      category: 'IT Service',
-      summary:
-        'Incremental strangler-fig decomposition of legacy software into resilient cloud APIs with zero business downtime.',
-      highlights: ['Strangler-Fig Gateways', 'Schema Normalization', 'Zero-Downtime Cutover'],
-      pricingModel: 'Project Milestone',
-      active: true,
-    },
   ];
 
   const saasProducts = [
@@ -352,6 +365,54 @@ function createSeedState() {
 
   const media = [
     {
+      id: 'med-hero-sunrise',
+      name: 'Atmospheric Hero Backdrop',
+      url: '/images/hero-mountain-sunrise.jpg',
+      storagePath: '',
+      alt: 'Atmospheric landscape sunrise backdrop',
+      category: 'Product Visual',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Home, Services, Products, Blog & Contact Heroes',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-about-office',
+      name: 'About Us Office Dusk Banner',
+      url: '/images/about-office-dusk.jpg',
+      storagePath: '',
+      alt: 'Modern corporate engineering workspace at dusk',
+      category: 'Product Visual',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'About Us Page Hero Banner',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-careers-team',
+      name: 'Careers Team Collaboration Banner',
+      url: '/images/careers-team-collab.jpg',
+      storagePath: '',
+      alt: 'Engineering and design team collaborating',
+      category: 'Product Visual',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Careers Page Hero Banner',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-tekhood-logo-official',
+      name: 'UK TekHood Official Artwork Logo',
+      url: '/images/uk-tekhood-logo-official.jpg',
+      storagePath: '',
+      alt: 'UK TekHood Private Limited Official Artwork Logo',
+      category: 'Brand Logo',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Official Brand Badge & Open Graph Default',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
       id: 'med-tekhood-logo',
       name: 'UK TekHood Official Emblem',
       url: '/images/uk-tekhood-logo.jpg',
@@ -384,7 +445,43 @@ function createSeedState() {
       category: 'Product Visual',
       mimeType: 'image/png',
       sizeLabel: 'Local Public Asset',
-      usage: 'Products, Digital Platforms & Demo Frame',
+      usage: 'Products, Digital Platforms & Mockup Card',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-blog-product',
+      name: 'Blog Cover — Product Engineering',
+      url: '/images/blog-product-dev.jpg',
+      storagePath: '',
+      alt: 'Software product development lifecycle visual',
+      category: 'Blog / Case Study',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Insights & Home Journal Card 1',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-blog-network',
+      name: 'Blog Cover — Cloud & Networking',
+      url: '/images/blog-networking.jpg',
+      storagePath: '',
+      alt: 'Distributed cloud and network architecture',
+      category: 'Blog / Case Study',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Insights & Home Journal Card 2',
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'med-blog-startup',
+      name: 'Blog Cover — Engineering Team',
+      url: '/images/blog-startup-team.jpg',
+      storagePath: '',
+      alt: 'Collaborative startup engineering workshop',
+      category: 'Blog / Case Study',
+      mimeType: 'image/jpeg',
+      sizeLabel: 'Local Public Asset',
+      usage: 'Insights & Home Journal Card 3',
       createdAt: '2026-12-01T00:00:00.000Z',
     },
   ];
@@ -393,45 +490,45 @@ function createSeedState() {
     {
       path: '/',
       label: 'Home Page',
-      title: 'Smart Software. Smarter Business.',
-      description: `${COMPANY.legalName} (${COMPANY.region}) — Enterprise ERP suites, SaaS products, mobile apps, IT services, and digital platforms including UK RentServe.`,
-      keywords: 'UK TekHood, Karnataka ERP software, SaaS products India, UK RentServe, Hubballi IT company',
-      ogImage: '/images/uk-tekhood-logo.jpg',
+      title: 'Building Practical Technology for a Connected World',
+      description: `${COMPANY.legalName} (${COMPANY.region}) — Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development, plus digital products like UK RentServe.`,
+      keywords: 'UK TekHood, Website Development, Mobile Application Development, ERPs Development, SaaS Application Development, UK RentServe',
+      ogImage: '/images/uk-tekhood-logo-official.jpg',
       robots: 'index, follow',
-      updatedAt: '2026-12-28',
+      updatedAt: '2026-12-31',
     },
     {
       path: '/about',
       label: 'About Us',
       title: 'About Us',
       description:
-        'Learn about UK TekHood Pvt Ltd — a Karnataka-headquartered technology company operating across IT Services, ERP Suites, SaaS Products, and Digital Platforms.',
+        'Learn about UK TekHood Private Limited — engineering Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development.',
       keywords: 'About UK TekHood, Karnataka technology network, Hubballi Bengaluru software',
-      ogImage: '/images/uk-tekhood-logo.jpg',
+      ogImage: '/images/uk-tekhood-logo-official.jpg',
       robots: 'index, follow',
-      updatedAt: '2026-12-28',
+      updatedAt: '2026-12-31',
     },
     {
       path: '/it-services',
-      label: 'IT Services & ERP',
-      title: 'IT Services & ERP Engineering',
+      label: 'ERPs Development',
+      title: 'ERPs Development & Industry Suites',
       description:
-        'Industry ERP suites, custom enterprise software development, cloud migration, and local technical support across Karnataka by UK TekHood Pvt Ltd.',
-      keywords: 'Jewellery ERP, Hospital ERP, School ERP, Supermarket POS, Cloud Modernization',
-      ogImage: '/images/uk-tekhood-logo.jpg',
+        'Custom ERPs development, Jewellery, Hospital, School, Supermarket, and Hotel ERP suites across Karnataka by UK TekHood Private Limited.',
+      keywords: 'ERPs Development, Jewellery ERP, Hospital ERP, School ERP, Supermarket POS',
+      ogImage: '/images/uk-tekhood-logo-official.jpg',
       robots: 'index, follow',
-      updatedAt: '2026-12-28',
+      updatedAt: '2026-12-31',
     },
     {
       path: '/saas-products',
-      label: 'SaaS Products',
-      title: 'SaaS Products Engineering',
+      label: 'SaaS Application Development',
+      title: 'SaaS Application Development',
       description:
-        'Multi-tenant B2B SaaS architecture, subscription billing engines, RBAC identity systems, and proprietary SaaS suites from UK TekHood Pvt Ltd.',
-      keywords: 'Multi-tenant SaaS, TekFlow Ops, PostgreSQL RLS, B2B SaaS Karnataka',
-      ogImage: '/images/uk-tekhood-logo.jpg',
+        'Multi-tenant SaaS application development, subscription billing engines, RBAC identity systems, and cloud software from UK TekHood Private Limited.',
+      keywords: 'SaaS Application Development, Multi-tenant SaaS, TekFlow Ops, B2B SaaS Karnataka',
+      ogImage: '/images/uk-tekhood-logo-official.jpg',
       robots: 'index, follow',
-      updatedAt: '2026-12-28',
+      updatedAt: '2026-12-31',
     },
     {
       path: '/digital-platforms',
@@ -547,6 +644,72 @@ function createSeedState() {
     industries: INDUSTRIES.map((i) => ({ ...i })),
     deliveryProcess: DELIVERY_PROCESS.map((p) => ({ ...p })),
     techEcosystem: TECH_ECOSYSTEM.map((t) => ({ ...t })),
+    faqs: [
+      {
+        id: 'services-offered',
+        category: 'Services',
+        question: 'What core software services does UK TekHood Private Limited provide?',
+        answer:
+          'We focus on four core engineering services: Website Development (corporate sites, portals & e-commerce), Mobile Application Development (Android & iOS apps), ERPs Development (custom & industry ERP suites), and SaaS Application Development (multi-tenant cloud platforms). We also build and operate our own products like UK RentServe.',
+      },
+      {
+        id: 'erp-customization',
+        category: 'ERPs & SaaS',
+        question: 'Can you customize ERP software for our exact GST billing and store workflows?',
+        answer:
+          'Yes. Whether you run a Jewellery showroom, Retail/Supermarket, Hospital/Pharmacy, School/College, or Hotel/Restaurant, we tailor GST invoicing, barcode/HUID billing, multi-branch inventory sync, and role-based reports to match your real operations.',
+      },
+      {
+        id: 'mobile-platforms',
+        category: 'Services',
+        question: 'Do you build both Android and iOS mobile applications?',
+        answer:
+          'Yes. We engineer native and cross-platform Android and iOS mobile apps—covering customer booking apps, e-commerce apps, companion portals, offline-resilient field workforce apps, and full Google Play & Apple App Store publishing.',
+      },
+      {
+        id: 'saas-security',
+        category: 'ERPs & SaaS',
+        question: 'How do you handle tenant isolation and data security in SaaS applications?',
+        answer:
+          'Our SaaS architectures use strict database-level tenant isolation (such as PostgreSQL Row-Level Security), role-based access control (RBAC), encrypted backups, input sanitization, and OWASP security best practices so each customer organization stays isolated.',
+      },
+      {
+        id: 'delivery-timeline',
+        category: 'Delivery & Support',
+        question: 'How does your project process and delivery timeline work?',
+        answer:
+          'We follow a transparent four-stage approach—Discover, Plan, Build, and Grow. After discovery and architecture sign-off, engineering runs in predictable two-week sprints with live staging previews so you can test progress before launch.',
+      },
+      {
+        id: 'pricing-models',
+        category: 'Delivery & Support',
+        question: 'Do you offer flexible pricing or subscription options?',
+        answer:
+          'Yes. Depending on your project, we support fixed-scope milestone delivery for websites and mobile apps, monthly/annual SaaS subscriptions for ready ERP modules, or dedicated engineering pods for ongoing product growth.',
+      },
+      {
+        id: 'uk-rentserve',
+        category: 'Services',
+        question: 'What is UK RentServe and how does it relate to UK TekHood?',
+        answer:
+          'UK RentServe is UK TekHood Private Limited’s live flagship digital platform built for North Karnataka and growing urban hubs—uniting verified PG/room rentals, rental cabs, and trusted local daily services in one platform.',
+      },
+    ],
+    siteImages: {
+      heroBanner: '/images/hero-mountain-sunrise.jpg',
+      impactBanner: '/images/hero-mountain-sunrise.jpg',
+      aboutHeroBanner: '/images/about-office-dusk.jpg',
+      careersHeroBanner: '/images/careers-team-collab.jpg',
+      servicesHeroBanner: '/images/hero-mountain-sunrise.jpg',
+      productsHeroBanner: '/images/hero-mountain-sunrise.jpg',
+      blogHeroBanner: '/images/hero-mountain-sunrise.jpg',
+      contactHeroBanner: '/images/hero-mountain-sunrise.jpg',
+      officialLogoBadge: '/images/uk-tekhood-logo-official.jpg',
+      rentServeLogo: '/images/uk-rentserve-logo.png',
+      blogCover1: '/images/blog-product-dev.jpg',
+      blogCover2: '/images/blog-networking.jpg',
+      blogCover3: '/images/blog-startup-team.jpg',
+    },
   };
 
   const auditLog = [
@@ -630,6 +793,23 @@ function sanitizePublicCachePayload(parsed, seed) {
         }))
       : fallback;
 
+  const sanitizeSiteImages = (rawImgs, fallback) => {
+    const out = { ...fallback };
+    if (rawImgs && typeof rawImgs === 'object') {
+      for (const key of Object.keys(fallback)) {
+        const clean = sanitizeSafeUrl(rawImgs[key], { allowDataImage: true });
+        if (clean) out[key] = clean;
+      }
+    }
+    return out;
+  };
+
+  const cachedMedia = sanitizeMediaList(parsed.media, seed.media);
+  const existingMediaIds = new Set(cachedMedia.map((m) => m.id));
+  const mergedMedia = parsed.websiteContent?.siteImages
+    ? cachedMedia
+    : [...cachedMedia, ...seed.media.filter((m) => !existingMediaIds.has(m.id))];
+
   return {
     ...seed,
     services: Array.isArray(parsed.services) ? parsed.services : seed.services,
@@ -638,7 +818,7 @@ function sanitizePublicCachePayload(parsed, seed) {
     caseStudies: Array.isArray(parsed.caseStudies) ? parsed.caseStudies : seed.caseStudies,
     insights: Array.isArray(parsed.insights) ? parsed.insights : seed.insights,
     careers: Array.isArray(parsed.careers) ? parsed.careers : seed.careers,
-    media: sanitizeMediaList(parsed.media, seed.media),
+    media: mergedMedia,
     seoMetadata: sanitizeSeoList(parsed.seoMetadata, seed.seoMetadata),
     // Never load sensitive PII (enquiries, leads, jobApplications, auditLog) from localStorage
     enquiries: isSupabaseConfigured ? [] : seed.enquiries,
@@ -669,6 +849,11 @@ function sanitizePublicCachePayload(parsed, seed) {
         ...seed.websiteContent.calloutBanner,
         ...(parsed.websiteContent?.calloutBanner || {}),
       },
+      faqs:
+        Array.isArray(parsed.websiteContent?.faqs) && parsed.websiteContent.faqs.length > 0
+          ? parsed.websiteContent.faqs
+          : seed.websiteContent.faqs,
+      siteImages: sanitizeSiteImages(parsed.websiteContent?.siteImages, seed.websiteContent.siteImages),
     },
   };
 }

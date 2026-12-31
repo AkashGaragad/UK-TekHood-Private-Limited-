@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, Cpu, Globe, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Compass, Cpu, Eye, Globe, MapPin, ShieldCheck, Star, Target } from 'lucide-react';
 import PageMeta from '../components/common/PageMeta';
 import EnquirySection from '../components/common/EnquirySection';
 import { OfficialLogoBadge } from '../components/brand/BrandLogo';
@@ -10,6 +10,31 @@ import {
   ScrollStaggerItem,
 } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { BUSINESS_DIVISIONS as CORE_SERVICES } from '../data/company';
+
+const VISION_MISSION_VALUES = [
+  {
+    title: 'Our Vision',
+    icon: Eye,
+    accent: 'bg-indigo-50 text-indigo-600 border-indigo-200/80',
+    description:
+      'To build practical, dependable technology platforms that simplify everyday life and elevate businesses across India and beyond.',
+  },
+  {
+    title: 'Our Mission',
+    icon: Target,
+    accent: 'bg-amber-50 text-amber-600 border-amber-200/80',
+    description:
+      'Deliver resilient Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development engineered with clarity and accountability.',
+  },
+  {
+    title: 'Our Values',
+    icon: Star,
+    accent: 'bg-orange-50 text-orange-600 border-orange-200/80',
+    description:
+      'Practical problem-solving, transparent communication, high-ownership engineering, and long-term stewardship for every partner.',
+  },
+];
 
 const ENGINEERING_PILLARS = [
   {
@@ -24,7 +49,7 @@ const ENGINEERING_PILLARS = [
   },
   {
     icon: Globe,
-    title: 'Built for Karnataka & Indian Infrastructure',
+    title: 'Built for Real-World Networks',
     text: 'Fast, lightweight interfaces tested for real-world mobile networks across Tier-1 and Tier-2 Indian districts.',
   },
   {
@@ -37,40 +62,58 @@ const ENGINEERING_PILLARS = [
 export default function AboutPage() {
   const { websiteContent } = useSiteData();
   const COMPANY = websiteContent.company;
-  const BUSINESS_DIVISIONS = websiteContent.businessDivisions;
+  const BUSINESS_DIVISIONS = CORE_SERVICES;
   const KARNATAKA_HUBS = websiteContent.karnatakaHubs;
+  const siteImages = websiteContent.siteImages || {};
+
   return (
     <>
       <PageMeta
         title="About Us"
-        description="Learn about UK TekHood Pvt Ltd — a Karnataka-headquartered technology company operating across IT Services, ERP Suites, SaaS Products, and Digital Platforms."
+        description="Learn about UK TekHood Private Limited — our story, mission, vision, and integrated technology divisions across Karnataka and India."
         path="/about"
       />
 
-      <section className="bg-[#FFFDF9] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Atmospheric Dark Hero Banner */}
+      <section className="relative bg-[#0B1324] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={siteImages.aboutHeroBanner || '/images/about-office-dusk.jpg'}
+            alt=""
+            width={1600}
+            height={900}
+            className="h-full w-full object-cover object-center opacity-70"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#070D1B] via-[#0B1324]/88 to-[#0B1324]/35"
+          />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <RevealBlock direction="left" className="lg:col-span-8 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
+            <RevealBlock direction="left" className="lg:col-span-7 space-y-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
                 Corporate Overview · {COMPANY.legalName}
-              </p>
-              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
-                A Karnataka-rooted technology company engineered as a scalable business ecosystem.
+              </span>
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+                About UK TekHood
               </h1>
-              <p className="font-kannada text-sm font-semibold text-[#E61626]">
+              <p className="text-base sm:text-lg leading-relaxed text-slate-200 max-w-2xl">
+                Our story, mission, vision and the team behind the company—specializing in Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development alongside products like UK RentServe.
+              </p>
+              <p className="font-kannada text-sm font-medium text-amber-300/95">
                 {COMPANY.kannadaHeroBanner}
               </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#4C5766] max-w-2xl">
-                {COMPANY.legalName} unites custom IT Services & ERP systems with proprietary SaaS and digital platform ownership—serving businesses across Karnataka and India with local technical support.
-              </p>
             </RevealBlock>
-            <RevealBlock direction="right" className="lg:col-span-4 flex lg:justify-end">
-              <div className="rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4 shadow-sm w-full">
-                <OfficialLogoBadge className="w-full justify-center" />
-                <div className="border-t border-[#E7DEC9] pt-4 text-xs text-[#4C5766] space-y-1">
-                  <p className="font-semibold text-[#0C131F]">{COMPANY.legalName}</p>
+
+            <RevealBlock direction="right" className="lg:col-span-5 flex lg:justify-end">
+              <div className="rounded-2xl border border-white/15 bg-[#0B1324]/80 backdrop-blur-md p-5 space-y-4 shadow-2xl w-full max-w-sm">
+                <OfficialLogoBadge className="w-full" imageUrl={siteImages.officialLogoBadge} />
+                <div className="border-t border-white/10 pt-3.5 text-xs text-slate-300 space-y-1">
+                  <p className="font-semibold text-white">{COMPANY.legalName}</p>
                   <p>{COMPANY.tagline}</p>
-                  <p>{COMPANY.region}</p>
+                  <p className="text-amber-300/90">{COMPANY.region}</p>
                 </div>
               </div>
             </RevealBlock>
@@ -78,38 +121,62 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Operating Model: 4 Divisions */}
-      <section className="py-14 lg:py-20 bg-white border-b border-[#E7DEC9]">
+      {/* Our Vision / Our Mission / Our Values */}
+      <section className="py-14 sm:py-18 bg-[#F8FAFC] border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C44D00]">
-              Organizational Architecture
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0C131F]">
-              How our four divisions reinforce one another
+          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {VISION_MISSION_VALUES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <ScrollStaggerItem key={item.title}>
+                  <div className="h-full rounded-2xl border border-slate-200/90 bg-white p-7 text-center shadow-xs hover:border-amber-400 hover:shadow-md transition-all space-y-3.5">
+                    <span
+                      className={`mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border ${item.accent}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h2 className="font-display text-xl font-bold text-[#0F172A]">{item.title}</h2>
+                    <p className="text-sm leading-relaxed text-[#475569]">{item.description}</p>
+                  </div>
+                </ScrollStaggerItem>
+              );
+            })}
+          </ScrollStaggerGrid>
+        </div>
+      </section>
+
+      {/* 4 Integrated Divisions */}
+      <section className="py-14 lg:py-20 bg-white border-b border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealBlock direction="up" className="max-w-2xl mb-10 space-y-2">
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+              Core Engineering Services
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+              Four focused services that power modern businesses
             </h2>
           </RevealBlock>
 
           <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {BUSINESS_DIVISIONS.map((div) => (
               <ScrollStaggerItem key={div.id}>
-                <div className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 flex flex-col justify-between">
+                <div className="h-full rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 flex flex-col justify-between hover:border-amber-400 hover:bg-white transition-all">
                   <div>
                     <span
-                      className="inline-block h-2 w-10 rounded-full mb-4"
+                      className="inline-block h-1.5 w-10 rounded-full mb-4"
                       style={{ backgroundColor: div.accent }}
                     />
-                    <p className="text-xs font-semibold text-[#667385]">{div.code}</p>
-                    <h3 className="mt-1 font-display text-xl font-bold text-[#0C131F]">
+                    <p className="text-xs font-semibold text-slate-500">{div.code}</p>
+                    <h3 className="mt-1 font-display text-xl font-bold text-[#0F172A]">
                       {div.name}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#4C5766]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
                       {div.summary}
                     </p>
                   </div>
                   <Link
                     to={div.path}
-                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
+                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-[#0F172A] transition-colors"
                   >
                     <span>Explore Division</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -121,14 +188,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Karnataka Regional Footprint */}
-      <section className="py-16 lg:py-20 bg-[#FAF5EC] border-b border-[#E7DEC9]">
+      {/* Karnataka Hubs & Team Footprint */}
+      <section id="team" className="py-16 lg:py-20 bg-[#F8FAFC] border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              Karnataka Presence
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#0C131F]">
+          <RevealBlock direction="up" className="max-w-2xl mb-10 space-y-2">
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+              Regional Network
+            </span>
+            <h2 className="font-display text-3xl font-extrabold text-[#0F172A]">
               Serving businesses across Karnataka&apos;s commercial corridors
             </h2>
           </RevealBlock>
@@ -136,11 +203,13 @@ export default function AboutPage() {
           <ScrollStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {KARNATAKA_HUBS.map((hub) => (
               <ScrollStaggerItem key={hub.city}>
-                <div className="rounded-xl border border-[#E7DEC9] bg-white p-5 flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-start gap-3 shadow-xs">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <MapPin className="h-4 w-4" />
+                  </span>
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#0C131F]">{hub.city}</h3>
-                    <p className="text-xs text-[#4C5766] mt-0.5">{hub.focus}</p>
+                    <h3 className="font-display text-base font-bold text-[#0F172A]">{hub.city}</h3>
+                    <p className="text-xs text-[#475569] mt-0.5">{hub.focus}</p>
                   </div>
                 </div>
               </ScrollStaggerItem>
@@ -149,14 +218,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Engineering Culture & Standards */}
-      <section className="py-16 lg:py-24 bg-[#0C131F] text-white">
+      {/* Engineering Principles */}
+      <section className="py-16 lg:py-24 bg-[#0B1324] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
+          <RevealBlock direction="up" className="max-w-2xl mb-12 space-y-2">
+            <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
               Engineering Principles
-            </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
               Standards we apply to client systems and our own products alike.
             </h2>
           </RevealBlock>
@@ -166,8 +235,8 @@ export default function AboutPage() {
               const Icon = pillar.icon;
               return (
                 <ScrollStaggerItem key={pillar.title}>
-                  <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-7 space-y-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#E61626] text-white">
+                  <div className="h-full rounded-2xl border border-white/10 bg-[#141E36] p-7 space-y-3">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="font-display text-xl font-bold text-white">{pillar.title}</h3>
@@ -180,11 +249,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <EnquirySection
-        defaultDivision="IT Services"
-        heading="Partner with UK TekHood Pvt Ltd"
-        subheading="Connect with our Karnataka engineering and product leadership for ERP deployments, SaaS builds, or digital platform collaborations."
-      />
+      <EnquirySection />
     </>
   );
 }

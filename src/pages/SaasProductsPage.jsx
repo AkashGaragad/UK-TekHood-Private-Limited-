@@ -53,35 +53,35 @@ export default function SaasProductsPage() {
   return (
     <>
       <PageMeta
-        title="SaaS Products Engineering"
-        description="Multi-tenant B2B SaaS architecture, subscription billing engines, RBAC identity systems, and proprietary SaaS suites from UK TekHood Pvt Ltd."
+        title="SaaS Application Development"
+        description="Multi-tenant SaaS application development, subscription billing engines, RBAC identity systems, and cloud software by UK TekHood Private Limited."
         path="/saas-products"
       />
 
-      {/* Bright Architectural Hero */}
-      <section className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] py-14 lg:py-20 bg-arch-grid-light border-b border-[#E7DEC9]">
+      {/* Dark Hero */}
+      <section className="bg-[#0B1324] text-white py-14 lg:py-20 border-b border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
-              DIV-02 · SaaS Products Division
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+              Service · SaaS Application Development
             </span>
-            <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
-              Multi-Tenant Cloud Software Engineered for Scale.
+            <h1 className="font-display text-3xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-white">
+              SaaS Application Development Engineered for Scale.
             </h1>
-            <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
+            <p className="text-base sm:text-lg leading-relaxed text-slate-300">
               We build both proprietary SaaS suites and partner SaaS platforms—combining strict tenant isolation, metered subscription billing, role-based access control, and real-time operational telemetry.
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 pt-1">
               <Link
                 to="/products/tekflow-ops"
-                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] hover:brightness-105 active:scale-[0.98] transition-all"
               >
                 <span>Inspect TekFlow Ops (Beta)</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/insights/multi-tenant-saas-isolation-patterns"
-                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] active:scale-[0.98] transition-all"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.98] transition-all"
               >
                 Read Tenancy Engineering Brief
               </Link>
@@ -271,7 +271,7 @@ export default function SaasProductsPage() {
         </section>
       )}
 
-      <EnquirySection defaultDivision="SaaS Products" />
+      <EnquirySection defaultDivision="SaaS Application Development" />
     </>
   );
 }

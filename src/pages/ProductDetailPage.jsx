@@ -54,11 +54,11 @@ export default function ProductDetailPage() {
       />
 
       {/* Product Hero */}
-      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-12 lg:py-20 bg-arch-grid-light">
+      <section className="bg-[#0B1324] text-white border-b border-white/10 py-12 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <Link
             to="/products"
-            className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#0C131F]"
+            className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-amber-300 hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Products Ecosystem</span>
@@ -70,35 +70,37 @@ export default function ProductDetailPage() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     product.statusTone === 'live'
-                      ? 'bg-[#E61626] text-white'
+                      ? 'bg-emerald-500 text-white'
                       : product.statusTone === 'upcoming'
-                      ? 'bg-[#FFD400]/25 text-[#7A4400]'
-                      : 'bg-[#0C131F] text-white'
+                      ? 'bg-sky-500 text-white'
+                      : 'bg-indigo-500 text-white'
                   }`}
                 >
                   Status: {product.status}
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#667385]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                   {product.division}
                 </span>
               </div>
 
               {safeLogoUrl && (
-                <img
-                  src={safeLogoUrl}
-                  alt={`${product.name} official logo`}
-                  width={301}
-                  height={137}
-                  decoding="async"
-                  className="h-12 w-auto object-contain mix-blend-multiply"
-                />
+                <div className="inline-flex rounded-xl bg-white px-3.5 py-2 shadow-sm">
+                  <img
+                    src={safeLogoUrl}
+                    alt={`${product.name} official logo`}
+                    width={301}
+                    height={137}
+                    decoding="async"
+                    className="h-10 w-auto object-contain"
+                  />
+                </div>
               )}
 
-              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
+              <h1 className="font-display text-3xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-white">
                 {product.name}
               </h1>
-              <p className="text-base font-medium text-[#E61626]">{product.subtitle}</p>
-              <p className="text-base leading-relaxed text-[#4C5766]">{product.overview}</p>
+              <p className="text-base font-medium text-amber-300">{product.subtitle}</p>
+              <p className="text-base leading-relaxed text-slate-300">{product.overview}</p>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
                 {safeWebsiteUrl ? (
@@ -106,7 +108,7 @@ export default function ProductDetailPage() {
                     href={safeWebsiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"
+                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] hover:brightness-105 active:scale-[0.98] transition-all"
                   >
                     <span>{product.links.websiteLabel}</span>
                     <ArrowUpRight className="h-4 w-4" />
@@ -114,7 +116,7 @@ export default function ProductDetailPage() {
                 ) : (
                   <a
                     href="#product-enquiry"
-                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-6 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all"
+                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] hover:brightness-105 active:scale-[0.98] transition-all"
                   >
                     <span>Request Pilot / Early Access</span>
                   </a>

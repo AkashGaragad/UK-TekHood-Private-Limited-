@@ -400,7 +400,7 @@ export function CustomerLeadsModule({ actor, notify }) {
       contactName: '',
       email: '',
       phone: '',
-      division: 'IT Services',
+      division: 'Website Development',
       stage: 'Qualified',
       estimatedValueInr: 300000,
       owner: actor?.name || 'Aarav Deshpande',
@@ -668,13 +668,13 @@ export function CustomerLeadsModule({ actor, notify }) {
                   id="lead-div"
                   value={editing.division}
                   onChange={(e) => setEditing((p) => ({ ...p, division: e.target.value }))}
-                  className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+                  className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 text-sm"
                 >
-                  <option value="IT Services">IT Services</option>
-                  <option value="SaaS Products">SaaS Products</option>
-                  <option value="Digital Platforms">Digital Platforms</option>
+                  <option value="Website Development">Website Development</option>
+                  <option value="Mobile Application Development">Mobile Application Development</option>
+                  <option value="ERPs Development">ERPs Development</option>
+                  <option value="SaaS Application Development">SaaS Application Development</option>
                   <option value="UK RentServe">UK RentServe</option>
-                  <option value="Cloud & AI Systems">Cloud & AI Systems</option>
                 </select>
               </div>
               <div>

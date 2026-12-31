@@ -1,19 +1,19 @@
 export const COMPANY = {
-  legalName: 'UK TekHood Pvt Ltd',
+  legalName: 'UK TekHood Private Limited',
   shortName: 'UK TekHood',
-  tagline: 'Smart Software. Smarter Business.',
-  corporateTagline: 'Engineering Technology. Empowering Businesses.',
-  closingTagline: 'Smart Technology. Stronger Tomorrow.',
+  tagline: 'Building Practical Technology for a Connected World.',
+  corporateTagline: 'Website Development, Mobile Application Development, ERPs Development & SaaS Application Development.',
+  closingTagline: 'Building · Solving · Scaling',
   kannadaHeroBanner: 'ಆಧುನಿಕ ವ್ಯಾಪಾರಗಳಿಗೆ ಸ್ಮಾರ್ಟ್ ಸಾಫ್ಟ್‌ವೇರ್ ಪರಿಹಾರಗಳು',
   kannadaSubBanner: 'ನಿಮ್ಮ ವ್ಯಾಪಾರಕ್ಕೆ ಸ್ಮಾರ್ಟ್ ತಂತ್ರಜ್ಞಾನ, ಸುಲಭ ನಿರ್ವಹಣೆ ಮತ್ತು ವೇಗವಾದ ಬೆಳವಣಿಗೆ!',
   domain: 'www.uktekhood.in',
-  email: 'info@uktekhood.in',
+  email: 'connect@uktekhood.com',
   enterpriseEmail: 'enterprise@uktekhood.in',
   careersEmail: 'careers@uktekhood.in',
   phone: '+91 98765 43210',
   instagram: '@uktekhood',
-  region: 'Karnataka Technology Network — Hubballi–Dharwad & Bengaluru, India',
-  hqSummary: 'Hubballi–Dharwad & Bengaluru, Karnataka, India',
+  region: 'Bengaluru & Hubballi–Dharwad, Karnataka, India',
+  hqSummary: 'Bengaluru & Hubballi–Dharwad, Karnataka, India',
 };
 
 export const KARNATAKA_HUBS = [
@@ -27,14 +27,48 @@ export const KARNATAKA_HUBS = [
 
 export const BUSINESS_DIVISIONS = [
   {
-    id: 'it-services',
-    code: 'DIV-01',
-    name: 'IT Services & ERP',
-    shortTitle: 'ERP & Custom Business Software',
+    id: 'website-development',
+    code: 'SVC-01',
+    name: 'Website Development',
+    shortTitle: 'Custom Web Platforms & Portals',
+    path: '/services#website-development',
+    accent: '#F59E0B',
+    summary:
+      'High-speed corporate websites, e-commerce storefronts, booking portals, and SEO-optimized web applications tailored for conversion and reliability.',
+    capabilities: [
+      'Corporate & Brand Websites',
+      'E-Commerce & Online Portals',
+      'Performance & Core Web Vitals',
+      'CMS & Custom Web Applications',
+    ],
+    deliverableModel: 'Responsive, SEO-Ready Web Engineering',
+  },
+  {
+    id: 'mobile-app-development',
+    code: 'SVC-02',
+    name: 'Mobile Application Development',
+    shortTitle: 'Android & iOS Mobile Apps',
+    path: '/services#mobile-application-development',
+    accent: '#0EA5E9',
+    summary:
+      'Native and cross-platform Android/iOS mobile applications for customer booking, field operations, healthcare appointments, and digital marketplaces.',
+    capabilities: [
+      'Android & iOS Cross-Platform Apps',
+      'Customer Booking & Marketplace Apps',
+      'Offline-First Field Workforce Apps',
+      'App Store & Play Store Deployment',
+    ],
+    deliverableModel: 'Intuitive Mobile Product Delivery',
+  },
+  {
+    id: 'erps-development',
+    code: 'SVC-03',
+    name: 'ERPs Development',
+    shortTitle: 'Custom & Industry ERP Suites',
     path: '/it-services',
     accent: '#E61626',
     summary:
-      'End-to-end ERP suites, GST billing & accounting automation, cloud infrastructure, and legacy software modernization tailored for Indian enterprises.',
+      'End-to-end ERP suites, GST billing & inventory management, and custom operational software for retail, jewellery, healthcare, education, and hospitality.',
     capabilities: [
       'Jewellery, Retail & Supermarket ERP',
       'Hospital, Pharmacy & Clinic Management',
@@ -44,55 +78,21 @@ export const BUSINESS_DIVISIONS = [
     deliverableModel: 'Dedicated Engineering & Local Support',
   },
   {
-    id: 'saas-products',
-    code: 'DIV-02',
-    name: 'SaaS Products',
+    id: 'saas-app-development',
+    code: 'SVC-04',
+    name: 'SaaS Application Development',
     shortTitle: 'Multi-Tenant Cloud Software',
     path: '/saas-products',
     accent: '#FF6B00',
     summary:
-      'Design and engineering of resilient, subscription-ready SaaS applications built with tenant isolation, role-based access control, and telemetry.',
+      'Design and engineering of resilient, subscription-ready SaaS applications built with tenant isolation, role-based access control, and real-time analytics.',
     capabilities: [
       'Multi-Tenant Control Planes & RBAC',
-      'Flexible Subscription & Billing Engines',
+      'Subscription & Billing Engines',
       'Real-Time Operational Dashboards',
-      'Mobile & Web Companion Apps',
+      'Scalable Cloud APIs & Telemetry',
     ],
-    deliverableModel: 'Proprietary & Partner SaaS Incubation',
-  },
-  {
-    id: 'digital-platforms',
-    code: 'DIV-03',
-    name: 'Digital Platforms',
-    shortTitle: 'Websites, Mobile Apps & Marketplaces',
-    path: '/digital-platforms',
-    accent: '#FFD400',
-    summary:
-      'High-availability service marketplaces, real estate & rental platforms, e-commerce apps, and booking ecosystems built for regional Karnataka scale.',
-    capabilities: [
-      'Real Estate & Rental Platforms (UK RentServe)',
-      'E-commerce & Online Shopping Apps',
-      'Hospital & Doctor Appointment Apps',
-      'Hotel & Restaurant Booking Systems',
-    ],
-    deliverableModel: 'Regional & Vertical Platform Infrastructure',
-  },
-  {
-    id: 'cloud-ai-systems',
-    code: 'DIV-04',
-    name: 'Cloud & AI Systems',
-    shortTitle: 'Data Pipelines & Intelligent Automation',
-    path: '/products',
-    accent: '#0C131F',
-    summary:
-      'Applied automation, structured analytics, and event-driven cloud backends that power internal operations and UK TekHood ventures.',
-    capabilities: [
-      'Event-Driven Microservices & API Gateways',
-      'Structured Data Pipelines & Reports',
-      'Applied Workflow Automation',
-      'Zero-Trust Identity & Security Tooling',
-    ],
-    deliverableModel: 'Core Platform R&D & Enterprise Integration',
+    deliverableModel: 'Subscription & Multi-Tenant Cloud Architecture',
   },
 ];
 
@@ -238,7 +238,7 @@ export const INDUSTRIES = [
       'Localized search across Tier-1 and Tier-2 Karnataka districts',
       'Integrated booking state machines & dispute logs',
     ],
-    relatedDivision: 'Digital Platforms',
+    relatedDivision: 'Website & Mobile Development',
     featuredProduct: 'UK RentServe',
   },
   {
@@ -252,7 +252,7 @@ export const INDUSTRIES = [
       'Restaurant KOT routing and room desk management',
       'Supplier purchase orders & GST return exports',
     ],
-    relatedDivision: 'IT Services & ERP',
+    relatedDivision: 'ERPs Development',
     featuredProduct: 'UK TekHood ERP Suite',
   },
   {
@@ -266,7 +266,7 @@ export const INDUSTRIES = [
       'Automated campus fee ledgers, attendance & exam marks',
       'Role-gated portals for parents, patients, and administrators',
     ],
-    relatedDivision: 'SaaS Products',
+    relatedDivision: 'Mobile & ERP Development',
     featuredProduct: 'Campus & Clinic Suites',
   },
   {
@@ -280,7 +280,7 @@ export const INDUSTRIES = [
       'Usage metering, GST-compliant invoicing & webhooks',
       'Automated CI/CD pipelines and canary releases',
     ],
-    relatedDivision: 'SaaS Products',
+    relatedDivision: 'SaaS Application Development',
     featuredProduct: 'TekFlow Ops (Beta)',
   },
 ];
@@ -354,39 +354,39 @@ export const TECH_ECOSYSTEM = [
 export const OPEN_ROLES = [
   {
     id: 'role-fe-arch',
-    title: 'Senior Frontend & Motion Engineer',
+    title: 'Senior Frontend & Website Engineer',
     department: 'Engineering',
-    division: 'Digital Platforms',
+    division: 'Website Development',
     location: 'Hubballi / Hybrid (Karnataka)',
     type: 'Full-Time',
     summary:
-      'Architect responsive React applications, accessible design systems, and scroll-driven GSAP/Framer Motion interfaces across UK TekHood platforms.',
+      'Architect responsive React websites, accessible design systems, and high-performance web applications across UK TekHood platforms.',
   },
   {
     id: 'role-be-saas',
-    title: 'Backend Systems Engineer (ERP & SaaS)',
+    title: 'Backend Systems Engineer (ERPs & SaaS)',
     department: 'Engineering',
-    division: 'SaaS Products',
+    division: 'ERPs & SaaS Development',
     location: 'Hubballi / Bengaluru / Hybrid',
     type: 'Full-Time',
     summary:
-      'Design PostgreSQL multi-tenant schemas, GST billing engines, and high-throughput REST/event APIs.',
+      'Design PostgreSQL multi-tenant schemas, GST billing engines, and high-throughput REST APIs for ERPs and SaaS products.',
   },
   {
     id: 'role-cloud-devops',
-    title: 'Cloud Infrastructure & Support Engineer',
-    department: 'Infrastructure',
-    division: 'IT Services & ERP',
+    title: 'Mobile Application Developer (Android / iOS)',
+    department: 'Engineering',
+    division: 'Mobile Application Development',
     location: 'Karnataka (Hybrid)',
     type: 'Full-Time',
     summary:
-      'Manage cloud deployments, automated encrypted backups, and technical onboarding for Karnataka enterprise clients.',
+      'Build responsive, offline-resilient Android and iOS mobile applications for UK RentServe and client digital products.',
   },
   {
     id: 'role-product-design',
-    title: 'Product Designer (Enterprise & Mobile UX)',
+    title: 'Product Designer (Web, Mobile & ERP UX)',
     department: 'Design',
-    division: 'Digital Platforms',
+    division: 'Product Design',
     location: 'Hubballi / Hybrid',
     type: 'Full-Time',
     summary:

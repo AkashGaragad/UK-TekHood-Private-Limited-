@@ -15,7 +15,7 @@ export default function AppLayout({ children }) {
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return (
-      <div className="min-h-screen bg-[#FAF8F4] text-[#0C131F]">
+      <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
         {children}
       </div>
     );
@@ -25,7 +25,7 @@ export default function AppLayout({ children }) {
   const safeBannerPath = banner?.linkPath ? sanitizeInternalPath(banner.linkPath, '') : '';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFDF9] text-[#0C131F]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -42,12 +42,12 @@ export default function AppLayout({ children }) {
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? undefined : { opacity: 0 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 pt-[74px] focus:outline-none"
+          className="flex-1 pt-[74px] bg-[#0B1324] focus:outline-none"
         >
           {banner?.enabled && banner?.text && (
-            <div className="bg-[#0C131F] text-white border-b border-white/10">
+            <div className="bg-[#080E1B] text-white border-b border-white/10">
               <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E61626] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FF6B00] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B1324]">
                   <Megaphone className="h-3 w-3" />
                   {banner.badge || 'Announcement'}
                 </span>
@@ -55,7 +55,7 @@ export default function AppLayout({ children }) {
                 {safeBannerPath && (
                   <Link
                     to={safeBannerPath}
-                    className="inline-flex items-center gap-1 font-semibold text-[#FFD400] hover:text-[#FFD400] transition-colors"
+                    className="inline-flex items-center gap-1 font-semibold text-[#FBBF24] hover:text-white transition-colors"
                   >
                     <span>{banner.linkLabel || 'Read More'}</span>
                     <ArrowRight className="h-3 w-3" />
@@ -64,7 +64,7 @@ export default function AppLayout({ children }) {
               </div>
             </div>
           )}
-          {children}
+          <div className="bg-[#F8FAFC]">{children}</div>
         </motion.main>
       </AnimatePresence>
 

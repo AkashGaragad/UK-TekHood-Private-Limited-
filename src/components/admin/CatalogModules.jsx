@@ -14,7 +14,14 @@ export function ServicesModule({ actor, notify }) {
   const [editing, setEditing] = useState(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
 
-  const categories = ['All', 'ERP Suite', 'IT Service', 'Cloud & DevOps'];
+  const categories = [
+    'All',
+    'Website Development',
+    'Mobile Application Development',
+    'ERPs Development',
+    'SaaS Application Development',
+    'ERP Suite',
+  ];
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -34,9 +41,9 @@ export function ServicesModule({ actor, notify }) {
       id: '',
       number: String(services.length + 1).padStart(2, '0'),
       title: '',
-      tag: 'Enterprise',
-      category: 'ERP Suite',
-      pricingModel: 'Subscription / Custom',
+      tag: 'Web Engineering',
+      category: 'Website Development',
+      pricingModel: 'Fixed Scope / Milestone',
       summary: '',
       highlightsText: '',
       active: true,
@@ -78,15 +85,15 @@ export function ServicesModule({ actor, notify }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#0C131F]">Services & ERP Suites</h2>
-          <p className="text-sm text-[#4C5766]">
-            Manage IT Services, industry ERP modules, and cloud engineering offerings shown on Home & IT Services pages.
+          <h2 className="font-display text-2xl font-bold text-[#0F172A]">Core Services &amp; ERP Suites</h2>
+          <p className="text-sm text-slate-600">
+            Manage Website Development, Mobile Application Development, ERPs Development, SaaS Application Development, and industry ERP modules.
           </p>
         </div>
         <button
           type="button"
           onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-5 text-sm font-bold text-[#0B1324] shadow-sm hover:brightness-105 shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Service</span>
@@ -244,11 +251,13 @@ export function ServicesModule({ actor, notify }) {
                   id="svc-cat"
                   value={editing.category}
                   onChange={(e) => setEditing((p) => ({ ...p, category: e.target.value }))}
-                  className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+                  className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 text-sm"
                 >
+                  <option value="Website Development">Website Development</option>
+                  <option value="Mobile Application Development">Mobile Application Development</option>
+                  <option value="ERPs Development">ERPs Development</option>
+                  <option value="SaaS Application Development">SaaS Application Development</option>
                   <option value="ERP Suite">ERP Suite</option>
-                  <option value="IT Service">IT Service</option>
-                  <option value="Cloud & DevOps">Cloud & DevOps</option>
                 </select>
               </div>
               <div>

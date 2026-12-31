@@ -17,15 +17,15 @@ const INITIAL_FORM = {
   fullName: '',
   workEmail: '',
   organization: '',
-  division: 'IT Services',
+  division: 'Website Development',
   projectScope: '',
   botcheck: false,
 };
 
 export default function EnquirySection({
-  defaultDivision = 'IT Services',
+  defaultDivision = 'Website Development',
   heading = 'Start a Technical or Business Conversation',
-  subheading = 'Share your system goals, product roadmap, or platform partnership inquiry. Our engineering leadership reviews every brief directly.',
+  subheading = 'Share your website, mobile app, ERP, or SaaS development goals. Our engineering team reviews every brief directly.',
   compact = false,
 }) {
   const { websiteContent, submitEnquiry } = useSiteData();
@@ -172,55 +172,55 @@ export default function EnquirySection({
   return (
     <section
       aria-labelledby="enquiry-heading"
-      className={`${compact ? 'py-12 sm:py-14' : 'py-14 sm:py-18 lg:py-24'} bg-[#FAF5EC] border-t border-[#E7DEC9]`}
+      className={`${compact ? 'py-12 sm:py-14' : 'py-14 sm:py-18 lg:py-24'} bg-[#F8FAFC] border-t border-slate-200`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Narrative */}
           <RevealBlock direction="left" className="lg:col-span-5 space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E7DEC9] bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800">
               Business & Product Enquiry
             </span>
             <h2
               id="enquiry-heading"
-              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F] leading-[1.12]"
+              className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-[1.12]"
             >
               {heading}
             </h2>
-            <p className="text-base leading-relaxed text-[#4C5766]">
+            <p className="text-base leading-relaxed text-[#475569]">
               {subheading}
             </p>
 
-            <div className="space-y-4 pt-3 border-t border-[#E7DEC9]">
+            <div className="space-y-4 pt-3 border-t border-slate-200">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-[#E61626] shrink-0 mt-0.5" />
+                <ShieldCheck className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0C131F]">
+                  <h3 className="text-sm font-semibold text-[#0F172A]">
                     Karnataka Local Technical Support
                   </h3>
-                  <p className="text-sm text-[#4C5766]">
-                    Direct evaluation for ERP Suites, SaaS Apps, Digital Platforms & UK RentServe.
+                  <p className="text-sm text-[#475569]">
+                    Direct evaluation for Website Development, Mobile Apps, ERPs, SaaS Applications &amp; UK RentServe.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-[#C44D00] shrink-0 mt-0.5" />
+                <Mail className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0C131F]">
+                  <h3 className="text-sm font-semibold text-[#0F172A]">
                     Direct Contact Desk
                   </h3>
-                  <p className="text-sm text-[#4C5766]">
+                  <p className="text-sm text-[#475569]">
                     Email{' '}
                     <a
                       href={`mailto:${sanitizeMailto(COMPANY.email)}`}
-                      className="inline-flex items-center min-h-[32px] font-medium text-[#E61626] underline underline-offset-2"
+                      className="inline-flex items-center min-h-[32px] font-medium text-amber-700 underline underline-offset-2"
                     >
                       {COMPANY.email}
                     </a>{' '}
                     or call{' '}
                     <a
                       href={`tel:${sanitizeTel(COMPANY.phone)}`}
-                      className="inline-flex items-center min-h-[32px] font-medium text-[#0C131F] underline decoration-[#E7DEC9] underline-offset-2"
+                      className="inline-flex items-center min-h-[32px] font-medium text-[#0F172A] underline decoration-slate-300 underline-offset-2"
                     >
                       {COMPANY.phone}
                     </a>
@@ -232,7 +232,7 @@ export default function EnquirySection({
 
           {/* Right Structured Form */}
           <RevealBlock direction="right" className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-8 shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
               {submittedRef ? (
                 <div className="py-8 text-center space-y-4" role="status" aria-live="polite">
                   <div
@@ -422,12 +422,11 @@ export default function EnquirySection({
                         onChange={handleChange('division')}
                         className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                       >
-                        <option value="IT Services">IT Services & Modernization</option>
-                        <option value="SaaS Products">SaaS Products Engineering</option>
-                        <option value="Digital Platforms">Digital Platforms & Marketplaces</option>
+                        <option value="Website Development">Website Development</option>
+                        <option value="Mobile Application Development">Mobile Application Development</option>
+                        <option value="ERPs Development">ERPs Development</option>
+                        <option value="SaaS Application Development">SaaS Application Development</option>
                         <option value="UK RentServe">UK RentServe Partnership / Platform</option>
-                        <option value="TekFlow Ops">TekFlow Ops (Beta Access)</option>
-                        <option value="Cloud & AI Systems">Cloud & AI Architecture</option>
                       </select>
                     </div>
                   </div>
@@ -465,7 +464,7 @@ export default function EnquirySection({
                       type="submit"
                       disabled={submitting}
                       aria-busy={submitting}
-                      className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
+                      className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] shadow-sm hover:brightness-105 disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
                     >
                       {submitting ? (
                         <>

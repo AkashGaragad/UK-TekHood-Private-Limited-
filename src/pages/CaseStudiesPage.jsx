@@ -6,7 +6,13 @@ import EnquirySection from '../components/common/EnquirySection';
 import { RevealBlock } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
 
-const DIVISIONS = ['All', 'Digital Platforms', 'SaaS Products', 'IT Services', 'Cloud & AI Systems'];
+const DIVISIONS = [
+  'All',
+  'Website & Mobile Apps',
+  'Mobile Application Development',
+  'ERPs Development',
+  'SaaS Application Development',
+];
 
 export default function CaseStudiesPage() {
   const [searchParams] = useSearchParams();
@@ -30,20 +36,20 @@ export default function CaseStudiesPage() {
     <>
       <PageMeta
         title="Case Studies"
-        description="Architectural case studies across UK TekHood Pvt Ltd’s Digital Platforms, SaaS Products, IT Services, and Cloud Systems divisions."
+        description="Architectural case studies across Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development by UK TekHood Private Limited."
         path="/case-studies"
       />
 
-      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-14 lg:py-20 bg-arch-grid-light">
+      <section className="bg-[#0B1324] text-white border-b border-white/10 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
+            <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
               Architectural Case Studies
-            </p>
-            <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-[#0C131F]">
+            </span>
+            <h1 className="font-display text-3xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-white">
               Engineering challenges solved with durable systems.
             </h1>
-            <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
+            <p className="text-base sm:text-lg leading-relaxed text-slate-300">
               Explore how UK TekHood approaches tenant isolation, zero-downtime cloud migrations, offline-first field apps, and regional marketplace platforms.
             </p>
           </div>
@@ -56,10 +62,10 @@ export default function CaseStudiesPage() {
                 type="button"
                 aria-selected={division === div}
                 onClick={() => setDivision(div)}
-                className={`min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
+                className={`min-h-[44px] shrink-0 rounded-full px-4 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                   division === div
-                    ? 'bg-[#0C131F] text-white'
-                    : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
+                    ? 'bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#0B1324]'
+                    : 'bg-white/10 border border-white/15 text-slate-200 hover:bg-white/15'
                 }`}
               >
                 {div}

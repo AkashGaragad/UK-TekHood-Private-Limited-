@@ -36,7 +36,7 @@ export function CaseStudiesModule({ actor, notify }) {
     setEditing({
       isNew: true,
       slug: '',
-      division: 'IT Services',
+      division: 'Website & Mobile Apps',
       title: '',
       clientType: 'Enterprise Client',
       region: 'Karnataka, India',
@@ -214,12 +214,12 @@ export function CaseStudiesModule({ actor, notify }) {
                   id="cs-div"
                   value={editing.division}
                   onChange={(e) => setEditing((p) => ({ ...p, division: e.target.value }))}
-                  className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
+                  className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 text-sm"
                 >
-                  <option value="Digital Platforms">Digital Platforms</option>
-                  <option value="SaaS Products">SaaS Products</option>
-                  <option value="IT Services">IT Services</option>
-                  <option value="Cloud & AI Systems">Cloud & AI Systems</option>
+                  <option value="Website & Mobile Apps">Website &amp; Mobile Apps</option>
+                  <option value="Mobile Application Development">Mobile Application Development</option>
+                  <option value="ERPs Development">ERPs Development</option>
+                  <option value="SaaS Application Development">SaaS Application Development</option>
                 </select>
               </div>
               <div>
@@ -776,7 +776,7 @@ export function CareersModule({ actor, notify }) {
       id: '',
       title: '',
       department: 'Engineering',
-      division: 'Digital Platforms',
+      division: 'Website Development',
       location: 'Hubballi / Hybrid (Karnataka)',
       type: 'Full-Time',
       experience: '2–4 Years',
@@ -1017,15 +1017,21 @@ export function CareersModule({ actor, notify }) {
               </div>
               <div>
                 <label htmlFor="role-div" className="block text-xs font-semibold text-[#0C131F] mb-1">
-                  Division
+                  Service / Track
                 </label>
-                <input
+                <select
                   id="role-div"
-                  type="text"
                   value={editing.division}
                   onChange={(e) => setEditing((p) => ({ ...p, division: e.target.value }))}
-                  className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm"
-                />
+                  className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-[#F8FAFC] px-3 text-sm"
+                >
+                  <option value="Website Development">Website Development</option>
+                  <option value="Mobile Application Development">Mobile Application Development</option>
+                  <option value="ERPs Development">ERPs Development</option>
+                  <option value="SaaS Application Development">SaaS Application Development</option>
+                  <option value="UK RentServe">UK RentServe</option>
+                  <option value="Product Design">Product Design</option>
+                </select>
               </div>
             </div>
 

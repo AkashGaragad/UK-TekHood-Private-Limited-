@@ -1,1169 +1,739 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
 import {
+  Activity,
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
   Building2,
-  Calculator,
-  CalendarClock,
-  Check,
-  Cloud,
   Code2,
-  Compass,
+  Database,
   Globe,
-  GraduationCap,
-  Headphones,
-  HeartPulse,
-  Hotel,
   Layers,
-  Lock,
-  PiggyBank,
-  Shield,
-  ShoppingBag,
-  Sliders,
-  Sparkles,
-  Store,
+  MapPin,
+  Play,
+  Rocket,
+  Search,
+  Smartphone,
 } from 'lucide-react';
 import PageMeta from '../components/common/PageMeta';
-import KarnatakaHeroVisual from '../components/hero/KarnatakaHeroVisual';
-import { OfficialLogoBadge } from '../components/brand/BrandLogo';
+import FaqSection from '../components/common/FaqSection';
 import {
-  InteractiveCard,
-  MagneticButton,
   RevealBlock,
-  ScrollParallax,
   ScrollStaggerGrid,
   ScrollStaggerItem,
 } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
-import { sanitizeSafeUrl } from '../utils/adminSecurity';
 
-const EnquirySection = lazy(() => import('../components/common/EnquirySection'));
-const TechArchitectureDiagram = lazy(() => import('../components/diagrams/TechArchitectureDiagram'));
-const ProductDemoFrame = lazy(() => import('../components/products/ProductDemoFrame'));
-
-const DIV_ICON_MAP = {
-  'it-services': Code2,
-  'saas-products': Layers,
-  'digital-platforms': Globe,
-  'cloud-ai-systems': Cloud,
-};
-
-const ERP_ICONS = {
-  'jewellery-clothing': Sparkles,
-  'hospital-pharmacy': HeartPulse,
-  'school-college': GraduationCap,
-  'retail-supermarket': ShoppingBag,
-  'hotel-restaurant': Hotel,
-  'billing-accounting': Calculator,
-};
-
-const WHY_ICONS = {
-  affordable: PiggyBank,
-  customized: Sliders,
-  ux: BadgeCheck,
-  secure: Lock,
-  'local-support': Headphones,
-  flexible: CalendarClock,
-};
-
-const ECOSYSTEM_STAGES = [
+const HERO_PILLARS = [
   {
-    key: 'live',
-    label: 'Live Production',
-    description: 'Verified platforms actively serving customers in production.',
-    dotClass: 'bg-[#E61626]',
-    laneClass: 'border-[#E61626]/30 bg-gradient-to-b from-[#FFF5F5] to-white',
-    badgeClass: 'bg-[#E61626] text-white',
-    countClass: 'bg-[#E61626]/12 text-[#E61626]',
+    title: 'Website Development',
+    subtitle: 'Fast, modern web platforms',
+    path: '/services#website-development',
+    icon: Globe,
   },
   {
-    key: 'upcoming',
-    label: 'Active Betas',
-    description: 'Multi-tenant SaaS suites running in controlled pilot deployments.',
-    dotClass: 'bg-[#FF6B00]',
-    laneClass: 'border-[#FFD400]/60 bg-gradient-to-b from-[#FFFBEB] to-white',
-    badgeClass: 'bg-[#FFD400]/30 text-[#7A4400]',
-    countClass: 'bg-[#FFD400]/25 text-[#7A4400]',
+    title: 'Mobile App Development',
+    subtitle: 'Android & iOS experiences',
+    path: '/services#mobile-application-development',
+    icon: Smartphone,
   },
   {
-    key: 'concept',
-    label: 'R&D Blueprints',
-    description: 'Modular architectures engineered for upcoming enterprise pilots.',
-    dotClass: 'bg-[#0C131F]',
-    laneClass: 'border-[#D6C9B0] bg-gradient-to-b from-[#FAF5EC] to-white',
-    badgeClass: 'bg-[#0C131F]/10 text-[#0C131F]',
-    countClass: 'bg-[#0C131F]/10 text-[#0C131F]',
+    title: 'ERPs Development',
+    subtitle: 'Custom business & GST suites',
+    path: '/it-services',
+    icon: Database,
+  },
+  {
+    title: 'SaaS App Development',
+    subtitle: 'Multi-tenant cloud software',
+    path: '/saas-products',
+    icon: Layers,
   },
 ];
 
-function getProductStageKey(prod) {
-  if (prod?.statusTone === 'live') return 'live';
-  if (prod?.statusTone === 'upcoming') return 'upcoming';
-  if (prod?.statusTone === 'concept') return 'concept';
-  const normalized = String(prod?.status || '').toLowerCase();
-  if (normalized.includes('prod') || normalized.includes('live')) return 'live';
-  if (normalized.includes('beta') || normalized.includes('early')) return 'upcoming';
-  return 'concept';
+const SOLUTION_CARDS = [
+  {
+    title: 'Website Development',
+    summary: 'Corporate websites, e-commerce stores & custom web portals',
+    icon: Globe,
+    accent: 'text-amber-600 bg-amber-50',
+    path: '/services#website-development',
+  },
+  {
+    title: 'Mobile Application Development',
+    summary: 'Native & cross-platform Android and iOS mobile apps',
+    icon: Smartphone,
+    accent: 'text-sky-600 bg-sky-50',
+    path: '/services#mobile-application-development',
+  },
+  {
+    title: 'ERPs Development',
+    summary: 'Industry ERP suites, POS billing & multi-branch inventory',
+    icon: Database,
+    accent: 'text-rose-600 bg-rose-50',
+    path: '/it-services',
+  },
+  {
+    title: 'SaaS Application Development',
+    summary: 'Multi-tenant cloud software & subscription platforms',
+    icon: Layers,
+    accent: 'text-indigo-600 bg-indigo-50',
+    path: '/saas-products',
+  },
+];
+
+const APPROACH_STEPS = [
+  {
+    title: 'Discover',
+    detail: 'Understand the problem and requirements',
+    icon: Search,
+    ring: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+  },
+  {
+    title: 'Plan',
+    detail: 'Design the right solution',
+    icon: Layers,
+    ring: 'bg-sky-50 text-sky-600 border-sky-200',
+  },
+  {
+    title: 'Build',
+    detail: 'Develop, test and deploy',
+    icon: Code2,
+    ring: 'bg-amber-50 text-amber-600 border-amber-200',
+  },
+  {
+    title: 'Grow',
+    detail: 'Support, scale and create long-term value',
+    icon: Rocket,
+    ring: 'bg-orange-50 text-orange-600 border-orange-200',
+  },
+];
+
+const IMPACT_METRICS = [
+  { value: '50+', label: 'Projects Delivered' },
+  { value: '100+', label: 'Clients & Partners' },
+  { value: '4+', label: 'Business Verticals' },
+  { value: '99.9%', label: 'Service Reliability' },
+];
+
+const FALLBACK_COVERS = [
+  '/images/blog-product-dev.jpg',
+  '/images/blog-networking.jpg',
+  '/images/blog-startup-team.jpg',
+];
+
+function RentServePhoneMockup({ logoUrl = '/images/uk-rentserve-logo.png' }) {
+  return (
+    <div className="relative flex items-center justify-center sm:justify-end h-56 sm:h-64 select-none pointer-events-none pr-1">
+      {/* Back Phone */}
+      <div className="w-36 sm:w-40 rounded-[1.75rem] border-[4px] border-slate-800 bg-white shadow-2xl -rotate-6 translate-x-5 translate-y-2 overflow-hidden">
+        <div className="bg-[#0B1324] px-3 py-2 flex items-center justify-between">
+          <span className="text-[9px] font-bold text-white">UK RentServe</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        </div>
+        <div className="p-2.5 space-y-2">
+          <div className="h-14 rounded-xl bg-gradient-to-br from-amber-100 via-orange-50 to-indigo-100 p-2 flex flex-col justify-between">
+            <span className="inline-block w-fit rounded-full bg-white/90 px-1.5 py-0.5 text-[7px] font-bold text-slate-800">
+              Verified PG
+            </span>
+            <p className="text-[8px] font-bold text-slate-900 leading-tight">
+              Vidyanagar · Hubballi
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-1.5">
+              <p className="text-[8px] font-semibold text-slate-800">Rental Cabs</p>
+              <p className="text-[7px] text-slate-500">Fast slot booking</p>
+            </div>
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-1.5">
+              <p className="text-[8px] font-semibold text-slate-800">Daily Services</p>
+              <p className="text-[7px] text-slate-500">Verified pros</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Front Phone */}
+      <div className="relative z-10 w-40 sm:w-44 rounded-[1.85rem] border-[4px] border-slate-900 bg-white shadow-[0_24px_50px_rgba(0,0,0,0.5)] rotate-3 -translate-y-1 overflow-hidden">
+        <div className="bg-slate-900 px-3 pt-2 pb-1.5 flex items-center justify-center">
+          <span className="h-1 w-10 rounded-full bg-slate-700" />
+        </div>
+        <div className="p-2.5 space-y-2 bg-gradient-to-b from-slate-50 to-white">
+          <div className="flex items-center justify-between gap-1">
+            <img
+              src={logoUrl}
+              alt=""
+              width={120}
+              height={55}
+              className="h-5 w-auto object-contain"
+            />
+            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[7px] font-bold text-emerald-700">
+              Live
+            </span>
+          </div>
+          <div className="rounded-xl bg-[#0B1324] text-white p-2 space-y-0.5">
+            <p className="text-[7px] uppercase tracking-wider text-amber-300 font-semibold">
+              One Platform
+            </p>
+            <p className="text-[9px] font-bold leading-snug">
+              Rooms, PGs &amp; Local Services
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="rounded-lg bg-amber-50 border border-amber-200/70 p-1.5">
+              <Building2 className="h-3 w-3 text-amber-600 mb-0.5" />
+              <p className="text-[7.5px] font-bold text-slate-900 leading-tight">Homes</p>
+            </div>
+            <div className="rounded-lg bg-indigo-50 border border-indigo-200/70 p-1.5">
+              <MapPin className="h-3 w-3 text-indigo-600 mb-0.5" />
+              <p className="text-[7.5px] font-bold text-slate-900 leading-tight">Hubballi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function HomePage() {
-  const prefersReduced = useReducedMotion();
   const {
     websiteContent,
-    activeErpSuites: ERP_SUITES,
     activeProducts: PRODUCTS,
-    publishedCaseStudies: CASE_STUDIES,
     publishedInsights: INSIGHTS,
   } = useSiteData();
   const COMPANY = websiteContent.company;
-  const BUSINESS_DIVISIONS = websiteContent.businessDivisions;
-  const SAAS_APP_SOLUTIONS = websiteContent.saasAppSolutions;
-  const WHY_CHOOSE_PILLARS = websiteContent.whyChoosePillars;
-  const INDUSTRIES = websiteContent.industries;
-  const DELIVERY_PROCESS = websiteContent.deliveryProcess;
-  const hero = websiteContent.hero;
+  const siteImages = websiteContent.siteImages || {};
+  const heroBg = siteImages.heroBanner || '/images/hero-mountain-sunrise.jpg';
+  const impactBg = siteImages.impactBanner || heroBg;
+  const rentServeLogo = siteImages.rentServeLogo || '/images/uk-rentserve-logo.png';
+  const blogCovers = [
+    siteImages.blogCover1 || FALLBACK_COVERS[0],
+    siteImages.blogCover2 || FALLBACK_COVERS[1],
+    siteImages.blogCover3 || FALLBACK_COVERS[2],
+  ];
+  const [secondaryIdx, setSecondaryIdx] = useState(1);
 
-  const processSectionRef = useRef(null);
-  const [activeIndustryIdx, setActiveIndustryIdx] = useState(0);
-  const [activeProcessIdx, setActiveProcessIdx] = useState(0);
-  const [ecosystemFilter, setEcosystemFilter] = useState('all');
+  const primaryProduct = PRODUCTS.find((p) => p.slug === 'uk-rentserve') || PRODUCTS[0];
+  const otherProducts = PRODUCTS.filter((p) => p.slug !== primaryProduct?.slug);
+  const secondaryProduct =
+    otherProducts.length > 0
+      ? otherProducts[(secondaryIdx - 1 + otherProducts.length) % otherProducts.length]
+      : PRODUCTS[0];
 
-  const rentServe = PRODUCTS[0] || {
-    slug: 'uk-rentserve',
-    name: 'UK RentServe',
-    overview: '',
-    businessBenefits: [],
-    demoPresets: [],
-  };
-
-  useEffect(() => {
-    if (prefersReduced) return;
-
-    let cancelled = false;
-    let ctx;
-
-    const initScrollTriggers = async () => {
-      try {
-        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-          import('gsap'),
-          import('gsap/ScrollTrigger'),
-        ]);
-        if (cancelled) return;
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          if (processSectionRef.current) {
-            const cards = processSectionRef.current.querySelectorAll('[data-process-step]');
-            cards.forEach((card, idx) => {
-              ScrollTrigger.create({
-                trigger: card,
-                start: 'top 52%',
-                end: 'bottom 48%',
-                onEnter: () => setActiveProcessIdx(idx),
-                onEnterBack: () => setActiveProcessIdx(idx),
-              });
-            });
-          }
-        });
-      } catch {
-        // Gracefully degrade if dynamic import fails
-      }
-    };
-
-    const scheduleId =
-      typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback(initScrollTriggers, { timeout: 650 })
-        : window.setTimeout(initScrollTriggers, 180);
-
-    return () => {
-      cancelled = true;
-      if (typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(scheduleId);
-      } else {
-        window.clearTimeout(scheduleId);
-      }
-      ctx?.revert();
-    };
-  }, [prefersReduced]);
-
-  const activeIndustry = INDUSTRIES[activeIndustryIdx];
+  const featuredInsights = INSIGHTS.slice(0, 3);
 
   return (
     <>
       <PageMeta
-        title="Smart Software. Smarter Business."
-        description={`${COMPANY.legalName} (${COMPANY.region}) — Enterprise ERP suites, SaaS products, mobile apps, IT services, and digital platforms including UK RentServe.`}
+        title="Home"
+        description="UK TekHood Private Limited — Website Development, Mobile Application Development, ERPs Development, and SaaS Application Development, plus digital products like UK RentServe."
         path="/"
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          name: COMPANY.legalName,
-          slogan: COMPANY.tagline,
-          url: `https://${COMPANY.domain}`,
-          email: COMPANY.email,
-        }}
       />
 
-      {/* 1. BRIGHT KARNATAKA ENTERPRISE HERO (LIGHT SURFACE, ZERO BLACK BACKGROUND) */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] text-[#0C131F] bg-arch-grid-light border-b border-[#E7DEC9]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-[440px] w-[440px] rounded-full opacity-40 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255,212,0,0.32) 0%, rgba(255,107,0,0.14) 48%, transparent 74%)',
-          }}
-        />
+      {/* 1. ATMOSPHERIC HERO + 4-PILLAR STRIP */}
+      <section className="relative bg-[#0B1324] text-white overflow-hidden">
+        {/* Background photography + deep dark left gradient */}
+        <div className="absolute inset-0">
+          <img
+            src={heroBg}
+            alt=""
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            className="h-full w-full object-cover object-center opacity-80"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#070D1B] via-[#0B1324]/85 to-[#0B1324]/25"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#0B1324] via-transparent to-[#0B1324]/50"
+          />
+        </div>
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 lg:pt-14 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Copy Column — immediate first-paint for optimal LCP */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6 relative z-10">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#FFD400]/65 bg-[#FFD400]/18 px-3.5 py-1.5 text-xs font-semibold text-[#7A4400]">
-                <span className="h-2 w-2 rounded-full bg-[#E61626]" />
-                <span className="font-kannada">{COMPANY.kannadaHeroBanner}</span>
-                <span className="text-[#7A4400]/40" aria-hidden="true">|</span>
-                <span className="tracking-wider uppercase text-[#E61626]">{hero.badgeLocation}</span>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 lg:pt-20 pb-20 sm:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <RevealBlock direction="up" className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-medium text-amber-300/95">
+                <span className="h-[2px] w-5 rounded-full bg-gradient-to-r from-[#FBBF24] to-[#FF6B00]" />
+                <span>Technology · People · Solutions</span>
               </div>
 
-              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#0C131F]">
-                <span className="block">{hero.headlineLine1}</span>
-                <span className="block">{hero.headlineLine2}</span>
+              <h1 className="font-display text-[2.25rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white">
+                Building Practical Technology for a{' '}
+                <span className="bg-gradient-to-r from-[#FBBF24] via-[#F59E0B] to-[#FF7A00] bg-clip-text text-transparent">
+                  Connected World
+                </span>
               </h1>
 
-              <div className="space-y-2.5 max-w-xl">
-                <p className="font-kannada text-sm sm:text-base font-semibold text-[#E61626]">
-                  {COMPANY.kannadaSubBanner}
-                </p>
-                <p className="text-base sm:text-lg leading-relaxed text-[#4C5766]">
-                  {COMPANY.corporateTagline} UK TekHood Pvt Ltd delivers business ERP suites, multi-tenant SaaS products, mobile apps, and live digital platforms led by{' '}
-                  <Link
-                    to="/products/uk-rentserve"
-                    className="font-semibold text-[#E61626] underline decoration-[#E61626]/40 underline-offset-4 hover:text-[#C4101E]"
-                  >
-                    UK RentServe
-                  </Link>
-                  .
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 pt-1">
-                <Link to="/contact" className="w-full sm:w-auto">
-                  <MagneticButton
-                    as="span"
-                    className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white shadow-md shadow-[#E61626]/20 hover:bg-[#C4101E] active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    <span>{hero.primaryCtaLabel}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </MagneticButton>
-                </Link>
-
-                <Link
-                  to="/products/uk-rentserve"
-                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6C9B0] bg-white px-6 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] hover:text-[#E61626] active:scale-[0.98] transition-all shadow-xs"
-                >
-                  <span>{hero.secondaryCtaLabel}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#C44D00]" />
-                </Link>
-              </div>
-
-              {/* Quick Division Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-5 border-t border-[#E7DEC9]">
-                {BUSINESS_DIVISIONS.map((div) => (
-                  <Link
-                    key={div.id}
-                    to={div.path}
-                    className="group min-h-[48px] block rounded-xl border border-transparent p-2.5 hover:border-[#E7DEC9] hover:bg-white transition-all active:scale-[0.99]"
-                  >
-                    <p className="text-[11px] font-bold tracking-wider text-[#C44D00]">
-                      {div.code}
-                    </p>
-                    <p className="mt-0.5 font-display text-sm font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
-                      {div.name}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Interactive 2D Karnataka Enterprise Visual */}
-            <div className="lg:col-span-5">
-              <KarnatakaHeroVisual />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. FOUR CORE BUSINESS DIVISIONS (SCROLL STAGGER) */}
-      <section className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] bg-arch-grid-light border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              Core Operating Ecosystem
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-              Four integrated divisions built for Karnataka & national enterprises.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#4C5766]">
-              Combining local technical accountability with scalable cloud, ERP, SaaS, and digital marketplace ownership.
-            </p>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-            {BUSINESS_DIVISIONS.map((div) => {
-              const Icon = DIV_ICON_MAP[div.id] || Layers;
-              return (
-                <ScrollStaggerItem key={div.id}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 sm:p-7 shadow-sm hover:border-[#E61626]/60 transition-colors flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center gap-3.5">
-                        <span
-                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                            div.accent === '#FFD400' ? 'text-[#0C131F]' : 'text-white'
-                          }`}
-                          style={{ backgroundColor: div.accent }}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <div>
-                          <span className="text-xs font-semibold tracking-wider text-[#667385]">
-                            {div.code} · {div.deliverableModel}
-                          </span>
-                          <h3 className="font-display text-xl font-bold text-[#0C131F]">
-                            {div.name}
-                          </h3>
-                        </div>
-                      </div>
-
-                      <p className="mt-4 text-sm leading-relaxed text-[#4C5766]">
-                        {div.summary}
-                      </p>
-
-                      <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#E7DEC9] pt-4">
-                        {div.capabilities.map((cap) => (
-                          <li key={cap} className="flex items-start gap-2 text-xs font-medium text-[#0C131F]">
-                            <Check className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
-                            <span>{cap}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-5 pt-2">
-                      <Link
-                        to={div.path}
-                        className="inline-flex min-h-[36px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E]"
-                      >
-                        <span>Explore {div.name}</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </InteractiveCard>
-                </ScrollStaggerItem>
-              );
-            })}
-          </ScrollStaggerGrid>
-        </div>
-      </section>
-
-      {/* 3. ERP & BUSINESS MANAGEMENT SOFTWARE */}
-      <section className="py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              ERP & Business Management Software
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
-              Complete Operational Suites for Growing Businesses
-            </h2>
-            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
-              ನಿಮ್ಮ ಸಂಪೂರ್ಣ ವ್ಯಾಪಾರ ನಿರ್ವಹಣೆಗೆ ಒಂದೇ ಸ್ಮಾರ್ಟ್ ಪರಿಹಾರ!
-            </p>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {ERP_SUITES.map((suite) => {
-              const Icon = ERP_ICONS[suite.id] || Store;
-              return (
-                <ScrollStaggerItem key={suite.id}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 shadow-sm hover:border-[#E61626] transition-colors flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E61626]/10 text-[#E61626]">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-2.5 py-1 text-[11px] font-bold text-[#7A4400]">
-                          {suite.number} · {suite.tag}
-                        </span>
-                      </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-[#0C131F]">
-                        {suite.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#4C5766]">
-                        {suite.summary}
-                      </p>
-                    </div>
-                    <ul className="mt-5 pt-4 border-t border-[#E7DEC9] space-y-1.5">
-                      {suite.highlights.map((h) => (
-                        <li key={h} className="flex items-center gap-2 text-xs font-medium text-[#0C131F]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B00] shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </InteractiveCard>
-                </ScrollStaggerItem>
-              );
-            })}
-          </ScrollStaggerGrid>
-        </div>
-      </section>
-
-      {/* 4. SAAS, WEBSITE & MOBILE APP DEVELOPMENT */}
-      <section className="py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              SaaS, Website & Mobile App Development
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
-              Customer-Facing Portals, Booking Systems & Mobile Apps
-            </h2>
-            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
-              ನಿಮ್ಮ ಆಲೋಚನೆಗಳಿಗೆ ಡಿಜಿಟಲ್ ರೂಪ ನೀಡಿ!
-            </p>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {SAAS_APP_SOLUTIONS.map((app) => (
-              <ScrollStaggerItem key={app.id}>
-                <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:bg-white hover:border-[#FF6B00] transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-xs font-extrabold tracking-widest text-[#E61626]">
-                        APP / WEB {app.number}
-                      </span>
-                      {app.featuredLink && (
-                        <span className="rounded-full bg-[#E61626] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                          LIVE: UK RentServe
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-3 font-display text-lg font-bold text-[#0C131F]">
-                      {app.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4C5766]">
-                      {app.summary}
-                    </p>
-                  </div>
-                  <div className="mt-5 pt-3 border-t border-[#E7DEC9]">
-                    <Link
-                      to={app.featuredLink || '/digital-platforms'}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
-                    >
-                      <span>{app.featuredLink ? 'Explore UK RentServe' : 'View Platform Capabilities'}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </InteractiveCard>
-              </ScrollStaggerItem>
-            ))}
-          </ScrollStaggerGrid>
-        </div>
-      </section>
-
-      {/* 5. FEATURED PRODUCT SPOTLIGHT: UK RENTSERVE */}
-      <section className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <RevealBlock direction="left" className="lg:col-span-5 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#E61626]/10 px-3.5 py-1.5 text-xs font-semibold text-[#E61626]">
-                <span className="h-2 w-2 rounded-full bg-[#E61626]" />
-                <span>FLAGSHIP LIVE PLATFORM · NORTH KARNATAKA</span>
-              </div>
-
-              <div>
-                <img
-                  src="/images/uk-rentserve-logo.png"
-                  alt="UK RentServe — North Karnataka"
-                  width={301}
-                  height={137}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-12 w-auto object-contain mb-4 mix-blend-multiply"
-                />
-                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-                  UK RentServe: Built & Operated by UK TekHood
-                </h2>
-              </div>
-
-              <p className="text-base leading-relaxed text-[#4C5766]">
-                {rentServe.overview}
+              <p className="text-base sm:text-lg leading-relaxed text-slate-200 max-w-xl">
+                Website Development, Mobile Application Development, ERPs Development and SaaS Application Development engineered to solve real problems for businesses and communities.
               </p>
 
-              <div className="space-y-2.5">
-                {rentServe.businessBenefits.slice(0, 3).map((benefit) => (
-                  <div key={benefit} className="flex items-start gap-2.5 text-sm text-[#0C131F]">
-                    <Check className="h-4 w-4 text-[#C44D00] shrink-0 mt-1" />
-                    <span>{benefit}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
-                <Link to="/products/uk-rentserve" className="w-full sm:w-auto">
-                  <MagneticButton
-                    as="span"
-                    className="min-h-[46px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    <span>Inspect Product Page</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </MagneticButton>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3.5 pt-1">
+                <Link
+                  to="/services"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] shadow-lg shadow-amber-500/20 hover:brightness-105 active:scale-[0.98] transition-all"
+                >
+                  <span>Explore Solutions</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/products"
-                  className="min-h-[46px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7DEC9] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#E61626] active:scale-[0.98] transition-all"
+                  to="/about"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/10 backdrop-blur-md px-6 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.98] transition-all"
                 >
-                  <span>Full Product Roadmap</span>
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+                    <Play className="h-3 w-3 fill-current" />
+                  </span>
+                  <span>Our Story</span>
                 </Link>
               </div>
             </RevealBlock>
 
-            {/* Clip-Path Reveal on Scroll */}
-            <RevealBlock direction="clip" className="lg:col-span-7">
-              <Suspense
-                fallback={
-                  <div
-                    className="h-[420px] rounded-2xl border border-[#E7DEC9] bg-[#FAF5EC]"
-                    aria-hidden="true"
+            {/* Handwritten Accent Note on Right (Desktop) */}
+            <div className="hidden lg:flex lg:col-span-5 justify-end items-start pt-4 pr-4">
+              <div className="text-right select-none">
+                <p className="font-handwritten text-3xl leading-[1.05] text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+                  Build
+                  <br />
+                  Solve
+                  <br />
+                  Scale
+                  <br />
+                  <span className="text-amber-300">Together</span>
+                </p>
+                <svg
+                  viewBox="0 0 120 18"
+                  fill="none"
+                  aria-hidden="true"
+                  className="ml-auto mt-1 h-4 w-28 text-amber-400/90"
+                >
+                  <path
+                    d="M4 12 C34 4, 82 4, 114 10"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
                   />
-                }
-              >
-                <ProductDemoFrame product={rentServe} />
-              </Suspense>
-            </RevealBlock>
+                </svg>
+              </div>
+            </div>
           </div>
 
-          {/* Segmented Product Ecosystem (Live Production / Active Betas / R&D Blueprints) */}
-          {(() => {
-            const stages = ECOSYSTEM_STAGES.map((stage) => ({
-              ...stage,
-              items: PRODUCTS.filter((p) => getProductStageKey(p) === stage.key),
-            }));
-            const visibleStages =
-              ecosystemFilter === 'all'
-                ? stages
-                : stages.filter((s) => s.key === ecosystemFilter);
-
-            return (
-              <div className="mt-14 pt-10 border-t border-[#E7DEC9]">
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-7">
-                  <div>
-                    <h3 className="font-display text-2xl font-bold text-[#0C131F]">
-                      Expanding Product Ecosystem
-                    </h3>
-                    <p className="mt-1 text-sm text-[#4C5766]">
-                      Live production software is clearly separated from active betas and R&D blueprints.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
-                    <div
-                      role="tablist"
-                      aria-label="Filter product ecosystem by stage"
-                      onKeyDown={(e) => {
-                        const order = ['all', ...stages.map((s) => s.key)];
-                        const cur = order.indexOf(ecosystemFilter);
-                        if (e.key === 'ArrowRight') {
-                          e.preventDefault();
-                          setEcosystemFilter(order[(cur + 1) % order.length]);
-                        } else if (e.key === 'ArrowLeft') {
-                          e.preventDefault();
-                          setEcosystemFilter(order[(cur - 1 + order.length) % order.length]);
-                        }
-                      }}
-                      className="mobile-scroll-tabs gap-1.5 rounded-xl border border-[#E7DEC9] bg-[#FAF5EC] p-1"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={ecosystemFilter === 'all'}
-                        onClick={() => setEcosystemFilter('all')}
-                        className={`min-h-[40px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
-                          ecosystemFilter === 'all'
-                            ? 'bg-[#0C131F] text-white shadow-xs'
-                            : 'text-[#4C5766] hover:text-[#0C131F]'
-                        }`}
-                      >
-                        All Stages ({PRODUCTS.length})
-                      </button>
-                      {stages.map((stage) => (
-                        <button
-                          key={stage.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={ecosystemFilter === stage.key}
-                          onClick={() => setEcosystemFilter(stage.key)}
-                          className={`min-h-[40px] shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
-                            ecosystemFilter === stage.key
-                              ? 'bg-[#0C131F] text-white shadow-xs'
-                              : 'text-[#4C5766] hover:text-[#0C131F]'
-                          }`}
-                        >
-                          <span className={`h-2 w-2 rounded-full ${stage.dotClass}`} />
-                          <span>
-                            {stage.label} ({stage.items.length})
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-
-                    <Link
-                      to="/products"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
-                    >
-                      <span>Compare All Products</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div
-                  className={
-                    ecosystemFilter === 'all'
-                      ? 'grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch'
-                      : 'space-y-4'
-                  }
-                >
-                  {visibleStages.map((stage, stageIdx) => (
-                    <div
-                      key={stage.key}
-                      className={`rounded-2xl border p-5 flex flex-col ${stage.laneClass}`}
-                    >
-                      <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E7DEC9]/80">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className={`h-2.5 w-2.5 rounded-full ${stage.dotClass}`} />
-                            <h4 className="font-display text-base font-bold text-[#0C131F]">
-                              {stage.label}
-                            </h4>
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-[#4C5766]">
-                            {stage.description}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${stage.countClass}`}
-                        >
-                          {stage.items.length}
-                        </span>
-                      </div>
-
-                      {stage.items.length === 0 ? (
-                        <div className="mt-4 flex-1 rounded-xl border border-dashed border-[#D6C9B0] bg-white/70 p-5 text-center flex flex-col items-center justify-center">
-                          <p className="text-xs font-medium text-[#667385]">
-                            No active entries listed under {stage.label} right now.
-                          </p>
-                          <Link
-                            to="/contact"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#E61626] hover:underline"
-                          >
-                            <span>Discuss custom build</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Link>
-                        </div>
-                      ) : (
-                        <div
-                          className={
-                            ecosystemFilter === 'all'
-                              ? 'mt-4 space-y-3.5 flex-1 flex flex-col'
-                              : 'mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
-                          }
-                        >
-                          {stage.items.map((prod, itemIdx) => (
-                            <div
-                              key={prod.slug}
-                              className="group rounded-xl border border-[#E7DEC9] bg-white p-5 hover:border-[#E61626] transition-all flex flex-col justify-between shadow-xs flex-1"
-                            >
-                              <div>
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667385]">
-                                    0{stageIdx + 1}.{itemIdx + 1} · {prod.division}
-                                  </span>
-                                  <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${stage.badgeClass}`}
-                                  >
-                                    {prod.status}
-                                  </span>
-                                </div>
-
-                                <h5 className="mt-3 font-display text-lg font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
-                                  {prod.name}
-                                </h5>
-                                <p className="mt-1.5 text-sm leading-relaxed text-[#4C5766]">
-                                  {prod.tagline}
-                                </p>
-                              </div>
-
-                              <div className="mt-5 pt-3 border-t border-[#FAF5EC] flex flex-wrap items-center justify-between gap-3">
-                                <Link
-                                  to={`/products/${prod.slug}`}
-                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C131F] hover:text-[#E61626] transition-colors"
-                                >
-                                  <span>View Specifications</span>
-                                  <ArrowRight className="h-3.5 w-3.5" />
-                                </Link>
-
-                                {sanitizeSafeUrl(prod.links?.website) && (
-                                  <a
-                                    href={sanitizeSafeUrl(prod.links?.website)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"
-                                  >
-                                    <span>Live Portal</span>
-                                    <ArrowUpRight className="h-3.5 w-3.5" />
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })()}
-        </div>
-      </section>
-
-      {/* 6. WHY CHOOSE UK TEKHOOD (KARNATAKA TRUST & SUPPORT PILLARS) */}
-      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              Why Choose UK TekHood
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C131F]">
-              Built for Affordability, Reliability & Local Support
-            </h2>
-            <p className="font-kannada text-sm font-semibold text-[#7A4400]">
-              ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಬೆಳವಣಿಗೆಗೆ ನಮ್ಮ ಭರವಸೆ!
-            </p>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {WHY_CHOOSE_PILLARS.map((pillar) => {
-              const Icon = WHY_ICONS[pillar.id] || Shield;
-              return (
-                <ScrollStaggerItem key={pillar.id}>
-                  <InteractiveCard className="h-full rounded-2xl border border-[#E7DEC9] bg-white p-6 flex items-start gap-4 shadow-sm hover:border-[#E61626] transition-colors">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E61626]/10 text-[#E61626]">
+          {/* Frosted 4-Pillar Strip */}
+          <div className="mt-12 sm:mt-16 rounded-2xl border border-white/15 bg-[#0B1324]/70 backdrop-blur-xl shadow-2xl overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+              {HERO_PILLARS.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <Link
+                    key={pillar.title}
+                    to={pillar.path}
+                    className="group flex items-center gap-3.5 px-5 py-4 hover:bg-white/5 transition-colors"
+                  >
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/25 text-amber-300 group-hover:scale-105 transition-transform">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <div>
-                      <h3 className="font-display text-base font-bold text-[#0C131F]">
+                    <div className="min-w-0">
+                      <h2 className="font-display text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
                         {pillar.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#4C5766]">
-                        {pillar.detail}
-                      </p>
+                      </h2>
+                      <p className="text-xs text-slate-300 truncate">{pillar.subtitle}</p>
                     </div>
-                  </InteractiveCard>
-                </ScrollStaggerItem>
-              );
-            })}
-          </ScrollStaggerGrid>
-        </div>
-      </section>
-
-      {/* 7. INDUSTRY-SPECIFIC SOLUTIONS */}
-      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-2xl mb-8 lg:mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              Domain Focus
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-              Industry-specific architectures built for Indian operational realities.
-            </h2>
-          </RevealBlock>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            <RevealBlock direction="left" className="lg:col-span-5">
-              <div
-                role="tablist"
-                aria-label="Industry Solutions"
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    setActiveIndustryIdx((i) => (i + 1) % INDUSTRIES.length);
-                  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    setActiveIndustryIdx((i) => (i - 1 + INDUSTRIES.length) % INDUSTRIES.length);
-                  }
-                }}
-                className="mobile-scroll-tabs gap-2.5 lg:block lg:space-y-2.5 pb-1 lg:pb-0"
-              >
-                {INDUSTRIES.map((ind, idx) => {
-                  const selected = idx === activeIndustryIdx;
-                  return (
-                    <button
-                      key={ind.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={selected}
-                      onClick={() => setActiveIndustryIdx(idx)}
-                      className={`shrink-0 min-h-[46px] lg:w-full text-left rounded-xl border px-4 py-3 lg:p-4 transition-all active:scale-[0.99] cursor-pointer ${
-                        selected
-                          ? 'border-[#E61626] bg-[#FFFDF9] shadow-sm'
-                          : 'border-[#E7DEC9] bg-[#FAF5EC]/60 hover:bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-display text-sm sm:text-base font-bold text-[#0C131F] whitespace-nowrap lg:whitespace-normal">
-                          {ind.sector}
-                        </span>
-                        <span className="hidden lg:inline text-xs font-semibold text-[#E61626]">
-                          {ind.relatedDivision}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </RevealBlock>
-
-            <RevealBlock direction="right" className="lg:col-span-7">
-              <div className="animated-conic-border-light p-6 sm:p-8 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E61626]">
-                    <Building2 className="h-4 w-4" />
-                    {activeIndustry.sector}
-                  </span>
-                  <span className="rounded-md bg-[#FAF5EC] border border-[#E7DEC9] px-3 py-1 text-xs font-semibold text-[#0C131F]">
-                    Anchor: {activeIndustry.featuredProduct}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-display text-xl sm:text-2xl lg:text-3xl font-bold text-[#0C131F]">
-                  {activeIndustry.headline}
-                </h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#4C5766]">
-                  {activeIndustry.description}
-                </p>
-
-                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#E7DEC9] pt-4">
-                  {activeIndustry.capabilities.map((cap) => (
-                    <div key={cap} className="flex items-center gap-3 text-sm font-medium text-[#0C131F]">
-                      <span className="h-2 w-2 rounded-full bg-[#FF6B00] shrink-0" />
-                      <span>{cap}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </RevealBlock>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. COMPANY VISION & MISSION (DARK CONTRAST BAND WITH SCROLL PARALLAX) */}
-      <section className="py-14 sm:py-18 lg:py-24 bg-[#0C131F] text-white border-b border-white/10 overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <ScrollParallax offset={18} className="lg:col-span-4 space-y-4 sm:space-y-5">
-              <OfficialLogoBadge />
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFD400]">
-                Corporate Mandate
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                {COMPANY.closingTagline}
-              </h2>
-            </ScrollParallax>
-
-            <ScrollStaggerGrid className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-              <ScrollStaggerItem>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-6 sm:p-7 space-y-3">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E61626] text-white">
-                    <Compass className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-white">{websiteContent.vision.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-300">
-                    {websiteContent.vision.body}
-                  </p>
-                </div>
-              </ScrollStaggerItem>
-
-              <ScrollStaggerItem>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#131D2D] p-6 sm:p-7 space-y-3">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFD400] text-[#0C131F]">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-white">{websiteContent.mission.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-300">
-                    {websiteContent.mission.body}
-                  </p>
-                </div>
-              </ScrollStaggerItem>
-            </ScrollStaggerGrid>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. INTERACTIVE DEVELOPMENT & DELIVERY PROCESS (STICKY SCROLL STORYTELLING) */}
-      <section ref={processSectionRef} className="py-14 sm:py-18 lg:py-24 bg-[#FFFDF9] border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
-              <RevealBlock direction="up">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-                  Engineering Delivery Lifecycle
-                </p>
-                <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-                  Predictable delivery from workflow discovery to local support.
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#4C5766]">
-                  Every ERP deployment, mobile app, and enterprise platform progresses through five verified engineering gates.
-                </p>
-              </RevealBlock>
-
-              <div className="hidden lg:block rounded-xl border border-[#E7DEC9] bg-white p-5 space-y-2 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#E61626]">
-                  Active Stage · {DELIVERY_PROCESS[activeProcessIdx]?.step}
-                </p>
-                <p className="font-display text-lg font-bold text-[#0C131F]">
-                  {DELIVERY_PROCESS[activeProcessIdx]?.phase}
-                </p>
-                <p className="text-xs text-[#4C5766]">
-                  Cadence: {DELIVERY_PROCESS[activeProcessIdx]?.duration}
-                </p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-              {DELIVERY_PROCESS.map((stage, idx) => {
-                const isActive = idx === activeProcessIdx;
-                return (
-                  <RevealBlock key={stage.step} direction="up" delay={idx * 0.04}>
-                    <button
-                      type="button"
-                      data-process-step
-                      aria-pressed={isActive}
-                      onClick={() => setActiveProcessIdx(idx)}
-                      className={`w-full text-left rounded-2xl border p-5 sm:p-7 transition-all active:scale-[0.99] cursor-pointer ${
-                        isActive
-                          ? 'border-[#E61626] bg-white shadow-md'
-                          : 'border-[#E7DEC9] bg-white/75 hover:bg-white'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-display text-xs font-bold tracking-widest uppercase text-[#E61626]">
-                          Stage {stage.step}
-                        </span>
-                        <span className="rounded-full bg-[#FAF5EC] border border-[#E7DEC9] px-3 py-0.5 text-xs font-medium text-[#4C5766]">
-                          {stage.duration}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 font-display text-lg sm:text-xl font-bold text-[#0C131F]">
-                        {stage.phase}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#4C5766]">
-                        {stage.summary}
-                      </p>
-                      <div className="mt-4 flex flex-wrap gap-2 pt-4 border-t border-[#E7DEC9]">
-                        {stage.artifacts.map((art) => (
-                          <span
-                            key={art}
-                            className="rounded-md bg-[#FFFDF9] border border-[#E7DEC9] px-2.5 py-1 text-xs font-medium text-[#0C131F]"
-                          >
-                            {art}
-                          </span>
-                        ))}
-                      </div>
-                    </button>
-                  </RevealBlock>
+                  </Link>
                 );
               })}
             </div>
           </div>
         </div>
+
+        {/* Curved Bottom Transition to Light Canvas */}
+        <div aria-hidden="true" className="absolute bottom-0 inset-x-0 leading-none pointer-events-none">
+          <svg viewBox="0 0 1440 56" fill="none" preserveAspectRatio="none" className="w-full h-8 sm:h-12">
+            <path d="M0 0 C420 56, 1020 56, 1440 0 V56 H0 Z" fill="#F8FAFC" />
+          </svg>
+        </div>
       </section>
 
-      {/* 10. CASE STUDIES & PROJECT PORTFOLIO */}
-      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
+      {/* 2. WHAT WE DO — END-TO-END TECHNOLOGY SOLUTIONS */}
+      <section className="py-16 sm:py-20 bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-                Engineering Portfolio
-              </p>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-                Selected Case Studies & Architectural Implementations
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <RevealBlock direction="left" className="lg:col-span-4 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+                What We Do
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-[1.12]">
+                Software Services Built to Scale
               </h2>
-            </div>
-            <Link
-              to="/case-studies"
-              className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
-            >
-              <span>Browse All Case Studies</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-            {CASE_STUDIES.map((cs) => (
-              <ScrollStaggerItem key={cs.slug}>
+              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">
+                From custom websites and mobile applications to complete ERPs and multi-tenant SaaS platforms, we build reliable software end to end.
+              </p>
+              <div className="pt-1">
                 <Link
-                  to={`/case-studies?highlight=${cs.slug}`}
-                  className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 sm:p-7 hover:bg-white hover:border-[#E61626] transition-all flex flex-col justify-between"
+                  to="/services"
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-[#0F172A] shadow-xs hover:border-amber-500 hover:text-amber-700 transition-all"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#C44D00]">
-                        {cs.division}
-                      </span>
-                      <span className="text-xs font-medium text-[#667385]">{cs.region}</span>
-                    </div>
-                    <h3 className="mt-3 font-display text-xl font-bold text-[#0C131F] group-hover:text-[#E61626] transition-colors">
-                      {cs.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#4C5766]">
-                      {cs.summary}
-                    </p>
-                  </div>
+                  <span>View All Services</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </RevealBlock>
 
-                  <div className="mt-5 pt-4 border-t border-[#E7DEC9] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {cs.tags.slice(0, 3).map((tag) => (
+            <ScrollStaggerGrid className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              {SOLUTION_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <ScrollStaggerItem key={card.title}>
+                    <Link
+                      to={card.path}
+                      className="group h-full flex flex-col items-center justify-center text-center rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs hover:border-amber-400 hover:shadow-md hover:-translate-y-1 transition-all"
+                    >
+                      <span
+                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl mb-3.5 transition-transform group-hover:scale-105 ${card.accent}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="font-display text-sm font-bold text-[#0F172A] leading-snug">
+                        {card.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                        {card.summary}
+                      </p>
+                    </Link>
+                  </ScrollStaggerItem>
+                );
+              })}
+            </ScrollStaggerGrid>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. OUR PRODUCTS — SOLUTIONS WE'RE BUILDING (CURVED DARK BAND) */}
+      <section className="relative bg-[#0B1324] text-white py-20 sm:py-24 overflow-hidden">
+        {/* Top subtle curve */}
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 leading-none pointer-events-none">
+          <svg viewBox="0 0 1440 44" fill="none" preserveAspectRatio="none" className="w-full h-7 sm:h-10">
+            <path d="M0 0 H1440 V12 C1020 44, 420 44, 0 12 Z" fill="#F8FAFC" />
+          </svg>
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <RevealBlock direction="left" className="lg:col-span-4 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+                Our Products
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-[1.12]">
+                Solutions We&apos;re Building
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+                Practical, user-focused products designed to make everyday life and business operations easier.
+              </p>
+              <div className="pt-1">
+                <Link
+                  to="/products"
+                  className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] shadow-lg shadow-amber-500/15 hover:brightness-105 active:scale-[0.98] transition-all"
+                >
+                  <span>Explore All Products</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </RevealBlock>
+
+            {/* Right Product Cards */}
+            <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+              {/* Featured Card: UK RentServe */}
+              {primaryProduct && (
+                <Link
+                  to={`/products/${primaryProduct.slug}`}
+                  className="group md:col-span-7 rounded-3xl border border-white/12 bg-gradient-to-br from-[#141E36] to-[#0F172A] p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-amber-400/50 transition-all shadow-xl"
+                >
+                  <div className="space-y-3.5 sm:max-w-[54%]">
+                    <div className="inline-flex items-center gap-2.5">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+                        <img
+                          src={primaryProduct?.logoPath || rentServeLogo}
+                          alt="UK RentServe logo"
+                          width={120}
+                          height={55}
+                          className="h-full w-auto object-contain"
+                        />
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Live
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-white group-hover:text-amber-300 transition-colors">
+                      {primaryProduct.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm leading-relaxed text-slate-300">
+                      PGs, rooms, rental cabs and daily local services unified in one verified regional platform.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {['Web', 'Mobile', 'SaaS'].map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-md bg-white border border-[#E7DEC9] px-2.5 py-0.5 text-[11px] font-medium text-[#0C131F]"
+                          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C131F] group-hover:text-[#E61626]">
-                      Read Architecture <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
+                  </div>
+
+                  <div className="w-full sm:w-[46%]">
+                    <RentServePhoneMockup logoUrl={rentServeLogo} />
                   </div>
                 </Link>
-              </ScrollStaggerItem>
-            ))}
-          </ScrollStaggerGrid>
-        </div>
-      </section>
+              )}
 
-      {/* 11. TECHNOLOGY ECOSYSTEM */}
-      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-[#FAF5EC] border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="max-w-3xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              Technology Ecosystem
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-              Modern, vendor-neutral engineering stack built for longevity.
-            </h2>
-          </RevealBlock>
-
-          <RevealBlock direction="clip">
-            <Suspense
-              fallback={
-                <div
-                  className="h-[360px] rounded-2xl border border-[#E7DEC9] bg-white"
-                  aria-hidden="true"
-                />
-              }
-            >
-              <TechArchitectureDiagram />
-            </Suspense>
-          </RevealBlock>
-        </div>
-      </section>
-
-      {/* 12. COMPANY NEWS & INSIGHTS */}
-      <section className="heavy-section-deferred py-14 sm:py-18 lg:py-24 bg-white border-b border-[#E7DEC9]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock direction="up" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-                Engineering Journal
-              </p>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0C131F]">
-                Insights & Architectural Briefs
-              </h2>
-            </div>
-            <Link
-              to="/insights"
-              className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-[#E61626] hover:text-[#C4101E] shrink-0"
-            >
-              <span>All Insights & News</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </RevealBlock>
-
-          <ScrollStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
-            {INSIGHTS.map((post) => (
-              <ScrollStaggerItem key={post.slug}>
-                <Link
-                  to={`/insights/${post.slug}`}
-                  className="group h-full rounded-2xl border border-[#E7DEC9] bg-[#FFFDF9] p-6 hover:bg-white hover:border-[#E61626] transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-[#667385]">
-                      <span className="font-semibold text-[#E61626]">{post.category}</span>
-                      <span>{post.readTime}</span>
+              {/* Secondary Card + Next Switcher */}
+              {secondaryProduct && (
+                <div className="md:col-span-5 relative rounded-3xl border border-white/12 bg-[#141E36] p-6 sm:p-7 flex flex-col justify-between hover:border-amber-400/50 transition-all shadow-xl">
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300">
+                        <Activity className="h-5 w-5" />
+                      </span>
+                      {otherProducts.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setSecondaryIdx((prev) => prev + 1)}
+                          aria-label="Next product"
+                          className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 hover:bg-amber-500 hover:text-[#0B1324] hover:border-amber-400 transition-all cursor-pointer"
+                        >
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
-                    <h3 className="mt-3 font-display text-lg font-bold text-[#0C131F] group-hover:text-[#E61626] leading-snug">
-                      {post.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#4C5766]">
-                      {post.excerpt}
-                    </p>
+
+                    <Link to={`/products/${secondaryProduct.slug}`} className="block group space-y-2">
+                      <h3 className="font-display text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+                        {secondaryProduct.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm leading-relaxed text-slate-300">
+                        {secondaryProduct.tagline}
+                      </p>
+                    </Link>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-[#E7DEC9] flex items-center justify-between text-xs font-semibold text-[#0C131F]">
-                    <span>{post.date}</span>
-                    <span className="inline-flex items-center gap-1 group-hover:text-[#E61626]">
-                      Read Brief <ArrowRight className="h-3.5 w-3.5" />
+
+                  <div className="pt-5 flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-amber-200">
+                      {secondaryProduct.status}
                     </span>
+                    <Link
+                      to={`/products/${secondaryProduct.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-white transition-colors"
+                    >
+                      <span>Details</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
-                </Link>
-              </ScrollStaggerItem>
-            ))}
-          </ScrollStaggerGrid>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom subtle curve */}
+        <div aria-hidden="true" className="absolute bottom-0 inset-x-0 leading-none pointer-events-none">
+          <svg viewBox="0 0 1440 44" fill="none" preserveAspectRatio="none" className="w-full h-7 sm:h-10">
+            <path d="M0 44 H1440 V12 C1020 44, 420 44, 0 12 Z" fill="#F8FAFC" />
+          </svg>
         </div>
       </section>
 
-      {/* 13. KARNATAKA CALLOUT BANNER + BUSINESS ENQUIRY */}
-      <section className="heavy-section-deferred bg-[#E61626] text-white border-b-4 border-[#FFD400]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-9 sm:py-10">
-          <RevealBlock direction="scale" className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6">
-            <div className="space-y-1.5 sm:space-y-2">
-              <p className="font-kannada text-sm font-semibold text-[#FFD400]">
-                {websiteContent.calloutBanner.kannadaLine}
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight uppercase">
-                {websiteContent.calloutBanner.headline}
+      {/* 4. OUR APPROACH — FROM IDEA TO IMPACT */}
+      <section className="py-16 sm:py-20 bg-[#F8FAFC]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <RevealBlock direction="left" className="lg:col-span-4 space-y-3.5">
+              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+                Our Approach
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]">
+                From Idea to Impact
               </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">
+                A simple, transparent and results-driven process to turn your needs into real solutions.
+              </p>
+            </RevealBlock>
+
+            <div className="lg:col-span-8 relative">
+              {/* Connecting line on desktop */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute top-8 left-12 right-12 h-[2px] bg-gradient-to-r from-indigo-200 via-amber-200 to-orange-200"
+              />
+              <ScrollStaggerGrid className="relative grid grid-cols-2 sm:grid-cols-4 gap-5">
+                {APPROACH_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  return (
+                    <ScrollStaggerItem key={step.title}>
+                      <div className="flex flex-col items-center text-center space-y-3">
+                        <span
+                          className={`relative z-10 inline-flex h-16 w-16 items-center justify-center rounded-full border-2 shadow-xs bg-white ${step.ring}`}
+                        >
+                          <Icon className="h-6 w-6" />
+                        </span>
+                        <h3 className="font-display text-base font-bold text-[#0F172A]">
+                          {step.title}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-[#475569] max-w-[170px]">
+                          {step.detail}
+                        </p>
+                      </div>
+                    </ScrollStaggerItem>
+                  );
+                })}
+              </ScrollStaggerGrid>
             </div>
-            <a
-              href="#enquiry-heading"
-              className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFD400] px-6 text-sm font-bold text-[#0C131F] hover:bg-[#FFE033] active:scale-[0.98] transition-all shadow-sm"
-            >
-              <span>{websiteContent.calloutBanner.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. OUR IMPACT — DARK MOUNTAIN METRICS BAND */}
+      {/* <section className="relative bg-[#0B1324] text-white py-14 sm:py-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={impactBg}
+            alt=""
+            width={1600}
+            height={900}
+            loading="lazy"
+            className="h-full w-full object-cover object-center opacity-25"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#0B1324]/95 via-[#0B1324]/85 to-[#0B1324]/95"
+          />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <RevealBlock direction="left" className="lg:col-span-4 space-y-3">
+              <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+                Our Impact
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                Turning Ideas into Real-World Results
+              </h2>
+            </RevealBlock>
+
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:divide-x divide-white/15">
+              {IMPACT_METRICS.map((metric) => (
+                <div key={metric.label} className="sm:pl-6 first:sm:pl-0 text-center sm:text-left">
+                  <p className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                    {metric.value}
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-300 font-medium">
+                    {metric.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section> */}
+
+      {/* 6. LATEST INSIGHTS — IDEAS, LEARNINGS AND REAL STORIES */}
+      <section className="py-16 sm:py-20 bg-[#F8FAFC]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <RevealBlock direction="left" className="lg:col-span-4 space-y-4">
+              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+                Latest Insights
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-[1.12]">
+                Ideas, Learnings and Real Stories
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">
+                Tech, product updates, troubleshooting guides and behind-the-scenes from our team.
+              </p>
+              <Link
+                to="/blog"
+                className="min-h-[42px] inline-flex items-center gap-2 text-sm font-bold text-[#0F172A] hover:text-amber-600 transition-colors"
+              >
+                <span>Read All Stories</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </RevealBlock>
+
+            <ScrollStaggerGrid className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {featuredInsights.map((post, idx) => (
+                <ScrollStaggerItem key={post.slug}>
+                  <Link
+                    to={`/insights/${post.slug}`}
+                    className="group h-full flex flex-col rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs hover:border-amber-400 hover:shadow-md transition-all"
+                  >
+                    <div className="relative h-36 bg-slate-900 overflow-hidden">
+                      <img
+                        src={post.coverImage || blogCovers[idx % blogCovers.length]}
+                        alt={post.title}
+                        width={640}
+                        height={360}
+                        loading="lazy"
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute bottom-2.5 left-3 rounded-md bg-[#0B1324]/85 backdrop-blur-sm px-2.5 py-0.5 text-[10px] font-semibold text-amber-300 border border-white/10">
+                        {post.category}
+                      </span>
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <h3 className="font-display text-sm font-bold text-[#0F172A] leading-snug group-hover:text-amber-700 transition-colors">
+                        {post.title}
+                      </h3>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {post.date} · {post.readTime}
+                      </p>
+                    </div>
+                  </Link>
+                </ScrollStaggerItem>
+              ))}
+            </ScrollStaggerGrid>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FREQUENTLY ASKED QUESTIONS */}
+      <FaqSection />
+
+      {/* 8. CTA BANNER — HAVE A PROJECT IN MIND? */}
+      <section className="py-12 sm:py-16 bg-[#F8FAFC]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealBlock direction="up">
+            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#1E1B24] via-[#53331D] to-[#D4821A] text-white px-6 py-9 sm:px-10 sm:py-11 shadow-xl">
+              <img
+                src={impactBg}
+                alt=""
+                width={1600}
+                height={900}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
+              />
+              <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-xl">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    Have a Project in Mind?
+                  </h2>
+                  <p className="text-sm sm:text-base text-amber-50/90">
+                    Let&apos;s discuss how {COMPANY.shortName || 'UK TekHood'} can help you build, solve and scale.
+                  </p>
+                </div>
+                <Link
+                  to="/contact"
+                  className="min-h-[48px] shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-[#0B1324] shadow-md hover:bg-amber-300 active:scale-[0.98] transition-all"
+                >
+                  <span>Get in Touch</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </RevealBlock>
         </div>
       </section>
-
-      <Suspense fallback={<div className="min-h-[460px] bg-[#FAF5EC]" aria-hidden="true" />}>
-        <EnquirySection />
-      </Suspense>
     </>
   );
 }

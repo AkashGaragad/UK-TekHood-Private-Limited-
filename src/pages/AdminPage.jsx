@@ -66,11 +66,11 @@ const NAV_GROUPS = [
     items: [{ key: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard }],
   },
   {
-    group: 'Catalog & Platforms',
+    group: 'Services & Platforms',
     items: [
-      { key: 'services', label: 'Services & ERP', icon: Code2 },
-      { key: 'saas-products', label: 'SaaS Products', icon: Layers },
-      { key: 'digital-platforms', label: 'Digital Platforms', icon: Globe },
+      { key: 'services', label: 'Core Services & ERPs', icon: Code2 },
+      { key: 'saas-products', label: 'SaaS Apps & Products', icon: Layers },
+      { key: 'digital-platforms', label: 'Web, Mobile & Platforms', icon: Globe },
     ],
   },
   {
@@ -93,7 +93,7 @@ const NAV_GROUPS = [
     items: [
       { key: 'media', label: 'Website Media', icon: ImageIcon },
       { key: 'seo', label: 'SEO Metadata', icon: SearchCheck },
-      { key: 'content', label: 'Website Content', icon: Sliders },
+      { key: 'content', label: 'Content, FAQs & Images', icon: Sliders },
     ],
   },
   {
@@ -419,7 +419,7 @@ export default function AdminPage() {
     <>
       <PageMeta
         title="Admin Control Plane"
-        description="Protected dynamic administration console for UK TekHood Pvt Ltd."
+        description="Protected dynamic administration console for UK TekHood Private Limited."
         path="/admin"
         robots="noindex, nofollow"
       />
@@ -430,17 +430,17 @@ export default function AdminPage() {
         fallback={<AdminLogin onAuthenticated={handleAuthenticated} />}
       >
         {session && (
-          <div className="min-h-screen flex bg-[#FAF8F4] text-[#0C131F] admin-shell">
+          <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A] admin-shell">
           {/* Desktop Sidebar (Role-Scoped) */}
           <aside
             aria-label="Admin navigation"
-            className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0C131F] text-slate-200 border-r border-white/10"
+            className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0B1324] text-slate-200 border-r border-white/10"
           >
             <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
               <Link to="/" aria-label="UK TekHood Home">
                 <TekHoodLogo variant="dark" showSubtitle size="sm" />
               </Link>
-              <span className="rounded bg-[#E61626] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B1324]">
                 Admin
               </span>
             </div>
@@ -461,7 +461,7 @@ export default function AdminPage() {
                         onClick={() => selectModule(item.key)}
                         className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#E61626] text-white'
+                            ? 'bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#0B1324] shadow-sm'
                             : 'text-slate-300 hover:bg-white/8 hover:text-white'
                         }`}
                       >
@@ -470,7 +470,11 @@ export default function AdminPage() {
                           <span className="truncate">{item.label}</span>
                         </span>
                         {item.key === 'enquiries' && newEnquiryCount > 0 && (
-                          <span className="rounded-full bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold text-[#0C131F]">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                              active ? 'bg-[#0B1324] text-amber-300' : 'bg-amber-400 text-[#0B1324]'
+                            }`}
+                          >
                             {newEnquiryCount}
                           </span>
                         )}
@@ -482,9 +486,9 @@ export default function AdminPage() {
             </nav>
 
             <div className="p-4 border-t border-white/10 space-y-3">
-              <div className="rounded-xl bg-[#131D2D] p-3">
+              <div className="rounded-xl bg-[#141E36] p-3">
                 <p className="text-xs font-bold text-white truncate">{session.name}</p>
-                <p className="text-[11px] text-[#FFD400] font-semibold">
+                <p className="text-[11px] text-amber-300 font-semibold">
                   {ROLE_LABELS[session.role]}
                 </p>
                 <p className="text-[10px] text-slate-400 truncate mt-0.5">{session.email}</p>
@@ -516,7 +520,7 @@ export default function AdminPage() {
 
           {/* Main Workspace */}
           <div className="flex-1 lg:pl-72 flex flex-col min-w-0">
-            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7DEC9] px-3 sm:px-8 pt-[env(safe-area-inset-top,0px)] min-h-16 flex items-center justify-between gap-2.5 sm:gap-4">
+            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-8 pt-[env(safe-area-inset-top,0px)] min-h-16 flex items-center justify-between gap-2.5 sm:gap-4">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 py-2">
                 <button
                   type="button"
@@ -524,15 +528,15 @@ export default function AdminPage() {
                   aria-label="Open admin menu"
                   aria-controls="admin-mobile-drawer"
                   aria-expanded={mobileMenuOpen}
-                  className="lg:hidden min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] text-[#0C131F] active:scale-95 transition-transform cursor-pointer"
+                  className="lg:hidden min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-[#F8FAFC] text-[#0F172A] active:scale-95 transition-transform cursor-pointer"
                 >
                   <Menu className="h-5 w-5" />
                 </button>
                 <div className="min-w-0">
-                  <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#E61626] truncate">
+                  <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-700 truncate">
                     {ROLE_LABELS[session.role]}
                   </p>
-                  <h1 className="font-display text-sm sm:text-base font-bold text-[#0C131F] truncate">
+                  <h1 className="font-display text-sm sm:text-base font-bold text-[#0F172A] truncate">
                     {visibleGroups
                       .flatMap((g) => g.items)
                       .find((i) => i.key === safeModule)?.label || 'Admin Console'}
@@ -557,6 +561,22 @@ export default function AdminPage() {
                     ? 'Supabase Empty'
                     : 'Connected'}
                 </span>
+
+                {isSupabaseConfigured &&
+                  session.role === 'super_admin' &&
+                  dbStatus !== 'schema_missing' && (
+                    <button
+                      type="button"
+                      disabled={seeding}
+                      onClick={handleSeedDatabase}
+                      title="Seed or synchronize local CMS data (FAQs, Images, Services, Products) to Supabase"
+                      className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl sm:rounded-lg bg-[#E61626] px-3 sm:px-3.5 text-xs font-semibold text-white hover:bg-[#C4101E] active:scale-95 transition-all cursor-pointer disabled:opacity-60"
+                    >
+                      <Database className="h-3.5 w-3.5" />
+                      <span className="hidden md:inline">{seeding ? 'Seeding…' : 'Seed to Supabase'}</span>
+                      <span className="md:hidden">{seeding ? '…' : 'Seed'}</span>
+                    </button>
+                  )}
 
                 <Link
                   to="/"

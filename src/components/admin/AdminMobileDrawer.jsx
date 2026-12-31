@@ -275,7 +275,7 @@ export default function AdminMobileDrawer({
                       }}
                       className={`w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#E61626] text-white shadow-sm'
+                          ? 'bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#0B1324] shadow-sm'
                           : 'text-slate-200 hover:bg-white/8 active:bg-white/12'
                       }`}
                     >
@@ -284,7 +284,11 @@ export default function AdminMobileDrawer({
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.key === 'enquiries' && newEnquiryCount > 0 && (
-                        <span className="rounded-full bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold text-[#0C131F] shrink-0">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${
+                            active ? 'bg-[#0B1324] text-amber-300' : 'bg-amber-400 text-[#0B1324]'
+                          }`}
+                        >
                           {newEnquiryCount}
                         </span>
                       )}

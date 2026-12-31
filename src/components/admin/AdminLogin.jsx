@@ -29,11 +29,11 @@ import {
 const ROLE_SCOPES = [
   {
     role: 'Super Administrator',
-    scope: 'Full control over Services, Products, Platforms, Editorial, CRM, Media, SEO, Content & Team Access.',
+    scope: 'Full control over Website, Mobile, ERP & SaaS Services, Products, Editorial, CRM, Media, SEO, Content & Team Access.',
   },
   {
     role: 'Content & SEO Editor',
-    scope: 'Manages Services, SaaS Products, Digital Platforms, Case Studies, Blogs, Media, SEO & Website Copy.',
+    scope: 'Manages Services, SaaS Applications, Digital Platforms, Case Studies, Blogs, Media, SEO & Website Copy.',
   },
   {
     role: 'CRM & Talent Manager',
@@ -226,44 +226,46 @@ export default function AdminLogin({ onAuthenticated }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFFDF9] via-[#FAF5EC] to-[#FFFDF9] bg-arch-grid-light flex flex-col justify-between p-4 sm:p-8">
-      <div className="mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#0B1324] text-white flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.14),transparent_48%)]"
+      />
+      <div className="relative mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#E61626]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-amber-300 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to {company.shortName || 'UK TekHood'} Website</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
-            <Building2 className="h-3.5 w-3.5 text-[#FF6B00]" />
-            {company.hqSummary || 'Hubballi–Dharwad & Bengaluru, Karnataka'}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold text-slate-200">
+            <Building2 className="h-3.5 w-3.5 text-amber-400" />
+            {company.hqSummary || 'Bengaluru & Hubballi–Dharwad, Karnataka'}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7DEC9] bg-white px-3 py-1 text-xs font-semibold text-[#0C131F]">
-            <Lock className="h-3.5 w-3.5 text-[#E61626]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold text-slate-200">
+            <Lock className="h-3.5 w-3.5 text-amber-400" />
             Role-Restricted Access
           </span>
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-5xl my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="relative mx-auto w-full max-w-5xl my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Corporate Control Plane Information */}
         <div className="lg:col-span-5 space-y-6 pt-2">
-          <TekHoodLogo variant="light" size="lg" />
+          <TekHoodLogo variant="dark" size="lg" />
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-              {company.legalName || 'UK TekHood Pvt Ltd'} · Corporate Governance
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+              {company.legalName || 'UK TekHood Private Limited'} · Corporate Governance
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0C131F]">
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               UK TekHood Control Plane
             </h1>
-            <p className="text-sm leading-relaxed text-[#4C5766]">
-              Centralized operations portal for {company.legalName || 'UK TekHood Pvt Ltd'} — governing enterprise ERP services, SaaS products, regional digital platforms including UK RentServe, editorial publishing, and customer intake.
+            <p className="text-sm leading-relaxed text-slate-300">
+              Centralized operations portal for {company.legalName || 'UK TekHood Private Limited'} — governing Website Development, Mobile Application Development, ERPs Development, SaaS Application Development, digital products like UK RentServe, and customer intake.
             </p>
           </div>
-
-          
         </div>
 
         {/* Right Sign-In Form */}
@@ -280,19 +282,19 @@ export default function AdminLogin({ onAuthenticated }) {
             </div>
           )}
 
-          <div className="rounded-2xl border border-[#E2DDD4] bg-white p-6 sm:p-8 shadow-md">
+          <div className="rounded-3xl border border-slate-200/80 bg-white text-[#0F172A] p-6 sm:p-8 shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C131F] text-[#FFD400]">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1324] text-amber-400">
                   <KeyRound className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-[#0C131F]">
+                  <h2 className="font-display text-xl font-bold text-[#0F172A]">
                     {authTab === 'setup' && !hasExistingAdmin
                       ? 'Initialize Super Admin'
                       : 'Operator Sign In'}
                   </h2>
-                  <p className="text-xs text-[#667385]">
+                  <p className="text-xs text-slate-500">
                     {authTab === 'setup' && !hasExistingAdmin
                       ? 'Create the primary Super Administrator account'
                       : 'Sign in with credentials issued by your Super Administrator'}
@@ -453,7 +455,7 @@ export default function AdminLogin({ onAuthenticated }) {
               <button
                 type="submit"
                 disabled={submitting || lockSeconds > 0 || !schemaReady}
-                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 transition-colors cursor-pointer"
+                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] px-6 text-sm font-bold text-[#0B1324] shadow-sm hover:brightness-105 disabled:opacity-55 transition-all cursor-pointer"
               >
                 {authTab === 'setup' && !hasExistingAdmin ? (
                   <UserPlus className="h-4 w-4" />
@@ -475,8 +477,8 @@ export default function AdminLogin({ onAuthenticated }) {
         </div>
       </div>
 
-      <p className="mx-auto text-center text-xs text-[#667385]">
-        © {new Date().getFullYear()} {company.legalName || 'UK TekHood Pvt Ltd'} · Restricted Corporate Portal
+      <p className="relative mx-auto text-center text-xs text-slate-400">
+        © {new Date().getFullYear()} {company.legalName || 'UK TekHood Private Limited'} · Restricted Corporate Portal
       </p>
     </div>
   );

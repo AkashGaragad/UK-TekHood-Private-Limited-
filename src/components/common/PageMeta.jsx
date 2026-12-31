@@ -24,11 +24,11 @@ export default function PageMeta({
   const effectiveKeywords = seoOverride?.keywords || keywords;
   const effectiveOgImage = seoOverride?.ogImage || ogImage;
   const effectiveRobots = robots || seoOverride?.robots || 'index, follow, max-image-preview:large';
-  const companyName = websiteContent?.company?.legalName || 'UK TekHood Pvt Ltd';
+  const companyName = websiteContent?.company?.legalName || 'UK TekHood Private Limited';
 
   const fullTitle = effectiveTitle
     ? `${effectiveTitle} | ${companyName}`
-    : `${companyName} — Engineering Technology. Empowering Businesses.`;
+    : `${companyName} — Building Practical Technology for a Connected World`;
 
   useEffect(() => {
     document.title = fullTitle;
@@ -45,7 +45,7 @@ export default function PageMeta({
     };
 
     const pageUrl = `${window.location.origin}${path}`;
-    const rawImg = sanitizeSafeUrl(effectiveOgImage || '/images/uk-tekhood-logo.jpg', { allowDataImage: false }) || '/images/uk-tekhood-logo.jpg';
+    const rawImg = sanitizeSafeUrl(effectiveOgImage || '/images/uk-tekhood-logo-official.jpg', { allowDataImage: false }) || '/images/uk-tekhood-logo-official.jpg';
     const absImg = rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
 
     setMeta('meta[name="description"]', 'name', 'description', effectiveDescription);

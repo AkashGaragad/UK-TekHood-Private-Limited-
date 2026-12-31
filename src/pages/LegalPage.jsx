@@ -16,13 +16,13 @@ export default function LegalPage({ initialTab = 'privacy' }) {
         path="/legal"
       />
 
-      <section className="bg-[#FAF5EC] border-b border-[#E7DEC9] py-14 lg:py-20">
+      <section className="bg-[#0B1324] text-white border-b border-white/10 py-14 lg:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E61626]">
-            Corporate Governance & Legal
-          </p>
-          <h1 className="font-display text-[2rem] leading-[1.1] sm:text-4xl font-extrabold text-[#0C131F]">
-            Privacy Policy & Terms of Service
+          <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+            Corporate Governance &amp; Legal
+          </span>
+          <h1 className="font-display text-3xl leading-[1.1] sm:text-4xl font-extrabold text-white">
+            Privacy Policy &amp; Terms of Service
           </h1>
           <div role="tablist" aria-label="Legal documents" className="flex flex-wrap gap-2.5">
             <button
@@ -30,10 +30,10 @@ export default function LegalPage({ initialTab = 'privacy' }) {
               role="tab"
               aria-selected={tab === 'privacy'}
               onClick={() => setTab('privacy')}
-              className={`min-h-[44px] rounded-xl px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
+              className={`min-h-[44px] rounded-full px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                 tab === 'privacy'
-                  ? 'bg-[#0C131F] text-white'
-                  : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
+                  ? 'bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#0B1324]'
+                  : 'bg-white/10 border border-white/15 text-slate-200 hover:bg-white/15'
               }`}
             >
               Privacy Policy
@@ -43,10 +43,10 @@ export default function LegalPage({ initialTab = 'privacy' }) {
               role="tab"
               aria-selected={tab === 'terms'}
               onClick={() => setTab('terms')}
-              className={`min-h-[44px] rounded-xl px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
+              className={`min-h-[44px] rounded-full px-5 text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer ${
                 tab === 'terms'
-                  ? 'bg-[#0C131F] text-white'
-                  : 'bg-white border border-[#E7DEC9] text-[#4C5766] hover:text-[#0C131F]'
+                  ? 'bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-[#0B1324]'
+                  : 'bg-white/10 border border-white/15 text-slate-200 hover:bg-white/15'
               }`}
             >
               Terms of Service

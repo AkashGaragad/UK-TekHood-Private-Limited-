@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   Copy,
+  Database,
   Edit3,
   Globe,
+  HelpCircle,
   ImagePlus,
   Plus,
   Save,
@@ -13,15 +17,31 @@ import {
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
 import { AdminModal, ConfirmDeleteDialog } from './AdminDialog';
-import { sanitizeSafeUrl, validateImageFile } from '../../utils/adminSecurity';
+import { sanitizeSafeUrl, slugify, validateImageFile } from '../../utils/adminSecurity';
 import { isSupabaseConfigured } from '../../lib/supabaseClient';
 import { uploadMediaToBucket } from '../../lib/supabaseSync';
+
+const SITE_IMAGE_SLOTS = [
+  { key: 'heroBanner', label: 'Home Hero Background', hint: 'Top atmospheric backdrop on Home (/)' },
+  { key: 'impactBanner', label: 'Home Impact & CTA Backdrop', hint: 'Metrics & bottom CTA band on Home (/)' },
+  { key: 'aboutHeroBanner', label: 'About Us Hero Banner', hint: 'Top banner on About Us (/about)' },
+  { key: 'careersHeroBanner', label: 'Careers Hero Banner', hint: 'Top banner on Careers (/careers)' },
+  { key: 'servicesHeroBanner', label: 'Services Hero Banner', hint: 'Top banner on Services (/services)' },
+  { key: 'productsHeroBanner', label: 'Products Hero Banner', hint: 'Top banner on Products (/products)' },
+  { key: 'blogHeroBanner', label: 'Blog & Insights Hero Banner', hint: 'Top banner on Insights (/blog, /insights)' },
+  { key: 'contactHeroBanner', label: 'Contact Hero Banner', hint: 'Top banner on Contact (/contact)' },
+  { key: 'officialLogoBadge', label: 'Official Logo Card Image', hint: 'Corporate emblem card on About Us' },
+  { key: 'rentServeLogo', label: 'UK RentServe Logo', hint: 'Flagship showcase & phone mockup card' },
+  { key: 'blogCover1', label: 'Default Blog Cover 1', hint: 'Fallback cover for Insight card #1' },
+  { key: 'blogCover2', label: 'Default Blog Cover 2', hint: 'Fallback cover for Insight card #2' },
+  { key: 'blogCover3', label: 'Default Blog Cover 3', hint: 'Fallback cover for Insight card #3' },
+];
 
 /* ============================================================================
  * 1. WEBSITE MEDIA LIBRARY MODULE
  * ==========================================================================*/
 export function MediaLibraryModule({ actor, notify }) {
-  const { media, upsertMedia, deleteMedia } = useSiteData();
+  const { media, upsertMedia, deleteMedia, seedSupabaseNow } = useSiteData();
   const [query, setQuery] = useState('');
   const [catFilter, setCatFilter] = useState('All');
   const [editing, setEditing] = useState(null);
@@ -29,6 +49,15 @@ export function MediaLibraryModule({ actor, notify }) {
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [copiedId, setCopiedId] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [seeding, setSeeding] = useState(false);
+
+  const handleSeedNow = async () => {
+    setSeeding(true);
+    const res = await seedSupabaseNow(actor);
+    setSeeding(false);
+    if (res.ok) notify('Seeded & synced all media and CMS tables to Supabase.');
+    else notify(res.error || 'Failed to sync to Supabase.', 'error');
+  };
 
   const categories = ['All', 'Brand Logo', 'Product Visual', 'Blog / Case Study', 'OG / SEO'];
 
@@ -145,14 +174,27 @@ export function MediaLibraryModule({ actor, notify }) {
             Upload image assets, manage alt text for accessibility, and assign visuals to Products & SEO Open Graph tags.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openNew}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
-        >
-          <ImagePlus className="h-4 w-4" />
-          <span>Upload / Register Media</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {isSupabaseConfigured && actor?.role === 'super_admin' && (
+            <button
+              type="button"
+              disabled={seeding}
+              onClick={handleSeedNow}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#0C131F] bg-white px-4 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF5EC] cursor-pointer disabled:opacity-60"
+            >
+              <Database className="h-4 w-4 text-[#E61626]" />
+              <span>{seeding ? 'Seeding…' : 'Seed to Supabase'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={openNew}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] shrink-0 cursor-pointer"
+          >
+            <ImagePlus className="h-4 w-4" />
+            <span>Upload / Register Media</span>
+          </button>
+        </div>
       </div>
 
       <search className="rounded-2xl border border-[#E7DEC9] bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -693,8 +735,8 @@ export function SeoMetadataModule({ actor, notify }) {
  * 3. WEBSITE CONTENT EDITOR MODULE
  * ==========================================================================*/
 export function WebsiteContentModule({ actor, notify }) {
-  const { websiteContent, updateWebsiteContent } = useSiteData();
-  const [section, setSection] = useState('company');
+  const { websiteContent, updateWebsiteContent, media, upsertMedia, seedSupabaseNow } = useSiteData();
+  const [section, setSection] = useState('faqs');
 
   const [companyForm, setCompanyForm] = useState(websiteContent.company);
   const [heroForm, setHeroForm] = useState(websiteContent.hero);
@@ -703,6 +745,10 @@ export function WebsiteContentModule({ actor, notify }) {
   const [missionForm, setMissionForm] = useState(websiteContent.mission);
   const [calloutForm, setCalloutForm] = useState(websiteContent.calloutBanner);
   const [hubs, setHubs] = useState(websiteContent.karnatakaHubs);
+  const [faqs, setFaqs] = useState(websiteContent.faqs || []);
+  const [imagesForm, setImagesForm] = useState(websiteContent.siteImages || {});
+  const [uploadingSlot, setUploadingSlot] = useState('');
+  const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
     setCompanyForm(websiteContent.company);
@@ -712,15 +758,126 @@ export function WebsiteContentModule({ actor, notify }) {
     setMissionForm(websiteContent.mission);
     setCalloutForm(websiteContent.calloutBanner);
     setHubs(websiteContent.karnatakaHubs);
+    setFaqs(websiteContent.faqs || []);
+    setImagesForm(websiteContent.siteImages || {});
   }, [websiteContent]);
 
   const tabs = [
+    { id: 'faqs', label: 'FAQs' },
+    { id: 'images', label: 'Site Images & Banners' },
     { id: 'company', label: 'Company & Contact' },
     { id: 'hero', label: 'Hero & Callout' },
     { id: 'banner', label: 'Announcement Bar' },
     { id: 'vision', label: 'Vision & Mission' },
     { id: 'hubs', label: 'Karnataka Hubs' },
   ];
+
+  const handleSeedAllToSupabase = async () => {
+    setSeeding(true);
+    const res = await seedSupabaseNow(actor);
+    setSeeding(false);
+    if (res.ok) {
+      notify('Seeded FAQs, Site Images, Media & all CMS content into Supabase.');
+    } else {
+      notify(res.error || 'Could not seed data into Supabase.', 'error');
+    }
+  };
+
+  const saveFaqs = (e) => {
+    e.preventDefault();
+    const cleaned = faqs
+      .filter((item) => item.question?.trim() && item.answer?.trim())
+      .map((item, idx) => ({
+        id: item.id || `faq-${slugify(item.question).slice(0, 32) || idx + 1}-${idx + 1}`,
+        category: (item.category || 'Services').trim(),
+        question: item.question.trim(),
+        answer: item.answer.trim(),
+      }));
+    updateWebsiteContent('faqs', cleaned, actor);
+    notify(`Saved ${cleaned.length} FAQ items to live website & Supabase.`);
+  };
+
+  const moveFaq = (idx, delta) => {
+    setFaqs((prev) => {
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= prev.length) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(nextIdx, 0, moved);
+      return copy;
+    });
+  };
+
+  const handleSlotFileUpload = async (slotKey, slotLabel, file) => {
+    if (!file) return;
+    const maxBytes = isSupabaseConfigured && actor?.authSource === 'supabase' ? 5 * 1024 * 1024 : 1.5 * 1024 * 1024;
+    const validation = await validateImageFile(file, { maxBytes });
+    if (!validation.ok) {
+      notify(validation.error, 'error');
+      return;
+    }
+
+    setUploadingSlot(slotKey);
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    let finalUrl = '';
+    let storagePath = '';
+    let sizeLabel = `${sizeKb} KB`;
+
+    if (isSupabaseConfigured && actor?.authSource === 'supabase') {
+      const up = await uploadMediaToBucket(file);
+      if (up.ok) {
+        finalUrl = up.publicUrl;
+        storagePath = up.storagePath;
+        sizeLabel = `${sizeKb} KB (Supabase Storage)`;
+      } else {
+        notify(`Supabase Storage note: ${up.error}. Falling back to inline image.`, 'error');
+      }
+    }
+
+    if (!finalUrl) {
+      if (file.size > 1.5 * 1024 * 1024) {
+        setUploadingSlot('');
+        notify('File exceeds 1.5 MB inline storage limit.', 'error');
+        return;
+      }
+      finalUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    setUploadingSlot('');
+    if (!finalUrl) return;
+
+    upsertMedia(
+      {
+        name: `${slotLabel} (${file.name.replace(/\.[^.]+$/, '')})`,
+        url: finalUrl,
+        storagePath,
+        alt: slotLabel,
+        category: slotKey.toLowerCase().includes('logo') ? 'Brand Logo' : 'Product Visual',
+        mimeType: file.type,
+        sizeLabel,
+        usage: slotLabel,
+      },
+      actor
+    );
+    setImagesForm((prev) => ({ ...prev, [slotKey]: finalUrl }));
+    notify(`Uploaded & assigned image for "${slotLabel}". Click Save Site Images to publish.`);
+  };
+
+  const saveSiteImages = (e) => {
+    e.preventDefault();
+    const cleaned = {};
+    for (const slot of SITE_IMAGE_SLOTS) {
+      const raw = imagesForm[slot.key];
+      const safe = sanitizeSafeUrl(raw, { allowDataImage: true });
+      if (safe) cleaned[slot.key] = safe;
+    }
+    updateWebsiteContent('siteImages', cleaned, actor);
+    notify('Saved dynamic Website Images & Banners across all pages.');
+  };
 
   const saveCompany = (e) => {
     e.preventDefault();
@@ -760,11 +917,24 @@ export function WebsiteContentModule({ actor, notify }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-2xl font-bold text-[#0C131F]">Website Content Manager</h2>
-        <p className="text-sm text-[#4C5766]">
-          Edit live headlines, Kannada banners, corporate contact channels, sitewide announcement bars, Vision/Mission, and regional hubs.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-[#0C131F]">Website Content, FAQs &amp; Images</h2>
+          <p className="text-sm text-[#4C5766]">
+            Manage FAQs, swap page banners &amp; brand images, edit copy/hubs, and seed changes into Supabase.
+          </p>
+        </div>
+        {isSupabaseConfigured && actor?.role === 'super_admin' && (
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={handleSeedAllToSupabase}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0C131F] px-4 text-xs font-semibold text-white hover:bg-[#1E2B3E] shrink-0 cursor-pointer disabled:opacity-60"
+          >
+            <Database className="h-4 w-4 text-[#FFD400]" />
+            <span>{seeding ? 'Seeding…' : 'Seed All Data to Supabase'}</span>
+          </button>
+        )}
       </div>
 
       <div role="tablist" aria-label="Website content sections" className="mobile-scroll-tabs sm:flex-wrap gap-2 border-b border-[#E7DEC9] pb-3">
@@ -785,6 +955,252 @@ export function WebsiteContentModule({ actor, notify }) {
           </button>
         ))}
       </div>
+
+      {section === 'faqs' && (
+        <form onSubmit={saveFaqs} className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <HelpCircle className="h-5 w-5 text-[#E61626] shrink-0" />
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#0C131F]">
+                  Frequently Asked Questions ({faqs.length})
+                </h3>
+                <p className="text-xs text-[#4C5766]">
+                  Live accordion displayed across Home, Services, and Contact pages.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setFaqs((prev) => [
+                  ...prev,
+                  {
+                    id: `faq-${Date.now().toString().slice(-5)}`,
+                    category: 'Services',
+                    question: '',
+                    answer: '',
+                  },
+                ])
+              }
+              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#0C131F] cursor-pointer"
+            >
+              <Plus className="h-4 w-4 text-[#E61626]" />
+              <span>Add New FAQ</span>
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {faqs.map((item, idx) => (
+              <div
+                key={item.id || idx}
+                className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#E61626]">FAQ #{idx + 1}</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveFaq(idx, -1)}
+                      aria-label={`Move FAQ ${idx + 1} up`}
+                      className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#D4CEC3] bg-white text-[#0C131F] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === faqs.length - 1}
+                      onClick={() => moveFaq(idx, 1)}
+                      aria-label={`Move FAQ ${idx + 1} down`}
+                      className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#D4CEC3] bg-white text-[#0C131F] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFaqs((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label={`Delete FAQ ${idx + 1}`}
+                      className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-4">
+                    <label htmlFor={`faq-cat-${idx}`} className="block text-xs font-semibold text-[#0C131F] mb-1">
+                      Category
+                    </label>
+                    <input
+                      id={`faq-cat-${idx}`}
+                      type="text"
+                      value={item.category || ''}
+                      onChange={(e) =>
+                        setFaqs((prev) =>
+                          prev.map((f, i) => (i === idx ? { ...f, category: e.target.value } : f))
+                        )
+                      }
+                      placeholder="Services, ERPs & SaaS, Delivery & Support"
+                      className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-white px-3 text-sm"
+                    />
+                  </div>
+                  <div className="sm:col-span-8">
+                    <label htmlFor={`faq-q-${idx}`} className="block text-xs font-semibold text-[#0C131F] mb-1">
+                      Question *
+                    </label>
+                    <input
+                      id={`faq-q-${idx}`}
+                      required
+                      type="text"
+                      value={item.question || ''}
+                      onChange={(e) =>
+                        setFaqs((prev) =>
+                          prev.map((f, i) => (i === idx ? { ...f, question: e.target.value } : f))
+                        )
+                      }
+                      placeholder="Enter question shown in FAQ accordion"
+                      className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-white px-3 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor={`faq-a-${idx}`} className="block text-xs font-semibold text-[#0C131F] mb-1">
+                    Answer *
+                  </label>
+                  <textarea
+                    id={`faq-a-${idx}`}
+                    required
+                    rows={3}
+                    value={item.answer || ''}
+                    onChange={(e) =>
+                      setFaqs((prev) =>
+                        prev.map((f, i) => (i === idx ? { ...f, answer: e.target.value } : f))
+                      )
+                    }
+                    placeholder="Detailed response"
+                    className="w-full rounded-lg border border-[#D4CEC3] bg-white p-3 text-sm"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <button
+              type="submit"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              <span>Save FAQs</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {section === 'images' && (
+        <form onSubmit={saveSiteImages} className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 className="font-display text-lg font-bold text-[#0C131F]">
+              Website Images, Page Banners &amp; Logos
+            </h3>
+            <p className="text-xs text-[#4C5766]">
+              Pick an image from your Media Library, upload directly to Supabase Storage, or set a custom URL for any page banner or brand slot.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {SITE_IMAGE_SLOTS.map((slot) => {
+              const currentUrl = imagesForm[slot.key] || '';
+              return (
+                <div
+                  key={slot.key}
+                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-bold text-[#0C131F]">{slot.label}</p>
+                      <p className="text-[11px] text-[#667385]">{slot.hint}</p>
+                    </div>
+                    <label className="min-h-[36px] shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#0C131F] px-3 text-[11px] font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>{uploadingSlot === slot.key ? 'Uploading…' : 'Upload'}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        disabled={uploadingSlot === slot.key}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          handleSlotFileUpload(slot.key, slot.label, f);
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="h-28 rounded-lg border border-[#E7DEC9] bg-[#FAF8F4] overflow-hidden flex items-center justify-center p-2">
+                    {currentUrl ? (
+                      <img
+                        src={currentUrl}
+                        alt={slot.label}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-xs text-[#667385]">No image assigned</span>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <select
+                      aria-label={`Select media asset for ${slot.label}`}
+                      value={media.some((m) => m.url === currentUrl) ? currentUrl : '__custom__'}
+                      onChange={(e) => {
+                        if (e.target.value !== '__custom__') {
+                          setImagesForm((prev) => ({ ...prev, [slot.key]: e.target.value }));
+                        }
+                      }}
+                      className="w-full min-h-[40px] rounded-lg border border-[#D4CEC3] bg-white px-3 text-xs font-medium text-[#0C131F]"
+                    >
+                      {media.map((m) => (
+                        <option key={m.id} value={m.url}>
+                          {m.name} ({m.category})
+                        </option>
+                      ))}
+                      {!media.some((m) => m.url === currentUrl) && (
+                        <option value="__custom__">Custom URL / Uploaded Image</option>
+                      )}
+                    </select>
+
+                    <input
+                      type="text"
+                      aria-label={`Image URL for ${slot.label}`}
+                      value={currentUrl}
+                      onChange={(e) =>
+                        setImagesForm((prev) => ({ ...prev, [slot.key]: e.target.value }))
+                      }
+                      placeholder="/images/... or https://..."
+                      className="w-full min-h-[38px] rounded-lg border border-[#D4CEC3] bg-white px-3 text-xs font-mono text-[#0C131F]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <button
+              type="submit"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              <span>Save Site Images</span>
+            </button>
+          </div>
+        </form>
+      )}
 
       {section === 'company' && (
         <form onSubmit={saveCompany} className="rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-5">
@@ -968,8 +1384,8 @@ export function WebsiteContentModule({ actor, notify }) {
             </div>
           </div>
 
-          <div className="border-t border-[#E7DEC9] pt-5 space-y-4">
-            <h3 className="font-display text-lg font-bold text-[#0C131F]">Crimson Callout Strip</h3>
+          <div className="border-t border-slate-200 pt-5 space-y-4">
+            <h3 className="font-display text-lg font-bold text-[#0F172A]">CTA Callout Banner</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="call-kn" className="block text-xs font-semibold text-[#0C131F] mb-1">
