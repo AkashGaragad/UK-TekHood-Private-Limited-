@@ -284,8 +284,11 @@ test('Deployment headers, CSP, and Supabase RLS schema meet hardening standards'
   const schemaSql = fs.readFileSync(path.join(ROOT, 'supabase/schema.sql'), 'utf8');
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
-  // Rewrites do not swallow /api/
-  assert.equal(vercelCfg.rewrites[0].source, '/((?!api/).*)');
+  // Rewrites do not swallow /api/ or static asset files
+  assert.equal(
+    vercelCfg.rewrites[0].source,
+    '/((?!api/|assets/|images/|.*\\.[a-zA-Z0-9]+$).*)'
+  );
 
   // Inline onload handler removed for strict CSP
   assert.equal(/onload=/i.test(indexHtml), false);
