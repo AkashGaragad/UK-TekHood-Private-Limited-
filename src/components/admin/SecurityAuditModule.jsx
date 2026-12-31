@@ -475,11 +475,12 @@ export function SecurityAuditModule({ actor, notify }) {
               id="usr-pass"
               required
               minLength={8}
+              maxLength={128}
               type={showPass ? 'text' : 'password'}
               autoComplete="new-password"
               value={userForm.password}
               onChange={(e) => setUserForm((p) => ({ ...p, password: e.target.value }))}
-              placeholder="Minimum 8 characters (user can change after login)"
+              placeholder="Min 8 chars (upper, lower, number, symbol)"
               className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
             />
           </div>

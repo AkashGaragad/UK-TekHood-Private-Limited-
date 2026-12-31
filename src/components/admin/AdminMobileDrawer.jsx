@@ -26,8 +26,12 @@ export default function AdminMobileDrawer({
   const scrollerRef = useRef(null);
   const sheetRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const phaseRef = useRef('closed'); // 'closed' | 'opening' | 'open' | 'closing'
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const finalizeClosed = useCallback(() => {
+    phaseRef.current = 'closed';
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -36,8 +40,8 @@ export default function AdminMobileDrawer({
     if (drawer?.open) {
       drawer.close();
     }
-    onClose?.();
-  }, [onClose]);
+    onCloseRef.current?.();
+  }, []);
 
   const slideOut = useCallback(() => {
     const drawer = drawerRef.current;
@@ -46,22 +50,26 @@ export default function AdminMobileDrawer({
       finalizeClosed();
       return;
     }
+    phaseRef.current = 'closing';
     scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
       finalizeClosed();
-    }, 360);
+    }, 380);
   }, [finalizeClosed]);
 
   // Open / close synchronization with native <dialog> + scroll-snap stops
   useEffect(() => {
     const drawer = drawerRef.current;
     const scroller = scrollerRef.current;
-    if (!drawer || !scroller) return;
+    const sheet = sheetRef.current;
+    if (!drawer || !scroller || !sheet) return;
 
     let cancelled = false;
+    let openSettleTimer = null;
 
     if (open) {
+      phaseRef.current = 'opening';
       if (closeTimerRef.current) {
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
@@ -69,26 +77,36 @@ export default function AdminMobileDrawer({
       if (!drawer.open) {
         drawer.showModal();
       }
+
       const openSnap = async () => {
-        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+        if (!CSS.supports('scroll-initial-target', 'nearest') || scroller.scrollLeft === 0) {
           scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         }
-        if (!cancelled && drawer.open) {
+        if (!cancelled && drawer.open && phaseRef.current === 'opening') {
           scroller.scrollTo({ left: 0, behavior: 'auto' });
+          if (!CSS.supports('animation-timeline: scroll()')) {
+            drawer.style.setProperty('--drawer-backdrop', '1');
+          }
+          openSettleTimer = setTimeout(() => {
+            if (!cancelled && drawer.open && phaseRef.current === 'opening') {
+              phaseRef.current = 'open';
+            }
+          }, 360);
         }
       };
       openSnap();
-    } else if (drawer.open) {
+    } else if (drawer.open && phaseRef.current !== 'closing') {
       slideOut();
     }
 
     return () => {
       cancelled = true;
+      if (openSettleTimer) clearTimeout(openSettleTimer);
     };
   }, [open, slideOut]);
 
-  // IntersectionObserver detects when sheet has slid fully off-screen
+  // IntersectionObserver detects when sheet has entered or slid fully off-screen
   useEffect(() => {
     const drawer = drawerRef.current;
     const sheet = sheetRef.current;
@@ -98,12 +116,20 @@ export default function AdminMobileDrawer({
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        if (!entry) return;
-        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
+        if (!entry || !drawer.open) return;
+
+        if (entry.intersectionRatio >= visibleThreshold) {
+          if (phaseRef.current === 'opening' && entry.intersectionRatio > 0.25) {
+            phaseRef.current = 'open';
+          }
+          return;
+        }
+
+        if (phaseRef.current === 'open' || phaseRef.current === 'closing') {
           finalizeClosed();
         }
       },
-      { root: drawer, threshold: [visibleThreshold, 1] }
+      { root: drawer, threshold: [visibleThreshold, 0.3, 1] }
     );
 
     observer.observe(sheet);
@@ -148,7 +174,8 @@ export default function AdminMobileDrawer({
     };
 
     const onNativeClose = () => {
-      onClose?.();
+      phaseRef.current = 'closed';
+      onCloseRef.current?.();
     };
 
     drawer.addEventListener('click', onClick);
@@ -159,7 +186,7 @@ export default function AdminMobileDrawer({
       drawer.removeEventListener('cancel', onCancel);
       drawer.removeEventListener('close', onNativeClose);
     };
-  }, [slideOut, onClose]);
+  }, [slideOut]);
 
   useEffect(() => {
     return () => {

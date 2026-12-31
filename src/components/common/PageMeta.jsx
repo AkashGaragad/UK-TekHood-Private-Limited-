@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useSiteData } from '../../context/SiteDataContext';
+import { sanitizeSafeUrl } from '../../utils/adminSecurity';
 
 /**
  * Updates document title, meta description, keywords, robots, Open Graph tags, and JSON-LD schema per route.
@@ -44,7 +45,7 @@ export default function PageMeta({
     };
 
     const pageUrl = `${window.location.origin}${path}`;
-    const rawImg = effectiveOgImage || '/images/uk-tekhood-logo.jpg';
+    const rawImg = sanitizeSafeUrl(effectiveOgImage || '/images/uk-tekhood-logo.jpg', { allowDataImage: false }) || '/images/uk-tekhood-logo.jpg';
     const absImg = rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
 
     setMeta('meta[name="description"]', 'name', 'description', effectiveDescription);

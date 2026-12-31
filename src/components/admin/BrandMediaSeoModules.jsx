@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
 import { AdminModal, ConfirmDeleteDialog } from './AdminDialog';
-import { sanitizeSafeUrl } from '../../utils/adminSecurity';
+import { sanitizeSafeUrl, validateImageFile } from '../../utils/adminSecurity';
 import { isSupabaseConfigured } from '../../lib/supabaseClient';
 import { uploadMediaToBucket } from '../../lib/supabaseSync';
 
@@ -64,9 +64,10 @@ export function MediaLibraryModule({ actor, notify }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
-    if (!allowed.includes(file.type)) {
-      setUploadError('Only PNG, JPEG, WebP, or GIF images are permitted for security.');
+    const maxBytes = isSupabaseConfigured && actor?.authSource === 'supabase' ? 5 * 1024 * 1024 : 1.5 * 1024 * 1024;
+    const validation = await validateImageFile(file, { maxBytes });
+    if (!validation.ok) {
+      setUploadError(validation.error);
       return;
     }
 
@@ -75,10 +76,6 @@ export function MediaLibraryModule({ actor, notify }) {
 
     // Upload directly to Supabase Storage when authenticated via Supabase
     if (isSupabaseConfigured && actor?.authSource === 'supabase') {
-      if (file.size > 5 * 1024 * 1024) {
-        setUploadError('File exceeds 5 MB Supabase Storage bucket limit.');
-        return;
-      }
       const up = await uploadMediaToBucket(file);
       if (up.ok) {
         setEditing((p) => ({

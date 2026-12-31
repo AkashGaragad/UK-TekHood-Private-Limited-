@@ -30,10 +30,11 @@ Corporate website, product showcase, and **Supabase-backed Dynamic Administratio
    ```
 
 2. **Configure environment variables**
-   Copy `.env.example` to `.env.local` and supply your Supabase project credentials:
+   Copy `.env.example` to `.env.local` and supply your Supabase project credentials and Web3Forms access key (for Contact / Enquiry email delivery):
    ```env
    VITE_SUPABASE_URL=https://your-project-ref.supabase.co
    VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+   VITE_WEB3FORMS_ACCESS_KEY=your-web3forms-access-key
    ```
 
 3. **Initialize Supabase database & storage**
@@ -53,4 +54,4 @@ Corporate website, product showcase, and **Supabase-backed Dynamic Administratio
 npm run build
 ```
 
-Deploy `dist/` to **Vercel** (`vercel.json` included), **Netlify**, or **Cloudflare Pages** (`public/_headers` and `public/_redirects` included), and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your hosting provider's environment settings.
+Deploy `dist/` to **Vercel** (`vercel.json` included), **Netlify**, or **Cloudflare Pages** (`public/_headers` and `public/_redirects` included), and add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_WEB3FORMS_ACCESS_KEY` in your hosting provider's environment settings.

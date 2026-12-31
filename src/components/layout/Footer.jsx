@@ -4,6 +4,7 @@ import { ArrowUpRight, Globe, Instagram, Mail, MapPin, Phone } from 'lucide-reac
 import { TekHoodLogo } from '../brand/BrandLogo';
 import { useSiteData } from '../../context/SiteDataContext';
 import { RevealBlock } from '../motion/MotionPrimitives';
+import { sanitizeMailto, sanitizeTel } from '../../utils/adminSecurity';
 
 export default function Footer() {
   const { websiteContent } = useSiteData();
@@ -32,13 +33,13 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-[#E61626] shrink-0" />
-                <a href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-[38px] items-center hover:text-white transition-colors">
+                <a href={`tel:${sanitizeTel(COMPANY.phone)}`} className="inline-flex min-h-[38px] items-center hover:text-white transition-colors">
                   {COMPANY.phone}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-[#FF6B00] shrink-0" />
-                <a href={`mailto:${COMPANY.email}`} className="inline-flex min-h-[38px] items-center hover:text-white transition-colors">
+                <a href={`mailto:${sanitizeMailto(COMPANY.email)}`} className="inline-flex min-h-[38px] items-center hover:text-white transition-colors">
                   {COMPANY.email}
                 </a>
               </div>

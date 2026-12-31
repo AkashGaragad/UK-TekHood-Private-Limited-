@@ -5,6 +5,7 @@ import AppLayout from './components/layout/AppLayout';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { LenisScrollProvider } from './components/motion/MotionPrimitives';
 import { SiteDataProvider } from './context/SiteDataContext';
+import { PublicRoute } from './components/auth/RouteGuards';
 import HomePage from './pages/HomePage';
 
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -19,6 +20,7 @@ const CareersPage = lazy(() => import('./pages/CareersPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function RouteFallback() {
   return (
@@ -38,23 +40,26 @@ export default function App() {
               <ErrorBoundary>
                 <Suspense fallback={<RouteFallback />}>
                 <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/it-services" element={<ItServicesPage />} />
-                  <Route path="/saas-products" element={<SaasProductsPage />} />
-                  <Route path="/digital-platforms" element={<DigitalPlatformsPage />} />
-                  <Route path="/products" element={<ProductsPage />} />
-                  <Route path="/products/:slug" element={<ProductDetailPage />} />
-                  <Route path="/case-studies" element={<CaseStudiesPage />} />
-                  <Route path="/insights" element={<InsightsPage />} />
-                  <Route path="/insights/:slug" element={<InsightsPage />} />
-                  <Route path="/careers" element={<CareersPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/legal" element={<LegalPage initialTab="privacy" />} />
-                  <Route path="/privacy-policy" element={<LegalPage initialTab="privacy" />} />
-                  <Route path="/terms-of-service" element={<LegalPage initialTab="terms" />} />
+                  <Route path="/" element={<PublicRoute><HomePage /></PublicRoute>} />
+                  <Route path="/about" element={<PublicRoute><AboutPage /></PublicRoute>} />
+                  <Route path="/it-services" element={<PublicRoute><ItServicesPage /></PublicRoute>} />
+                  <Route path="/saas-products" element={<PublicRoute><SaasProductsPage /></PublicRoute>} />
+                  <Route path="/digital-platforms" element={<PublicRoute><DigitalPlatformsPage /></PublicRoute>} />
+                  <Route path="/products" element={<PublicRoute><ProductsPage /></PublicRoute>} />
+                  <Route path="/products/:slug" element={<PublicRoute><ProductDetailPage /></PublicRoute>} />
+                  <Route path="/case-studies" element={<PublicRoute><CaseStudiesPage /></PublicRoute>} />
+                  <Route path="/insights" element={<PublicRoute><InsightsPage /></PublicRoute>} />
+                  <Route path="/insights/:slug" element={<PublicRoute><InsightsPage /></PublicRoute>} />
+                  <Route path="/careers" element={<PublicRoute><CareersPage /></PublicRoute>} />
+                  <Route path="/contact" element={<PublicRoute><ContactPage /></PublicRoute>} />
+                  <Route path="/legal" element={<PublicRoute><LegalPage initialTab="privacy" /></PublicRoute>} />
+                  <Route path="/privacy-policy" element={<PublicRoute><LegalPage initialTab="privacy" /></PublicRoute>} />
+                  <Route path="/terms-of-service" element={<PublicRoute><LegalPage initialTab="terms" /></PublicRoute>} />
                   <Route path="/admin" element={<AdminPage />} />
-                  <Route path="*" element={<HomePage />} />
+                  <Route path="/admin/login" element={<AdminPage />} />
+                  <Route path="/admin/:module" element={<AdminPage />} />
+                  <Route path="/admin/*" element={<AdminPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>
               </ErrorBoundary>

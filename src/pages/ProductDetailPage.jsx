@@ -6,11 +6,44 @@ import EnquirySection from '../components/common/EnquirySection';
 import ProductDemoFrame from '../components/products/ProductDemoFrame';
 import { RevealBlock, ScrollStaggerGrid, ScrollStaggerItem } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeSafeUrl } from '../utils/adminSecurity';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const { activeProducts: PRODUCTS } = useSiteData();
-  const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
+  const product = PRODUCTS.find((p) => p.slug === slug);
+
+  if (!product) {
+    return (
+      <>
+        <PageMeta
+          title="Product Not Found"
+          description="The requested product specification could not be found."
+          path={`/products/${encodeURIComponent(slug || '')}`}
+          robots="noindex, nofollow"
+        />
+        <section className="min-h-[60vh] flex items-center justify-center bg-[#FAF5EC] px-4 py-16">
+          <div className="max-w-md w-full rounded-2xl border border-[#E7DEC9] bg-white p-8 text-center space-y-4 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#E61626]">404 · Product Not Found</p>
+            <h1 className="font-display text-2xl font-bold text-[#0C131F]">Product not found</h1>
+            <p className="text-sm text-[#4C5766]">
+              This product listing is unavailable or has been unpublished.
+            </p>
+            <Link
+              to="/products"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Products Ecosystem</span>
+            </Link>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  const safeWebsiteUrl = sanitizeSafeUrl(product.links?.website);
+  const safeLogoUrl = sanitizeSafeUrl(product.logoPath, { allowDataImage: true });
 
   return (
     <>
@@ -50,9 +83,9 @@ export default function ProductDetailPage() {
                 </span>
               </div>
 
-              {product.logoPath && (
+              {safeLogoUrl && (
                 <img
-                  src={product.logoPath}
+                  src={safeLogoUrl}
                   alt={`${product.name} official logo`}
                   width={301}
                   height={137}
@@ -68,9 +101,9 @@ export default function ProductDetailPage() {
               <p className="text-base leading-relaxed text-[#4C5766]">{product.overview}</p>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
-                {product.links.website ? (
+                {safeWebsiteUrl ? (
                   <a
-                    href={product.links.website}
+                    href={safeWebsiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all"

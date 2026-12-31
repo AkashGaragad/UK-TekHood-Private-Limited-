@@ -4,6 +4,7 @@ import {
   getSupabase,
   isSupabaseConfigured,
 } from './supabaseClient';
+import { getClientCsrfToken, sanitizeSafeUrl } from '../utils/adminSecurity';
 
 export function isSchemaMissingError(err) {
   if (!err) return false;
@@ -122,14 +123,17 @@ export const mappers = {
     division: r.division,
     region: r.region,
     pricingTier: r.pricing_tier,
-    logoPath: r.logo_path,
+    logoPath: sanitizeSafeUrl(r.logo_path, { allowDataImage: true }) || null,
     tagline: r.tagline,
     overview: r.overview,
     targetAudience: Array.isArray(r.target_audience) ? r.target_audience : [],
     businessBenefits: Array.isArray(r.business_benefits) ? r.business_benefits : [],
     features: Array.isArray(r.features) ? r.features : [],
     demoPresets: Array.isArray(r.demo_presets) ? r.demo_presets : [],
-    links: r.links || {},
+    links: {
+      ...(r.links || {}),
+      website: sanitizeSafeUrl(r.links?.website) || null,
+    },
     active: r.active !== false,
   }),
 
@@ -234,7 +238,7 @@ export const mappers = {
     roleTitle: r.role_title,
     name: r.name,
     email: r.email,
-    portfolio: r.portfolio,
+    portfolio: sanitizeSafeUrl(r.portfolio) || '',
     note: r.note,
     status: r.status,
     submittedAt: r.submitted_at,
@@ -311,7 +315,7 @@ export const mappers = {
   rowToMedia: (r) => ({
     id: r.id,
     name: r.name,
-    url: r.url,
+    url: sanitizeSafeUrl(r.url, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
     storagePath: r.storage_path || '',
     alt: r.alt,
     category: r.category,
@@ -327,7 +331,7 @@ export const mappers = {
     title: s.title,
     description: s.description || '',
     keywords: s.keywords || '',
-    og_image: s.ogImage || '/images/uk-tekhood-logo.jpg',
+    og_image: sanitizeSafeUrl(s.ogImage, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
     robots: s.robots || 'index, follow',
     updated_at: new Date().toISOString(),
   }),
@@ -337,7 +341,7 @@ export const mappers = {
     title: r.title,
     description: r.description,
     keywords: r.keywords,
-    ogImage: r.og_image,
+    ogImage: sanitizeSafeUrl(r.og_image, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
     robots: r.robots,
     updatedAt: String(r.updated_at || '').slice(0, 10),
   }),
@@ -440,9 +444,22 @@ export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
   if (!supabase) return null;
 
   const canReadCrm = role === 'super_admin' || role === 'crm_hr_manager';
+  const canReadEditorial = role === 'super_admin' || role === 'content_editor';
   const isSuper = role === 'super_admin';
 
-  const [enqRes, leadRes, appRes, audRes, profRes, invRes] = await Promise.all([
+  const [
+    enqRes,
+    leadRes,
+    appRes,
+    audRes,
+    profRes,
+    invRes,
+    svcRes,
+    prodRes,
+    csRes,
+    insRes,
+    carRes,
+  ] = await Promise.all([
     canReadCrm
       ? supabase.from('business_enquiries').select('*').order('created_at', { ascending: false })
       : Promise.resolve({ error: { message: 'restricted' } }),
@@ -461,7 +478,24 @@ export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
     isSuper
       ? supabase.from('admin_invites').select('*').order('created_at', { ascending: false })
       : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadEditorial
+      ? supabase.from('services').select('*').order('sort_order', { ascending: true })
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadEditorial
+      ? supabase.from('products').select('*')
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadEditorial
+      ? supabase.from('case_studies').select('*')
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadEditorial
+      ? supabase.from('insights').select('*')
+      : Promise.resolve({ error: { message: 'restricted' } }),
+    canReadCrm
+      ? supabase.from('careers').select('*')
+      : Promise.resolve({ error: { message: 'restricted' } }),
   ]);
+
+  const adminProducts = prodRes.error ? null : (prodRes.data || []).map(mappers.rowToProduct);
 
   return {
     enquiries: enqRes.error ? null : (enqRes.data || []).map(mappers.rowToEnquiry),
@@ -470,7 +504,169 @@ export async function fetchProtectedAdminSnapshot(role = 'super_admin') {
     auditLog: audRes.error ? null : (audRes.data || []).map(mappers.rowToAudit),
     adminProfiles: profRes.error ? null : profRes.data || [],
     adminInvites: invRes.error ? null : invRes.data || [],
+    services: svcRes.error ? null : (svcRes.data || []).map(mappers.rowToService),
+    saasProducts: adminProducts ? adminProducts.filter((p) => p.catalogType === 'saas') : null,
+    digitalPlatforms: adminProducts ? adminProducts.filter((p) => p.catalogType === 'platform') : null,
+    caseStudies: csRes.error ? null : (csRes.data || []).map(mappers.rowToCaseStudy),
+    insights: insRes.error ? null : (insRes.data || []).map(mappers.rowToInsight),
+    careers: carRes.error ? null : (carRes.data || []).map(mappers.rowToCareer),
   };
+}
+
+/**
+ * Submits a public business enquiry through the protected serverless API (/api/enquiry)
+ * when available, falling back cleanly to the hardened PostgreSQL RPC / RLS insert.
+ */
+export async function submitPublicEnquiryRemote(record) {
+  // 1. Try protected backend API route first (Vercel Serverless)
+  try {
+    const csrfToken = getClientCsrfToken();
+    const apiRes = await fetch('/api/enquiry', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+      },
+      body: JSON.stringify({
+        id: record.id,
+        fullName: record.fullName,
+        workEmail: record.workEmail,
+        organization: record.organization,
+        division: record.division,
+        projectScope: record.projectScope,
+        csrfToken,
+      }),
+    });
+
+    const contentType = apiRes.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const body = await apiRes.json().catch(() => ({}));
+      if (apiRes.ok) {
+        return { ok: true, id: body.id || record.id, emailHandledByApi: Boolean(body.emailSent) };
+      }
+      if (apiRes.status === 429 || apiRes.status === 400 || apiRes.status === 403) {
+        return { ok: false, error: body.error || 'Request rejected by security policy.' };
+      }
+    }
+  } catch {
+    // Fallback to direct hardened Supabase RPC/REST if /api route is not hosted (e.g., Vite preview/static)
+  }
+
+  if (!isSupabaseConfigured) return { ok: true, id: record.id, emailHandledByApi: false };
+
+  // 2. Try hardened Supabase RPC (submit_public_enquiry)
+  try {
+    const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_public_enquiry`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_full_name: record.fullName,
+        p_work_email: record.workEmail,
+        p_organization: record.organization,
+        p_division: record.division,
+        p_project_scope: record.projectScope,
+      }),
+    });
+    if (rpcRes.ok) {
+      const data = await rpcRes.json().catch(() => null);
+      return { ok: true, id: typeof data === 'string' ? data : record.id, emailHandledByApi: false };
+    }
+    const errBody = await rpcRes.json().catch(() => ({}));
+    if (rpcRes.status !== 404 && !String(errBody?.message || '').includes('submit_public_enquiry')) {
+      return { ok: false, error: errBody?.message || 'Unable to submit enquiry.' };
+    }
+  } catch {
+    // Fall back to direct RLS-protected insert if RPC not yet applied
+  }
+
+  const ins = await restInsertPublic('business_enquiries', mappers.enquiryToRow(record));
+  if (ins.error) {
+    return { ok: false, error: ins.error.message || 'Unable to submit enquiry.' };
+  }
+  return { ok: true, id: record.id, emailHandledByApi: false };
+}
+
+/**
+ * Submits a public job application through the protected serverless API (/api/apply)
+ * when available, falling back cleanly to the hardened PostgreSQL RPC / RLS insert.
+ */
+export async function submitPublicApplicationRemote(record) {
+  try {
+    const csrfToken = getClientCsrfToken();
+    const apiRes = await fetch('/api/apply', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+      },
+      body: JSON.stringify({
+        id: record.id,
+        roleTitle: record.roleTitle,
+        name: record.name,
+        email: record.email,
+        portfolio: record.portfolio,
+        note: record.note,
+        csrfToken,
+      }),
+    });
+
+    const contentType = apiRes.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const body = await apiRes.json().catch(() => ({}));
+      if (apiRes.ok) {
+        return { ok: true, id: body.id || record.id };
+      }
+      if (apiRes.status === 429 || apiRes.status === 400 || apiRes.status === 403) {
+        return { ok: false, error: body.error || 'Application rejected by security policy.' };
+      }
+    }
+  } catch {
+    // Fallback to Supabase RPC
+  }
+
+  if (!isSupabaseConfigured) return { ok: true, id: record.id };
+
+  try {
+    const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_public_application`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_role_title: record.roleTitle,
+        p_name: record.name,
+        p_email: record.email,
+        p_portfolio: record.portfolio,
+        p_note: record.note,
+      }),
+    });
+    if (rpcRes.ok) {
+      const data = await rpcRes.json().catch(() => null);
+      return { ok: true, id: typeof data === 'string' ? data : record.id };
+    }
+    const errBody = await rpcRes.json().catch(() => ({}));
+    if (rpcRes.status !== 404 && !String(errBody?.message || '').includes('submit_public_application')) {
+      return { ok: false, error: errBody?.message || 'Unable to submit application.' };
+    }
+  } catch {
+    // Fall back to direct RLS-protected insert
+  }
+
+  const ins = await restInsertPublic('job_applications', mappers.appToRow(record));
+  if (ins.error) {
+    return { ok: false, error: ins.error.message || 'Unable to submit application.' };
+  }
+  return { ok: true, id: record.id };
 }
 
 export async function seedDatabaseFromState(state) {

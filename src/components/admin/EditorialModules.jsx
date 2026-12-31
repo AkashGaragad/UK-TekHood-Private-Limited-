@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
 import { AdminModal, ConfirmDeleteDialog } from './AdminDialog';
-import { slugify } from '../../utils/adminSecurity';
+import { sanitizeSafeUrl, slugify } from '../../utils/adminSecurity';
 
 /* ============================================================================
  * 1. CASE STUDIES MODULE
@@ -944,9 +944,9 @@ export function CareersModule({ actor, notify }) {
                   </td>
                   <td data-label="Note" className="px-5 py-4 text-xs text-[#4C5766] max-w-sm">
                     <p className="line-clamp-2">{app.note || 'No note attached.'}</p>
-                    {app.portfolio && (
+                    {sanitizeSafeUrl(app.portfolio) && (
                       <a
-                        href={app.portfolio}
+                        href={sanitizeSafeUrl(app.portfolio)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-1 inline-flex items-center gap-1 font-semibold text-[#E61626] hover:underline"

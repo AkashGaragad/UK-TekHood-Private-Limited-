@@ -38,6 +38,7 @@ import {
   ScrollStaggerItem,
 } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeSafeUrl } from '../utils/adminSecurity';
 
 const EnquirySection = lazy(() => import('../components/common/EnquirySection'));
 const TechArchitectureDiagram = lazy(() => import('../components/diagrams/TechArchitectureDiagram'));
@@ -716,9 +717,9 @@ export default function HomePage() {
                                   <ArrowRight className="h-3.5 w-3.5" />
                                 </Link>
 
-                                {prod.links?.website && (
+                                {sanitizeSafeUrl(prod.links?.website) && (
                                   <a
-                                    href={prod.links.website}
+                                    href={sanitizeSafeUrl(prod.links?.website)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#E61626] hover:text-[#C4101E]"

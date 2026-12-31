@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, MapPin, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { sanitizeSafeUrl } from '../../utils/adminSecurity';
 
 /**
  * Interactive application frame demonstrating a UK TekHood product's real workflow UI.
@@ -23,9 +24,9 @@ export default function ProductDemoFrame({ product }) {
             <span className="h-2.5 w-2.5 rounded-full bg-[#FFD400]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#1E2B3E]/30" />
           </div>
-          {product.logoPath ? (
+          {sanitizeSafeUrl(product.logoPath, { allowDataImage: true }) ? (
             <img
-              src={product.logoPath}
+              src={sanitizeSafeUrl(product.logoPath, { allowDataImage: true })}
               alt={`${product.name} interface preview`}
               width={301}
               height={137}

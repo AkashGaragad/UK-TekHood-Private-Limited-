@@ -5,6 +5,7 @@ import PageMeta from '../components/common/PageMeta';
 import EnquirySection from '../components/common/EnquirySection';
 import { RevealBlock } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeSafeUrl } from '../utils/adminSecurity';
 
 export default function ProductsPage() {
   const [filter, setFilter] = useState('All');
@@ -98,9 +99,9 @@ export default function ProductsPage() {
                     </span>
                   </div>
 
-                  {product.logoPath ? (
+                  {sanitizeSafeUrl(product.logoPath, { allowDataImage: true }) ? (
                     <img
-                      src={product.logoPath}
+                      src={sanitizeSafeUrl(product.logoPath, { allowDataImage: true })}
                       alt={`${product.name} logo`}
                       width={301}
                       height={137}
@@ -127,9 +128,9 @@ export default function ProductsPage() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
 
-                  {product.links.website && (
+                  {sanitizeSafeUrl(product.links?.website) && (
                     <a
-                      href={product.links.website}
+                      href={sanitizeSafeUrl(product.links?.website)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="min-h-[44px] w-full lg:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2DDD4] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:border-[#E61626]"

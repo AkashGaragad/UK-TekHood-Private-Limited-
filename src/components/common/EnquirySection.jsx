@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Mail, Phone, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { MagneticButton, RevealBlock } from '../motion/MotionPrimitives';
 import { useSiteData } from '../../context/SiteDataContext';
+import { sendEnquiryEmail } from '../../lib/emailService';
+import { sanitizeMailto, sanitizeTel, validateEmail } from '../../utils/adminSecurity';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -9,6 +19,7 @@ const INITIAL_FORM = {
   organization: '',
   division: 'IT Services',
   projectScope: '',
+  botcheck: false,
 };
 
 export default function EnquirySection({
@@ -21,22 +32,44 @@ export default function EnquirySection({
   const COMPANY = websiteContent.company;
   const [form, setForm] = useState({ ...INITIAL_FORM, division: defaultDivision });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [retryingEmail, setRetryingEmail] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submittedRef, setSubmittedRef] = useState(null);
+
+  const validateField = (field, value) => {
+    const val = String(value || '').trim();
+    if (field === 'fullName') {
+      return val ? undefined : 'Please enter your full name.';
+    }
+    if (field === 'workEmail') {
+      return val && validateEmail(val)
+        ? undefined
+        : 'Enter a valid business or personal email address.';
+    }
+    if (field === 'projectScope') {
+      return val.length >= 15
+        ? undefined
+        : 'Please provide at least a brief summary (15+ characters) of your requirement.';
+    }
+    return undefined;
+  };
 
   const validate = () => {
     const nextErrors = {};
-    if (!form.fullName.trim()) nextErrors.fullName = 'Please enter your full name.';
-    if (!form.workEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.workEmail)) {
-      nextErrors.workEmail = 'Enter a valid business or personal email address.';
-    }
-    if (!form.projectScope.trim() || form.projectScope.trim().length < 15) {
-      nextErrors.projectScope = 'Please provide at least a brief summary (15+ characters) of your requirement.';
-    }
+    const nameErr = validateField('fullName', form.fullName);
+    const emailErr = validateField('workEmail', form.workEmail);
+    const scopeErr = validateField('projectScope', form.projectScope);
+    if (nameErr) nextErrors.fullName = nameErr;
+    if (emailErr) nextErrors.workEmail = emailErr;
+    if (scopeErr) nextErrors.projectScope = scopeErr;
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -51,19 +84,89 @@ export default function EnquirySection({
       return;
     }
 
-    const saved = submitEnquiry(form);
+    // Honeypot bot check — silently stop without logging or emailing
+    if (form.botcheck) {
+      setSubmittedRef({
+        id: 'UKT-RECEIVED',
+        division: form.division,
+        email: form.workEmail,
+        emailSent: true,
+      });
+      return;
+    }
+
+    setSubmitError('');
+    setSubmitting(true);
+    const savedRes = await submitEnquiry(form);
+    if (!savedRes?.ok) {
+      setSubmitting(false);
+      setSubmitError(savedRes?.error || 'Could not submit your enquiry. Please try again.');
+      return;
+    }
+    const saved = savedRes.record;
+    const emailRes = savedRes.emailHandledByApi
+      ? { ok: true }
+      : await sendEnquiryEmail({
+          fullName: form.fullName,
+          workEmail: form.workEmail,
+          organization: form.organization,
+          division: form.division,
+          projectScope: form.projectScope,
+          referenceId: saved.id,
+          companyName: COMPANY.legalName,
+          botcheck: form.botcheck,
+        });
+    setSubmitting(false);
+
     setSubmittedRef({
       id: saved.id,
       division: saved.division,
       email: saved.workEmail,
+      emailSent: Boolean(emailRes.ok),
+      emailReason: emailRes.reason || '',
+      emailMessage: emailRes.message || '',
     });
   };
 
+  const handleRetryEmail = async () => {
+    if (!submittedRef || retryingEmail) return;
+    setRetryingEmail(true);
+    const emailRes = await sendEnquiryEmail({
+      fullName: form.fullName,
+      workEmail: form.workEmail,
+      organization: form.organization,
+      division: form.division,
+      projectScope: form.projectScope,
+      referenceId: submittedRef.id,
+      companyName: COMPANY.legalName,
+      botcheck: form.botcheck,
+    });
+    setRetryingEmail(false);
+
+    setSubmittedRef((prev) =>
+      prev
+        ? {
+            ...prev,
+            emailSent: Boolean(emailRes.ok),
+            emailReason: emailRes.reason || '',
+            emailMessage: emailRes.message || '',
+          }
+        : prev
+    );
+  };
+
   const handleChange = (field) => (e) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+  };
+
+  const handleBlur = (field) => () => {
+    if (!String(form[field] || '').trim() && !errors[field]) return;
+    const err = validateField(field, form[field]);
+    setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
   return (
@@ -109,14 +212,14 @@ export default function EnquirySection({
                   <p className="text-sm text-[#4C5766]">
                     Email{' '}
                     <a
-                      href={`mailto:${COMPANY.email}`}
+                      href={`mailto:${sanitizeMailto(COMPANY.email)}`}
                       className="inline-flex items-center min-h-[32px] font-medium text-[#E61626] underline underline-offset-2"
                     >
                       {COMPANY.email}
                     </a>{' '}
                     or call{' '}
                     <a
-                      href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`}
+                      href={`tel:${sanitizeTel(COMPANY.phone)}`}
                       className="inline-flex items-center min-h-[32px] font-medium text-[#0C131F] underline decoration-[#E7DEC9] underline-offset-2"
                     >
                       {COMPANY.phone}
@@ -132,16 +235,44 @@ export default function EnquirySection({
             <div className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-8 shadow-sm">
               {submittedRef ? (
                 <div className="py-8 text-center space-y-4" role="status" aria-live="polite">
-                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E61626]/10 text-[#E61626]">
-                    <CheckCircle2 className="h-6 w-6" />
+                  <div
+                    className={`mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full ${
+                      submittedRef.emailSent
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-[#E61626]/10 text-[#E61626]'
+                    }`}
+                  >
+                    {submittedRef.emailSent ? (
+                      <CheckCircle2 className="h-6 w-6" />
+                    ) : (
+                      <AlertTriangle className="h-6 w-6" />
+                    )}
                   </div>
                   <h3 className="font-display text-2xl font-bold text-[#0C131F]">
-                    Enquiry Logged — {submittedRef.id}
+                    {submittedRef.emailSent
+                      ? `Enquiry Sent & Logged — ${submittedRef.id}`
+                      : `Enquiry Logged — ${submittedRef.id}`}
                   </h3>
-                  <p className="text-sm text-[#4C5766] max-w-md mx-auto">
-                    Your brief for <strong className="text-[#0C131F]">{submittedRef.division}</strong> has been received. A confirmation copy will be routed to <strong className="text-[#0C131F]">{submittedRef.email}</strong>.
-                  </p>
-                  <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
+                  {submittedRef.emailSent ? (
+                    <p className="text-sm text-[#4C5766] max-w-md mx-auto">
+                      Your brief for <strong className="text-[#0C131F]">{submittedRef.division}</strong> has been emailed to our desk (<strong className="text-[#0C131F]">{COMPANY.email}</strong>) and logged under your contact <strong className="text-[#0C131F]">{submittedRef.email}</strong>.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-w-md mx-auto">
+                      <p className="text-sm text-[#4C5766]">
+                        Your brief for <strong className="text-[#0C131F]">{submittedRef.division}</strong> is logged in our portal.
+                      </p>
+                      <p
+                        role="alert"
+                        className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950"
+                      >
+                        {submittedRef.emailReason === 'unconfigured'
+                          ? 'Direct email delivery awaits Web3Forms configuration. You can send via your mail app below.'
+                          : submittedRef.emailMessage || 'Could not reach the email relay. You can retry or open your mail app below.'}
+                      </p>
+                    </div>
+                  )}
+                  <div className="pt-2 flex flex-col sm:flex-row flex-wrap justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -152,10 +283,23 @@ export default function EnquirySection({
                     >
                       Submit Another Brief
                     </button>
+                    {!submittedRef.emailSent && submittedRef.emailReason !== 'unconfigured' && (
+                      <button
+                        type="button"
+                        disabled={retryingEmail}
+                        onClick={handleRetryEmail}
+                        className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
+                      >
+                        <RefreshCw className={`h-4 w-4 ${retryingEmail ? 'animate-spin' : ''}`} />
+                        <span>{retryingEmail ? 'Retrying…' : 'Retry Email'}</span>
+                      </button>
+                    )}
                     <a
-                      href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(
+                      href={`mailto:${sanitizeMailto(COMPANY.email)}?subject=${encodeURIComponent(
                         `[${submittedRef.id}] ${submittedRef.division} Enquiry`
-                      )}&body=${encodeURIComponent(form.projectScope)}`}
+                      )}&body=${encodeURIComponent(
+                        `Name: ${form.fullName}\nEmail: ${form.workEmail}\nOrganization: ${form.organization || 'Direct Prospect'}\n\n${form.projectScope}`
+                      )}`}
                       className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E] active:scale-[0.98] transition-all"
                     >
                       <span>Open in Mail Client</span>
@@ -164,18 +308,49 @@ export default function EnquirySection({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+                <form
+                  onSubmit={handleSubmit}
+                  method="POST"
+                  aria-labelledby="enquiry-heading"
+                  noValidate
+                  className="space-y-4 sm:space-y-5"
+                >
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-[#E61626]/30 bg-[#E61626]/8 px-4 py-3 text-xs font-semibold text-[#E61626]"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
+                  {/* Accessible honeypot field hidden from assistive technology */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={form.botcheck}
+                    onChange={handleChange('botcheck')}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    autoComplete="off"
+                    className="sr-only"
+                  />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                       <label htmlFor="enq-name" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                        Full Name <span className="text-[#E61626]">*</span>
+                        Full Name <span aria-hidden="true" className="text-[#E61626]">*</span>
                       </label>
                       <input
                         id="enq-name"
+                        name="fullName"
                         type="text"
+                        required
                         autoComplete="name"
+                        enterKeyHint="next"
                         value={form.fullName}
                         onChange={handleChange('fullName')}
+                        onBlur={handleBlur('fullName')}
                         placeholder="Aarav Kulkarni"
                         aria-invalid={Boolean(errors.fullName)}
                         aria-describedby={errors.fullName ? 'enq-name-error' : undefined}
@@ -190,14 +365,21 @@ export default function EnquirySection({
 
                     <div>
                       <label htmlFor="enq-email" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                        Work Email <span className="text-[#E61626]">*</span>
+                        Work Email <span aria-hidden="true" className="text-[#E61626]">*</span>
                       </label>
                       <input
                         id="enq-email"
+                        name="workEmail"
                         type="email"
+                        required
                         autoComplete="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="next"
                         value={form.workEmail}
                         onChange={handleChange('workEmail')}
+                        onBlur={handleBlur('workEmail')}
                         placeholder="name@company.com"
                         aria-invalid={Boolean(errors.workEmail)}
                         aria-describedby={errors.workEmail ? 'enq-email-error' : undefined}
@@ -218,8 +400,10 @@ export default function EnquirySection({
                       </label>
                       <input
                         id="enq-org"
+                        name="organization"
                         type="text"
                         autoComplete="organization"
+                        enterKeyHint="next"
                         value={form.organization}
                         onChange={handleChange('organization')}
                         placeholder="Organization name"
@@ -233,6 +417,7 @@ export default function EnquirySection({
                       </label>
                       <select
                         id="enq-div"
+                        name="division"
                         value={form.division}
                         onChange={handleChange('division')}
                         className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
@@ -249,13 +434,17 @@ export default function EnquirySection({
 
                   <div>
                     <label htmlFor="enq-scope" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
-                      Project Scope or Business Objective <span className="text-[#E61626]">*</span>
+                      Project Scope or Business Objective <span aria-hidden="true" className="text-[#E61626]">*</span>
                     </label>
                     <textarea
                       id="enq-scope"
+                      name="projectScope"
+                      required
+                      minLength={15}
                       rows={4}
                       value={form.projectScope}
                       onChange={handleChange('projectScope')}
+                      onBlur={handleBlur('projectScope')}
                       placeholder="Outline the system, platform, or product challenge you want to solve..."
                       aria-invalid={Boolean(errors.projectScope)}
                       aria-describedby={errors.projectScope ? 'enq-scope-error' : undefined}
@@ -274,10 +463,21 @@ export default function EnquirySection({
                     </p>
                     <MagneticButton
                       type="submit"
-                      className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all cursor-pointer"
+                      disabled={submitting}
+                      aria-busy={submitting}
+                      className="min-h-[48px] w-full sm:w-auto shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-[#E61626] px-6 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
                     >
-                      <span>Submit Business Enquiry</span>
-                      <ArrowRight className="h-4 w-4 shrink-0" />
+                      {submitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                          <span>Sending Enquiry…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit Business Enquiry</span>
+                          <ArrowRight className="h-4 w-4 shrink-0" />
+                        </>
+                      )}
                     </MagneticButton>
                   </div>
                 </form>

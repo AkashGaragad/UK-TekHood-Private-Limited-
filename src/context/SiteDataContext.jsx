@@ -14,7 +14,18 @@ import {
 import { PRODUCTS } from '../data/products';
 import { CASE_STUDIES } from '../data/caseStudies';
 import { INSIGHTS } from '../data/insights';
-import { sanitizeSafeUrl, sanitizeText, slugify } from '../utils/adminSecurity';
+import {
+  checkSubmissionRateLimit,
+  isAuthorizedActor,
+  isValidRole,
+  recordSubmissionAttempt,
+  sanitizeInternalPath,
+  sanitizeSafeUrl,
+  sanitizeText,
+  slugify,
+  validateEmail,
+  validatePasswordStrength,
+} from '../utils/adminSecurity';
 import {
   createEphemeralSupabase,
   getSupabase,
@@ -24,8 +35,9 @@ import {
   fetchProtectedAdminSnapshot,
   fetchPublicSnapshot,
   mappers,
-  restInsertPublic,
   seedDatabaseFromState,
+  submitPublicApplicationRemote,
+  submitPublicEnquiryRemote,
 } from '../lib/supabaseSync';
 
 const CMS_STORAGE_KEY = 'uk_tekhood_cms_v1';
@@ -576,49 +588,107 @@ function createSeedState() {
   };
 }
 
+function sanitizePublicCachePayload(parsed, seed) {
+  const safeBanner = {
+    ...seed.websiteContent.announcementBanner,
+    ...(parsed.websiteContent?.announcementBanner || {}),
+    linkPath: sanitizeInternalPath(
+      parsed.websiteContent?.announcementBanner?.linkPath,
+      seed.websiteContent.announcementBanner.linkPath
+    ),
+  };
+
+  const sanitizeProductList = (list, fallback) =>
+    Array.isArray(list)
+      ? list.map((p) => ({
+          ...p,
+          logoPath: sanitizeSafeUrl(p?.logoPath, { allowDataImage: true }) || null,
+          links: {
+            ...(p?.links || {}),
+            website: sanitizeSafeUrl(p?.links?.website) || null,
+          },
+        }))
+      : fallback;
+
+  const sanitizeMediaList = (list, fallback) =>
+    Array.isArray(list)
+      ? list
+          .map((m) => ({
+            ...m,
+            url: sanitizeSafeUrl(m?.url, { allowDataImage: true }),
+          }))
+          .filter((m) => Boolean(m.url))
+      : fallback;
+
+  const sanitizeSeoList = (list, fallback) =>
+    Array.isArray(list)
+      ? list.map((s) => ({
+          ...s,
+          path: sanitizeInternalPath(s?.path, '/'),
+          ogImage:
+            sanitizeSafeUrl(s?.ogImage, { allowDataImage: true }) || '/images/uk-tekhood-logo.jpg',
+        }))
+      : fallback;
+
+  return {
+    ...seed,
+    services: Array.isArray(parsed.services) ? parsed.services : seed.services,
+    saasProducts: sanitizeProductList(parsed.saasProducts, seed.saasProducts),
+    digitalPlatforms: sanitizeProductList(parsed.digitalPlatforms, seed.digitalPlatforms),
+    caseStudies: Array.isArray(parsed.caseStudies) ? parsed.caseStudies : seed.caseStudies,
+    insights: Array.isArray(parsed.insights) ? parsed.insights : seed.insights,
+    careers: Array.isArray(parsed.careers) ? parsed.careers : seed.careers,
+    media: sanitizeMediaList(parsed.media, seed.media),
+    seoMetadata: sanitizeSeoList(parsed.seoMetadata, seed.seoMetadata),
+    // Never load sensitive PII (enquiries, leads, jobApplications, auditLog) from localStorage
+    enquiries: isSupabaseConfigured ? [] : seed.enquiries,
+    leads: isSupabaseConfigured ? [] : seed.leads,
+    jobApplications: isSupabaseConfigured ? [] : seed.jobApplications,
+    auditLog: isSupabaseConfigured ? [] : seed.auditLog,
+    websiteContent: {
+      ...seed.websiteContent,
+      ...(parsed.websiteContent || {}),
+      company: {
+        ...seed.websiteContent.company,
+        ...(parsed.websiteContent?.company || {}),
+      },
+      hero: {
+        ...seed.websiteContent.hero,
+        ...(parsed.websiteContent?.hero || {}),
+      },
+      announcementBanner: safeBanner,
+      vision: {
+        ...seed.websiteContent.vision,
+        ...(parsed.websiteContent?.vision || {}),
+      },
+      mission: {
+        ...seed.websiteContent.mission,
+        ...(parsed.websiteContent?.mission || {}),
+      },
+      calloutBanner: {
+        ...seed.websiteContent.calloutBanner,
+        ...(parsed.websiteContent?.calloutBanner || {}),
+      },
+    },
+  };
+}
+
 function loadInitialState() {
   const seed = createSeedState();
+  // When Supabase is configured, keep PII collections empty until verified admin login
+  const baseline = isSupabaseConfigured
+    ? { ...seed, enquiries: [], leads: [], jobApplications: [], auditLog: [] }
+    : seed;
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
-    if (!raw) return seed;
+    if (!raw) return baseline;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== CMS_SCHEMA_VERSION) {
-      return seed;
+      return baseline;
     }
-    return {
-      ...seed,
-      ...parsed,
-      websiteContent: {
-        ...seed.websiteContent,
-        ...(parsed.websiteContent || {}),
-        company: {
-          ...seed.websiteContent.company,
-          ...(parsed.websiteContent?.company || {}),
-        },
-        hero: {
-          ...seed.websiteContent.hero,
-          ...(parsed.websiteContent?.hero || {}),
-        },
-        announcementBanner: {
-          ...seed.websiteContent.announcementBanner,
-          ...(parsed.websiteContent?.announcementBanner || {}),
-        },
-        vision: {
-          ...seed.websiteContent.vision,
-          ...(parsed.websiteContent?.vision || {}),
-        },
-        mission: {
-          ...seed.websiteContent.mission,
-          ...(parsed.websiteContent?.mission || {}),
-        },
-        calloutBanner: {
-          ...seed.websiteContent.calloutBanner,
-          ...(parsed.websiteContent?.calloutBanner || {}),
-        },
-      },
-    };
+    return sanitizePublicCachePayload(parsed, baseline);
   } catch {
-    return seed;
+    return baseline;
   }
 }
 
@@ -633,11 +703,47 @@ export function SiteDataProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(state));
+      // Persist ONLY non-sensitive public CMS content to localStorage (never PII/CRM/audit logs)
+      const publicSnapshot = {
+        schemaVersion: state.schemaVersion,
+        services: state.services,
+        saasProducts: state.saasProducts,
+        digitalPlatforms: state.digitalPlatforms,
+        caseStudies: state.caseStudies,
+        insights: state.insights,
+        careers: state.careers,
+        media: state.media,
+        seoMetadata: state.seoMetadata,
+        websiteContent: state.websiteContent,
+      };
+      localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(publicSnapshot));
     } catch {
       // Storage quota exceeded or unavailable; in-memory state remains active
     }
-  }, [state]);
+  }, [
+    state.schemaVersion,
+    state.services,
+    state.saasProducts,
+    state.digitalPlatforms,
+    state.caseStudies,
+    state.insights,
+    state.careers,
+    state.media,
+    state.seoMetadata,
+    state.websiteContent,
+  ]);
+
+  const clearProtectedAdminState = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      enquiries: isSupabaseConfigured ? [] : prev.enquiries,
+      leads: isSupabaseConfigured ? [] : prev.leads,
+      jobApplications: isSupabaseConfigured ? [] : prev.jobApplications,
+      auditLog: isSupabaseConfigured ? [] : prev.auditLog,
+    }));
+    setAdminProfiles([]);
+    setAdminInvites([]);
+  }, []);
 
   const refreshFromSupabase = useCallback(async ({ includeProtected = false, role = 'super_admin' } = {}) => {
     if (!isSupabaseConfigured) {
@@ -681,23 +787,29 @@ export function SiteDataProvider({ children }) {
         }));
       }
 
-      if (includeProtected) {
+      if (includeProtected && isValidRole(role)) {
         const priv = await fetchProtectedAdminSnapshot(role);
         if (priv) {
           setState((prev) => ({
             ...prev,
-            enquiries: priv.enquiries !== null ? priv.enquiries : prev.enquiries,
-            leads: priv.leads !== null ? priv.leads : prev.leads,
-            jobApplications:
-              priv.jobApplications !== null ? priv.jobApplications : prev.jobApplications,
-            auditLog: priv.auditLog !== null && priv.auditLog.length ? priv.auditLog : prev.auditLog,
+            services: priv.services && priv.services.length ? priv.services : prev.services,
+            saasProducts:
+              priv.saasProducts && priv.saasProducts.length ? priv.saasProducts : prev.saasProducts,
+            digitalPlatforms:
+              priv.digitalPlatforms && priv.digitalPlatforms.length
+                ? priv.digitalPlatforms
+                : prev.digitalPlatforms,
+            caseStudies:
+              priv.caseStudies && priv.caseStudies.length ? priv.caseStudies : prev.caseStudies,
+            insights: priv.insights && priv.insights.length ? priv.insights : prev.insights,
+            careers: priv.careers && priv.careers.length ? priv.careers : prev.careers,
+            enquiries: priv.enquiries !== null ? priv.enquiries : [],
+            leads: priv.leads !== null ? priv.leads : [],
+            jobApplications: priv.jobApplications !== null ? priv.jobApplications : [],
+            auditLog: priv.auditLog !== null ? priv.auditLog : [],
           }));
-          if (priv.adminProfiles) {
-            setAdminProfiles(priv.adminProfiles);
-          }
-          if (priv.adminInvites) {
-            setAdminInvites(priv.adminInvites);
-          }
+          setAdminProfiles(priv.adminProfiles || []);
+          setAdminInvites(priv.adminInvites || []);
         }
       }
     } catch (err) {
@@ -747,9 +859,10 @@ export function SiteDataProvider({ children }) {
     []
   );
 
-  // Generic collection upserts/deletes
+  // Generic collection upserts/deletes (defense-in-depth RBAC enforced per module)
   const upsertService = useCallback(
     (item, actor) => {
+      if (!isAuthorizedActor(actor, 'services')) return false;
       const id = item.id || `svc-${slugify(item.title)}`;
       const cleanItem = {
         ...item,
@@ -790,6 +903,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteService = useCallback(
     (id, actor) => {
+      if (!isAuthorizedActor(actor, 'services')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('services').delete().eq('id', id));
       }
@@ -813,6 +927,8 @@ export function SiteDataProvider({ children }) {
 
   const upsertProduct = useCallback(
     (collectionKey, item, actor) => {
+      const moduleName = collectionKey === 'saasProducts' ? 'saas-products' : 'digital-platforms';
+      if (!isAuthorizedActor(actor, moduleName)) return false;
       const slug = item.slug ? slugify(item.slug) : slugify(item.name);
       const catalogType = collectionKey === 'saasProducts' ? 'saas' : 'platform';
       const cleanItem = {
@@ -855,6 +971,8 @@ export function SiteDataProvider({ children }) {
 
   const deleteProduct = useCallback(
     (collectionKey, slug, actor) => {
+      const moduleName = collectionKey === 'saasProducts' ? 'saas-products' : 'digital-platforms';
+      if (!isAuthorizedActor(actor, moduleName)) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('products').delete().eq('slug', slug));
       }
@@ -880,6 +998,7 @@ export function SiteDataProvider({ children }) {
 
   const upsertCaseStudy = useCallback(
     (item, actor) => {
+      if (!isAuthorizedActor(actor, 'case-studies')) return false;
       const slug = item.slug ? slugify(item.slug) : slugify(item.title);
       const cleanItem = {
         ...item,
@@ -916,6 +1035,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteCaseStudy = useCallback(
     (slug, actor) => {
+      if (!isAuthorizedActor(actor, 'case-studies')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('case_studies').delete().eq('slug', slug));
       }
@@ -939,6 +1059,7 @@ export function SiteDataProvider({ children }) {
 
   const upsertInsight = useCallback(
     (item, actor) => {
+      if (!isAuthorizedActor(actor, 'blogs-announcements')) return false;
       const slug = item.slug ? slugify(item.slug) : slugify(item.title);
       const cleanItem = {
         ...item,
@@ -977,6 +1098,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteInsight = useCallback(
     (slug, actor) => {
+      if (!isAuthorizedActor(actor, 'blogs-announcements')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('insights').delete().eq('slug', slug));
       }
@@ -1000,6 +1122,7 @@ export function SiteDataProvider({ children }) {
 
   const upsertCareer = useCallback(
     (item, actor) => {
+      if (!isAuthorizedActor(actor, 'careers')) return false;
       const id = item.id || `role-${slugify(item.title)}`;
       const cleanItem = {
         ...item,
@@ -1033,6 +1156,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteCareer = useCallback(
     (id, actor) => {
+      if (!isAuthorizedActor(actor, 'careers')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('careers').delete().eq('id', id));
       }
@@ -1054,33 +1178,60 @@ export function SiteDataProvider({ children }) {
     [appendAudit, syncWrite]
   );
 
-  const submitJobApplication = useCallback(
-    (payload) => {
-      const id = `APP-${Date.now().toString().slice(-4)}`;
-      const record = {
-        id,
-        roleTitle: sanitizeText(payload.roleTitle, 140),
-        name: sanitizeText(payload.name, 120),
-        email: sanitizeText(payload.email, 140),
-        portfolio: sanitizeSafeUrl(payload.portfolio) || '',
-        note: sanitizeText(payload.note, 1000),
-        status: 'New',
-        submittedAt: new Date().toISOString(),
+  const submitJobApplication = useCallback(async (payload) => {
+    const rate = checkSubmissionRateLimit('job_application', {
+      maxAttempts: 4,
+      windowMs: 10 * 60 * 1000,
+      cooldownMs: 15 * 1000,
+    });
+    if (!rate.allowed) {
+      return {
+        ok: false,
+        error: `Too many submissions. Please wait ${rate.retryAfterSec}s before trying again.`,
       };
-      if (isSupabaseConfigured) {
-        restInsertPublic('job_applications', mappers.appToRow(record)).catch(() => {});
-      }
+    }
+
+    const cleanName = sanitizeText(payload.name, 120);
+    const cleanEmail = sanitizeText(payload.email, 140).toLowerCase();
+    const cleanPortfolio = sanitizeSafeUrl(payload.portfolio) || '';
+    if (!cleanName || !validateEmail(cleanEmail)) {
+      return { ok: false, error: 'Please provide a valid name and email address.' };
+    }
+    if (payload.portfolio && String(payload.portfolio).trim() && !cleanPortfolio) {
+      return { ok: false, error: 'Portfolio URL must be a valid https:// or http:// address.' };
+    }
+
+    const id = `APP-${Date.now().toString().slice(-4)}-${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+    const record = {
+      id,
+      roleTitle: sanitizeText(payload.roleTitle, 140),
+      name: cleanName,
+      email: cleanEmail,
+      portfolio: cleanPortfolio,
+      note: sanitizeText(payload.note, 1000),
+      status: 'New',
+      submittedAt: new Date().toISOString(),
+    };
+
+    const remote = await submitPublicApplicationRemote(record);
+    if (!remote.ok) {
+      return { ok: false, error: remote.error || 'Could not submit application.' };
+    }
+    recordSubmissionAttempt('job_application');
+    const finalRecord = { ...record, id: remote.id || id };
+
+    if (!isSupabaseConfigured) {
       setState((prev) => ({
         ...prev,
-        jobApplications: [record, ...prev.jobApplications],
+        jobApplications: [finalRecord, ...prev.jobApplications],
       }));
-      return id;
-    },
-    []
-  );
+    }
+    return { ok: true, id: finalRecord.id };
+  }, []);
 
   const updateJobApplicationStatus = useCallback(
     (id, status, actor) => {
+      if (!isAuthorizedActor(actor, 'careers')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('job_applications').update({ status }).eq('id', id));
       }
@@ -1099,47 +1250,79 @@ export function SiteDataProvider({ children }) {
     [appendAudit, syncWrite]
   );
 
-  const submitEnquiry = useCallback(
-    (payload) => {
-      const id = `UKT-${Date.now().toString().slice(-6)}`;
-      const record = {
-        id,
-        fullName: sanitizeText(payload.fullName, 120),
-        workEmail: sanitizeText(payload.workEmail, 140),
-        organization: sanitizeText(payload.organization || 'Direct Prospect', 140),
-        division: sanitizeText(payload.division || 'IT Services', 80),
-        projectScope: sanitizeText(payload.projectScope, 2000),
-        status: 'New',
-        priority: 'Normal',
-        notes: '',
-        createdAt: new Date().toISOString(),
+  const submitEnquiry = useCallback(async (payload) => {
+    const rate = checkSubmissionRateLimit('business_enquiry', {
+      maxAttempts: 4,
+      windowMs: 10 * 60 * 1000,
+      cooldownMs: 15 * 1000,
+    });
+    if (!rate.allowed) {
+      return {
+        ok: false,
+        error: `Too many enquiry submissions. Please wait ${rate.retryAfterSec}s before trying again.`,
       };
-      if (isSupabaseConfigured) {
-        restInsertPublic('business_enquiries', mappers.enquiryToRow(record)).catch(() => {});
-      }
+    }
+
+    const cleanName = sanitizeText(payload.fullName, 120);
+    const cleanEmail = sanitizeText(payload.workEmail, 140).toLowerCase();
+    const cleanScope = sanitizeText(payload.projectScope, 2000);
+    if (!cleanName || !validateEmail(cleanEmail) || cleanScope.length < 15) {
+      return { ok: false, error: 'Please provide valid contact details and project scope.' };
+    }
+
+    const id = `UKT-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+    const record = {
+      id,
+      fullName: cleanName,
+      workEmail: cleanEmail,
+      organization: sanitizeText(payload.organization || 'Direct Prospect', 140),
+      division: sanitizeText(payload.division || 'IT Services', 80),
+      projectScope: cleanScope,
+      status: 'New',
+      priority: 'Normal',
+      notes: '',
+      createdAt: new Date().toISOString(),
+    };
+
+    const remote = await submitPublicEnquiryRemote(record);
+    if (!remote.ok) {
+      return { ok: false, error: remote.error || 'Could not submit enquiry.' };
+    }
+    recordSubmissionAttempt('business_enquiry');
+    const finalRecord = { ...record, id: remote.id || id };
+
+    if (!isSupabaseConfigured) {
       setState((prev) => ({
         ...prev,
-        enquiries: [record, ...prev.enquiries],
+        enquiries: [finalRecord, ...prev.enquiries],
       }));
-      return record;
-    },
-    []
-  );
+    }
+    return {
+      ok: true,
+      record: finalRecord,
+      emailHandledByApi: Boolean(remote.emailHandledByApi),
+    };
+  }, []);
 
   const updateEnquiry = useCallback(
     (id, patch, actor) => {
+      if (!isAuthorizedActor(actor, 'enquiries')) return false;
+      const safePatch = {};
+      if (patch.status !== undefined) safePatch.status = sanitizeText(patch.status, 40);
+      if (patch.priority !== undefined) safePatch.priority = sanitizeText(patch.priority, 20);
+      if (patch.notes !== undefined) safePatch.notes = sanitizeText(patch.notes, 1500);
       if (actor?.authSource === 'supabase') {
-        syncWrite((client) => client.from('business_enquiries').update(patch).eq('id', id));
+        syncWrite((client) => client.from('business_enquiries').update(safePatch).eq('id', id));
       }
       setState((prev) => ({
         ...prev,
-        enquiries: prev.enquiries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        enquiries: prev.enquiries.map((e) => (e.id === id ? { ...e, ...safePatch } : e)),
         auditLog: appendAudit(
           prev.auditLog,
           actor,
           'UPDATE',
           'enquiries',
-          `Updated enquiry ${id}${patch.status ? ` (${patch.status})` : ''}`
+          `Updated enquiry ${id}${safePatch.status ? ` (${safePatch.status})` : ''}`
         ),
       }));
     },
@@ -1148,6 +1331,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteEnquiry = useCallback(
     (id, actor) => {
+      if (!isAuthorizedActor(actor, 'enquiries')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('business_enquiries').delete().eq('id', id));
       }
@@ -1162,6 +1346,7 @@ export function SiteDataProvider({ children }) {
 
   const convertEnquiryToLead = useCallback(
     (enquiry, actor) => {
+      if (!isAuthorizedActor(actor, 'leads')) return null;
       const leadId = `LEAD-${Date.now().toString().slice(-4)}`;
       const newLead = {
         id: leadId,
@@ -1209,6 +1394,7 @@ export function SiteDataProvider({ children }) {
 
   const upsertLead = useCallback(
     (lead, actor) => {
+      if (!isAuthorizedActor(actor, 'leads')) return false;
       const id = lead.id || `LEAD-${Date.now().toString().slice(-4)}`;
       const cleanLead = {
         ...lead,
@@ -1246,6 +1432,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteLead = useCallback(
     (id, actor) => {
+      if (!isAuthorizedActor(actor, 'leads')) return false;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) => client.from('customer_leads').delete().eq('id', id));
       }
@@ -1269,6 +1456,7 @@ export function SiteDataProvider({ children }) {
 
   const upsertMedia = useCallback(
     (item, actor) => {
+      if (!isAuthorizedActor(actor, 'media')) return false;
       const safeUrl = sanitizeSafeUrl(item.url, { allowDataImage: true });
       if (!safeUrl) return false;
       const id = item.id || `med-${Date.now().toString(36)}`;
@@ -1309,6 +1497,7 @@ export function SiteDataProvider({ children }) {
 
   const deleteMedia = useCallback(
     (id, actor) => {
+      if (!isAuthorizedActor(actor, 'media')) return false;
       setState((prev) => {
         const target = prev.media.find((m) => m.id === id);
         if (actor?.authSource === 'supabase') {
@@ -1337,9 +1526,10 @@ export function SiteDataProvider({ children }) {
 
   const upsertSeo = useCallback(
     (entry, actor) => {
+      if (!isAuthorizedActor(actor, 'seo')) return false;
       const clean = {
         ...entry,
-        path: entry.path.startsWith('/') ? entry.path : `/${entry.path}`,
+        path: sanitizeInternalPath(entry.path.startsWith('/') ? entry.path : `/${entry.path}`, '/'),
         label: sanitizeText(entry.label, 80),
         title: sanitizeText(entry.title, 120),
         description: sanitizeText(entry.description, 320),
@@ -1373,11 +1563,28 @@ export function SiteDataProvider({ children }) {
 
   const updateWebsiteContent = useCallback(
     (sectionKey, nextValue, actor) => {
+      const allowedModule = sectionKey === 'announcementBanner' ? 'blogs-announcements' : 'content';
+      if (
+        !isAuthorizedActor(actor, 'content') &&
+        !isAuthorizedActor(actor, allowedModule)
+      ) {
+        return false;
+      }
+      const sanitizedValue =
+        sectionKey === 'announcementBanner' && nextValue && typeof nextValue === 'object'
+          ? {
+              ...nextValue,
+              badge: sanitizeText(nextValue.badge, 40),
+              text: sanitizeText(nextValue.text, 240),
+              linkLabel: sanitizeText(nextValue.linkLabel, 60),
+              linkPath: sanitizeInternalPath(nextValue.linkPath, '/insights'),
+            }
+          : nextValue;
       if (actor?.authSource === 'supabase') {
         syncWrite((client) =>
           client.from('website_content').upsert({
             section_key: sectionKey,
-            payload: nextValue,
+            payload: sanitizedValue,
             updated_at: new Date().toISOString(),
           })
         );
@@ -1386,7 +1593,7 @@ export function SiteDataProvider({ children }) {
         ...prev,
         websiteContent: {
           ...prev.websiteContent,
-          [sectionKey]: nextValue,
+          [sectionKey]: sanitizedValue,
         },
         auditLog: appendAudit(
           prev.auditLog,
@@ -1402,6 +1609,7 @@ export function SiteDataProvider({ children }) {
 
   const recordSecurityEvent = useCallback(
     (actor, action, summary) => {
+      if (!actor || actor.authSource !== 'supabase' || !isValidRole(actor.role)) return;
       setState((prev) => ({
         ...prev,
         auditLog: appendAudit(prev.auditLog, actor, action, 'security-audit', summary),
@@ -1412,12 +1620,15 @@ export function SiteDataProvider({ children }) {
 
   const seedSupabaseNow = useCallback(
     async (actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can seed the database.' };
+      }
       const res = await seedDatabaseFromState(state);
       if (res.ok) {
         setDbStatus('connected_seeded');
         setDbError('');
         recordSecurityEvent(actor, 'DB_SEED', 'Seeded initial UK TekHood CMS tables in Supabase.');
-        await refreshFromSupabase({ includeProtected: true });
+        await refreshFromSupabase({ includeProtected: true, role: actor.role });
       } else {
         setDbError(res.error || 'Failed to seed database.');
       }
@@ -1428,6 +1639,15 @@ export function SiteDataProvider({ children }) {
 
   const updateOperatorRole = useCallback(
     async (userId, nextRole, actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can manage operator roles.' };
+      }
+      if (!isValidRole(nextRole)) {
+        return { ok: false, error: 'Invalid role specified.' };
+      }
+      if (userId === actor.operatorId) {
+        return { ok: false, error: 'You cannot modify your own active role.' };
+      }
       const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase
@@ -1450,19 +1670,23 @@ export function SiteDataProvider({ children }) {
       if (!supabase || !isSupabaseConfigured) {
         return { ok: false, error: 'Supabase is not configured.' };
       }
-      if (actor?.role !== 'super_admin') {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
         return { ok: false, error: 'Only Super Administrators can add operators.' };
+      }
+      if (!isValidRole(role)) {
+        return { ok: false, error: 'Invalid operator role selected.' };
       }
 
       const cleanEmail = sanitizeText(email, 140).toLowerCase();
       const cleanName = sanitizeText(name || cleanEmail.split('@')[0], 100);
       const cleanTitle = sanitizeText(title || 'Authorized Operator', 100);
 
-      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      if (!validateEmail(cleanEmail)) {
         return { ok: false, error: 'Please enter a valid work email address.' };
       }
-      if (!password || password.length < 8) {
-        return { ok: false, error: 'Initial password must be at least 8 characters.' };
+      const strength = validatePasswordStrength(password);
+      if (!strength.valid) {
+        return { ok: false, error: strength.message };
       }
 
       // 1. Stage role metadata in admin_invites (protected by super_admin RLS)
@@ -1530,10 +1754,14 @@ export function SiteDataProvider({ children }) {
 
   const inviteOperator = useCallback(
     async ({ email, name, title, role }, actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can invite operators.' };
+      }
       const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const cleanEmail = sanitizeText(email, 140).toLowerCase();
-      if (!cleanEmail) return { ok: false, error: 'Valid operator email required.' };
+      if (!validateEmail(cleanEmail)) return { ok: false, error: 'Valid operator email required.' };
+      if (!isValidRole(role)) return { ok: false, error: 'Invalid role specified.' };
       const row = {
         email: cleanEmail,
         name: sanitizeText(name || cleanEmail.split('@')[0], 100),
@@ -1556,6 +1784,9 @@ export function SiteDataProvider({ children }) {
 
   const revokeInvite = useCallback(
     async (email, actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can revoke invites.' };
+      }
       const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase.from('admin_invites').delete().eq('email', email);
@@ -1569,6 +1800,9 @@ export function SiteDataProvider({ children }) {
 
   const removeOperatorProfile = useCallback(
     async (userId, email, actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can delete operators.' };
+      }
       const supabase = await getSupabase();
       if (!supabase) return { ok: false, error: 'Supabase not configured' };
       const { error } = await supabase.rpc('admin_delete_operator', { p_user_id: userId });
@@ -1591,6 +1825,7 @@ export function SiteDataProvider({ children }) {
 
   const exportBackupJson = useCallback(
     (actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) return '';
       setState((prev) => ({
         ...prev,
         auditLog: appendAudit(
@@ -1608,18 +1843,32 @@ export function SiteDataProvider({ children }) {
 
   const importBackupJson = useCallback(
     async (rawJson, actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) {
+        return { ok: false, error: 'Only Super Administrators can restore backups.' };
+      }
       try {
+        if (String(rawJson || '').length > 5 * 1024 * 1024) {
+          return { ok: false, error: 'Backup file exceeds 5 MB limit.' };
+        }
         const parsed = JSON.parse(rawJson);
         if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.services) || !parsed.websiteContent) {
           return { ok: false, error: 'Invalid UK TekHood CMS snapshot structure.' };
         }
         const seed = createSeedState();
+        const sanitizedPublic = sanitizePublicCachePayload(parsed, seed);
         const nextState = {
-          ...seed,
-          ...parsed,
+          ...sanitizedPublic,
+          enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : seed.enquiries,
+          leads: Array.isArray(parsed.leads) ? parsed.leads : seed.leads,
+          jobApplications: Array.isArray(parsed.jobApplications)
+            ? parsed.jobApplications.map((a) => ({
+                ...a,
+                portfolio: sanitizeSafeUrl(a?.portfolio) || '',
+              }))
+            : seed.jobApplications,
           schemaVersion: CMS_SCHEMA_VERSION,
           auditLog: appendAudit(
-            parsed.auditLog || [],
+            Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
             actor,
             'IMPORT',
             'security-audit',
@@ -1640,6 +1889,7 @@ export function SiteDataProvider({ children }) {
 
   const resetToFactoryDefaults = useCallback(
     async (actor) => {
+      if (!isAuthorizedActor(actor, 'security-audit')) return false;
       const seed = createSeedState();
       const nextState = {
         ...seed,
@@ -1697,6 +1947,7 @@ export function SiteDataProvider({ children }) {
       isSupabaseConfigured,
       adminProfiles,
       adminInvites,
+      clearProtectedAdminState,
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,
@@ -1744,6 +1995,7 @@ export function SiteDataProvider({ children }) {
       dbError,
       adminProfiles,
       adminInvites,
+      clearProtectedAdminState,
       refreshFromSupabase,
       seedSupabaseNow,
       updateOperatorRole,

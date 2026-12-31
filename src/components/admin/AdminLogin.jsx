@@ -19,8 +19,11 @@ import {
   SESSION_TTL_MS,
   clearLockoutState,
   getLockoutState,
+  isValidRole,
   recordFailedAuthAttempt,
   saveAdminSession,
+  validateEmail,
+  validatePasswordStrength,
 } from '../../utils/adminSecurity';
 
 const ROLE_SCOPES = [
@@ -91,34 +94,17 @@ export default function AdminLogin({ onAuthenticated }) {
 
     if (existing) return existing;
 
-    // 2. Claim via RPC (handles first super_admin OR pre-authorized admin_invites role)
+    // 2. Claim via SECURITY DEFINER RPC (handles first super_admin OR pre-authorized admin_invites role)
     const { data: claimed, error: rpcErr } = await supabase.rpc('claim_admin_profile', {
       fallback_name: fallbackName || user.user_metadata?.name || null,
     });
 
-    if (!rpcErr && claimed) {
+    if (!rpcErr && claimed && isValidRole(claimed.role)) {
       return claimed;
     }
 
-    // 3. Backwards-compatible fallback if schema.sql hasn't been updated with claim_admin_profile RPC yet
-    if (rpcErr && String(rpcErr.message || '').toLowerCase().includes('claim_admin_profile')) {
-      const { data: created, error: insertErr } = await supabase
-        .from('admin_profiles')
-        .insert({
-          user_id: user.id,
-          email: user.email,
-          name: fallbackName || user.user_metadata?.name || user.email.split('@')[0],
-          title: 'Principal Systems Admin',
-          role: 'super_admin',
-        })
-        .select('*')
-        .single();
-      if (!insertErr && created) return created;
-    }
-
     throw new Error(
-      rpcErr?.message ||
-        'Access denied: your account is not assigned an authorized operator role. Ask a Super Administrator to authorize your email.'
+      'Access denied: your account is not assigned an authorized operator role. Ask a Super Administrator to authorize your email.'
     );
   };
 
@@ -141,16 +127,28 @@ export default function AdminLogin({ onAuthenticated }) {
       return;
     }
 
-    if (!email.trim() || !password) {
-      setError('Please enter both your operator email and password.');
+    if (!validateEmail(email)) {
+      setError('Please enter a valid work email address.');
       return;
+    }
+    if (!password) {
+      setError('Please enter your operator password.');
+      return;
+    }
+
+    if (authTab === 'setup' && !hasExistingAdmin) {
+      const strength = validatePasswordStrength(password);
+      if (!strength.valid) {
+        setError(strength.message);
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
       if (authTab === 'setup' && !hasExistingAdmin) {
         const { data, error: signUpErr } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/admin`,
@@ -158,7 +156,7 @@ export default function AdminLogin({ onAuthenticated }) {
           },
         });
         if (signUpErr) {
-          setError(signUpErr.message);
+          setError('Unable to initialize operator account. Please verify your details and password policy.');
           return;
         }
         if (!data.session) {
@@ -171,7 +169,6 @@ export default function AdminLogin({ onAuthenticated }) {
         const profile = await resolveSupabaseProfile(supabase, data.user, fullName.trim());
         clearLockoutState();
         const sessionObj = {
-          token: data.session.access_token,
           operatorId: profile.user_id,
           email: profile.email,
           name: profile.name,
@@ -188,7 +185,7 @@ export default function AdminLogin({ onAuthenticated }) {
       }
 
       const { data, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
       });
 
@@ -196,10 +193,11 @@ export default function AdminLogin({ onAuthenticated }) {
         const next = recordFailedAuthAttempt();
         if (next.lockedUntil) {
           setLockSeconds(Math.ceil((next.lockedUntil - Date.now()) / 1000));
-          setError('Too many failed sign-in attempts. Locked for 30 seconds.');
+          setError('Too many failed sign-in attempts. Locked for 60 seconds.');
         } else {
+          const remaining = Math.max(0, MAX_FAILED_ATTEMPTS - next.attempts);
           setError(
-            `${signInErr.message} (${MAX_FAILED_ATTEMPTS - next.attempts} attempts remaining)`
+            `Invalid work email or password. (${remaining} attempt${remaining === 1 ? '' : 's'} remaining)`
           );
         }
         return;
@@ -208,7 +206,6 @@ export default function AdminLogin({ onAuthenticated }) {
       const profile = await resolveSupabaseProfile(supabase, data.user);
       clearLockoutState();
       const sessionObj = {
-        token: data.session.access_token,
         operatorId: profile.user_id,
         email: profile.email,
         name: profile.name,
@@ -435,7 +432,8 @@ export default function AdminLogin({ onAuthenticated }) {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  minLength={8}
+                  maxLength={128}
                   autoComplete={authTab === 'setup' ? 'new-password' : 'current-password'}
                   enterKeyHint="done"
                   value={password}
@@ -444,7 +442,9 @@ export default function AdminLogin({ onAuthenticated }) {
                     if (error) setError('');
                   }}
                   placeholder={
-                    authTab === 'setup' ? 'Minimum 6 characters' : 'Enter password'
+                    authTab === 'setup'
+                      ? 'Min 8 chars (upper, lower, number, symbol)'
+                      : 'Enter password'
                   }
                   className="w-full min-h-[48px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-base text-[#0C131F] placeholder:text-[#8D99A8] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />

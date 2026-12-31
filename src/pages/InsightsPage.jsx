@@ -12,9 +12,34 @@ export default function InsightsPage() {
   const [category, setCategory] = useState('All');
 
   if (slug) {
-    const article = INSIGHTS.find((a) => a.slug === slug) || INSIGHTS[0];
+    const article = INSIGHTS.find((a) => a.slug === slug);
     if (!article) {
-      return null;
+      return (
+        <>
+          <PageMeta
+            title="Article Not Found"
+            description="The requested insight or announcement could not be found."
+            path={`/insights/${encodeURIComponent(slug)}`}
+            robots="noindex, nofollow"
+          />
+          <section className="min-h-[60vh] flex items-center justify-center bg-[#FAF8F4] px-4 py-16">
+            <div className="max-w-md w-full rounded-2xl border border-[#E7DEC9] bg-white p-8 text-center space-y-4 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#E61626]">404 · Not Found</p>
+              <h1 className="font-display text-2xl font-bold text-[#0C131F]">Article not found</h1>
+              <p className="text-sm text-[#4C5766]">
+                This article or announcement is unavailable or has been unpublished.
+              </p>
+              <Link
+                to="/insights"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#0C131F] px-5 text-sm font-semibold text-white hover:bg-[#1E2B3E]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>All Insights & Announcements</span>
+              </Link>
+            </div>
+          </section>
+        </>
+      );
     }
     return (
       <>

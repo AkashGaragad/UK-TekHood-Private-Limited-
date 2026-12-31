@@ -3,6 +3,7 @@ import { ArrowRight, Briefcase, CheckCircle2, MapPin } from 'lucide-react';
 import PageMeta from '../components/common/PageMeta';
 import { RevealBlock, ScrollStaggerGrid, ScrollStaggerItem } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeMailto, sanitizeSafeUrl, validateEmail } from '../utils/adminSecurity';
 
 export default function CareersPage() {
   const { openCareers: OPEN_ROLES, websiteContent, submitJobApplication } = useSiteData();
@@ -11,6 +12,7 @@ export default function CareersPage() {
   const [applyingRole, setApplyingRole] = useState(OPEN_ROLES[0]?.title || 'General Engineering / Design Application');
   const [candidate, setCandidate] = useState({ name: '', email: '', portfolio: '', note: '' });
   const [formErrors, setFormErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const departments = ['All', ...Array.from(new Set(OPEN_ROLES.map((r) => r.department).filter(Boolean)))];
@@ -19,26 +21,36 @@ export default function CareersPage() {
       ? OPEN_ROLES
       : OPEN_ROLES.filter((r) => r.department === selectedDept);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     const errs = {};
     if (!candidate.name.trim()) errs.name = 'Please enter your full name.';
-    if (!candidate.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate.email)) {
+    if (!candidate.email.trim() || !validateEmail(candidate.email)) {
       errs.email = 'Please enter a valid email address.';
+    }
+    if (candidate.portfolio.trim() && !sanitizeSafeUrl(candidate.portfolio)) {
+      errs.portfolio = 'Please enter a valid https:// or http:// URL.';
     }
     setFormErrors(errs);
     if (Object.keys(errs).length > 0) {
-      document.getElementById(errs.name ? 'car-name' : 'car-email')?.focus();
+      document.getElementById(errs.name ? 'car-name' : errs.email ? 'car-email' : 'car-url')?.focus();
       return;
     }
 
-    submitJobApplication({
+    setSubmitting(true);
+    const res = await submitJobApplication({
       roleTitle: applyingRole,
       name: candidate.name,
       email: candidate.email,
       portfolio: candidate.portfolio,
       note: candidate.note,
     });
+    setSubmitting(false);
+    if (!res?.ok) {
+      setFormErrors({ submit: res?.error || 'Could not submit application. Please try again.' });
+      return;
+    }
     setSubmitted(true);
   };
 
@@ -141,7 +153,7 @@ export default function CareersPage() {
                   </h4>
                   <p className="text-sm text-[#4C5766]">
                     Thank you, {candidate.name}. Your interest in <strong>{applyingRole}</strong> has been logged—you can also send your CV directly to{' '}
-                    <a href={`mailto:${COMPANY.careersEmail}`} className="font-semibold text-[#E61626]">
+                    <a href={`mailto:${sanitizeMailto(COMPANY.careersEmail, 'careers@uktekhood.in')}`} className="font-semibold text-[#E61626]">
                       {COMPANY.careersEmail}
                     </a>.
                   </p>
@@ -158,6 +170,11 @@ export default function CareersPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {formErrors.submit && (
+                    <div role="alert" className="rounded-xl border border-[#E61626]/30 bg-[#E61626]/8 px-3.5 py-2.5 text-xs font-semibold text-[#E61626]">
+                      {formErrors.submit}
+                    </div>
+                  )}
                   <div>
                     <label htmlFor="car-role" className="block text-sm font-semibold text-[#0C131F] mb-1.5">
                       Target Role
@@ -230,10 +247,17 @@ export default function CareersPage() {
                       type="url"
                       autoComplete="url"
                       value={candidate.portfolio}
-                      onChange={(e) => setCandidate((p) => ({ ...p, portfolio: e.target.value }))}
+                      onChange={(e) => {
+                        setCandidate((p) => ({ ...p, portfolio: e.target.value }));
+                        if (formErrors.portfolio) setFormErrors((p) => ({ ...p, portfolio: undefined }));
+                      }}
                       placeholder="https://github.com/..."
+                      aria-invalid={Boolean(formErrors.portfolio)}
                       className="w-full min-h-[46px] rounded-xl border border-[#D6C9B0] bg-[#FFFDF9] px-3.5 text-base sm:text-sm text-[#0C131F]"
                     />
+                    {formErrors.portfolio && (
+                      <p role="alert" className="mt-1 text-xs font-medium text-[#E61626]">{formErrors.portfolio}</p>
+                    )}
                   </div>
 
                   <div>
@@ -252,9 +276,10 @@ export default function CareersPage() {
 
                   <button
                     type="submit"
-                    className="min-h-[48px] w-full rounded-xl bg-[#E61626] text-sm font-semibold text-white hover:bg-[#C4101E] active:scale-[0.98] transition-all cursor-pointer"
+                    disabled={submitting}
+                    className="min-h-[48px] w-full rounded-xl bg-[#E61626] text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    Submit Application
+                    {submitting ? 'Submitting…' : 'Submit Application'}
                   </button>
                 </form>
               )}

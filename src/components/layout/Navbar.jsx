@@ -14,6 +14,7 @@ import {
 import { TekHoodLogo } from '../brand/BrandLogo';
 import { MagneticButton } from '../motion/MotionPrimitives';
 import { useSiteData } from '../../context/SiteDataContext';
+import { sanitizeSafeUrl } from '../../utils/adminSecurity';
 
 const DIVISION_ICONS = {
   'it-services': Code2,
@@ -362,9 +363,9 @@ export default function Navbar() {
                               {prod.status}
                             </span>
                           </div>
-                          {prod.logoPath ? (
+                          {sanitizeSafeUrl(prod.logoPath, { allowDataImage: true }) ? (
                             <img
-                              src={prod.logoPath}
+                              src={sanitizeSafeUrl(prod.logoPath, { allowDataImage: true })}
                               alt={`${prod.name} logo`}
                               width={301}
                               height={137}

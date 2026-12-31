@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Briefcase,
@@ -43,16 +43,21 @@ import {
   WebsiteContentModule,
 } from '../components/admin/BrandMediaSeoModules';
 import { SecurityAuditModule } from '../components/admin/SecurityAuditModule';
+import { ProtectedRoute, RoleRoute } from '../components/auth/RouteGuards';
 import { useSiteData } from '../context/SiteDataContext';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import {
+  ALL_ADMIN_MODULES,
   INACTIVITY_TIMEOUT_MS,
   ROLE_LABELS,
+  SESSION_TTL_MS,
   clearAdminSession,
   hasModuleAccess,
+  isValidRole,
   loadAdminSession,
   saveAdminSession,
   touchAdminSession,
+  validatePasswordStrength,
 } from '../utils/adminSecurity';
 
 const NAV_GROUPS = [
@@ -99,8 +104,13 @@ const NAV_GROUPS = [
 
 export default function AdminPage() {
   const prefersReduced = useReducedMotion();
-  const [session, setSession] = useState(loadAdminSession);
-  const [activeModule, setActiveModule] = useState('overview');
+  const { module: routeModuleParam } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [authStatus, setAuthStatus] = useState(
+    isSupabaseConfigured ? 'checking' : 'unauthenticated'
+  );
+  const [session, setSession] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [seeding, setSeeding] = useState(false);
@@ -109,15 +119,22 @@ export default function AdminPage() {
   const [pwdError, setPwdError] = useState('');
   const [pwdSaving, setPwdSaving] = useState(false);
   const [showNewPwd, setShowNewPwd] = useState(false);
+  const lastUnauthorizedRef = useRef('');
 
   const {
     enquiries,
     dbStatus,
     dbError,
     refreshFromSupabase,
+    clearProtectedAdminState,
     seedSupabaseNow,
     recordSecurityEvent,
   } = useSiteData();
+
+  const requestedModule = routeModuleParam || 'overview';
+  const activeModule = ALL_ADMIN_MODULES.includes(requestedModule)
+    ? requestedModule
+    : 'overview';
 
   const notify = useCallback((message, tone = 'success') => {
     setToast({ id: Date.now(), message, tone });
@@ -129,53 +146,123 @@ export default function AdminPage() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Hydrate existing Supabase Auth session if present
+  // Verify Supabase Auth JWT against backend (getUser) and resolve authoritative RBAC profile.
+  // Never trusts sessionStorage alone.
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) {
+      clearAdminSession();
+      clearProtectedAdminState();
+      setSession(null);
+      setAuthStatus('unauthenticated');
+      return;
+    }
+
     let active = true;
-    getSupabase().then((supabase) => {
-      if (!active || !supabase) return;
-      supabase.auth.getSession().then(async ({ data }) => {
-        if (!active || !data?.session?.user) return;
-        const { data: profile } = await supabase
+    let subscription = null;
+
+    const verifyAndHydrate = async (supabase) => {
+      try {
+        const { data: userData, error: userErr } = await supabase.auth.getUser();
+        const user = userData?.user;
+        if (!active) return;
+
+        if (userErr || !user) {
+          clearAdminSession();
+          clearProtectedAdminState();
+          setSession(null);
+          setAuthStatus('unauthenticated');
+          return;
+        }
+
+        // Check if existing ephemeral UI session metadata has timed out for this operator
+        const existingMeta = loadAdminSession();
+        if (existingMeta && existingMeta.operatorId !== user.id) {
+          clearAdminSession();
+        }
+
+        const { data: profile, error: profErr } = await supabase
           .from('admin_profiles')
           .select('*')
-          .eq('user_id', data.session.user.id)
+          .eq('user_id', user.id)
           .maybeSingle();
-        if (profile && active) {
-          const nextSession = {
-            token: data.session.access_token,
-            operatorId: profile.user_id,
-            email: profile.email,
-            name: profile.name,
-            title: profile.title,
-            role: profile.role,
-            authSource: 'supabase',
-            issuedAt: Date.now(),
-            expiresAt: Date.now() + 4 * 60 * 60 * 1000,
-            lastActivityAt: Date.now(),
-          };
-          saveAdminSession(nextSession);
-          setSession(nextSession);
-          refreshFromSupabase({ includeProtected: true, role: profile.role });
+
+        if (!active) return;
+
+        if (profErr || !profile || !isValidRole(profile.role)) {
+          clearAdminSession();
+          clearProtectedAdminState();
+          setSession(null);
+          setAuthStatus('unauthenticated');
+          return;
+        }
+
+        const nextSession = {
+          operatorId: profile.user_id,
+          email: profile.email,
+          name: profile.name,
+          title: profile.title,
+          role: profile.role,
+          authSource: 'supabase',
+          issuedAt: existingMeta?.issuedAt || Date.now(),
+          expiresAt: existingMeta?.expiresAt || Date.now() + SESSION_TTL_MS,
+          lastActivityAt: Date.now(),
+        };
+        saveAdminSession(nextSession);
+        setSession(nextSession);
+        setAuthStatus('authenticated');
+        refreshFromSupabase({ includeProtected: true, role: profile.role });
+      } catch {
+        if (!active) return;
+        clearAdminSession();
+        clearProtectedAdminState();
+        setSession(null);
+        setAuthStatus('unauthenticated');
+      }
+    };
+
+    getSupabase().then((supabase) => {
+      if (!active || !supabase) {
+        if (active) setAuthStatus('unauthenticated');
+        return;
+      }
+
+      verifyAndHydrate(supabase);
+
+      const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+        if (!active) return;
+        if (event === 'SIGNED_OUT') {
+          clearAdminSession();
+          clearProtectedAdminState();
+          setSession(null);
+          setAuthStatus('unauthenticated');
+        } else if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+          verifyAndHydrate(supabase);
         }
       });
+      subscription = listener?.subscription || null;
     });
+
     return () => {
       active = false;
+      subscription?.unsubscribe?.();
     };
-  }, [refreshFromSupabase]);
+  }, [clearProtectedAdminState, refreshFromSupabase]);
 
-  // Enforce role access if activeModule is not permitted
+  // Redirect unknown /admin/* subpaths cleanly once authenticated
   useEffect(() => {
-    if (session && !hasModuleAccess(session.role, activeModule)) {
-      setActiveModule('overview');
+    if (authStatus !== 'authenticated') return;
+    if (location.pathname === '/admin/login') {
+      navigate('/admin/overview', { replace: true });
+      return;
     }
-  }, [session, activeModule]);
+    if (routeModuleParam && !ALL_ADMIN_MODULES.includes(routeModuleParam)) {
+      navigate('/admin/overview', { replace: true });
+    }
+  }, [authStatus, location.pathname, navigate, routeModuleParam]);
 
   // Activity & inactivity session guard
   useEffect(() => {
-    if (!session) return;
+    if (authStatus !== 'authenticated' || !session) return;
     const onActivity = () => touchAdminSession();
     window.addEventListener('pointerdown', onActivity);
     window.addEventListener('keydown', onActivity);
@@ -187,12 +274,12 @@ export default function AdminPage() {
         (fresh.lastActivityAt && Date.now() - fresh.lastActivityAt > INACTIVITY_TIMEOUT_MS)
       ) {
         clearAdminSession();
-        if (session.authSource === 'supabase') {
-          getSupabase()
-            .then((supabase) => supabase?.auth.signOut())
-            .catch(() => {});
-        }
+        clearProtectedAdminState();
+        getSupabase()
+          .then((supabase) => supabase?.auth.signOut())
+          .catch(() => {});
         setSession(null);
+        setAuthStatus('unauthenticated');
       }
     }, 30000);
 
@@ -201,11 +288,11 @@ export default function AdminPage() {
       window.removeEventListener('keydown', onActivity);
       clearInterval(interval);
     };
-  }, [session]);
+  }, [authStatus, clearProtectedAdminState, session]);
 
   const handleAuthenticated = async (nextSession) => {
     setSession(nextSession);
-    setActiveModule('overview');
+    setAuthStatus('authenticated');
     if (nextSession.authSource === 'supabase') {
       await refreshFromSupabase({ includeProtected: true, role: nextSession.role });
     }
@@ -215,6 +302,9 @@ export default function AdminPage() {
       `Operator ${nextSession.email} (${ROLE_LABELS[nextSession.role]}) signed in.`
     );
     notify(`Signed in as ${nextSession.name}.`);
+    if (location.pathname === '/admin/login') {
+      navigate('/admin/overview', { replace: true });
+    }
   };
 
   const handleSignOut = async () => {
@@ -222,6 +312,7 @@ export default function AdminPage() {
       recordSecurityEvent(session, 'AUTH_LOGOUT', `Operator ${session.email} signed out.`);
     }
     clearAdminSession();
+    clearProtectedAdminState();
     if (session?.authSource === 'supabase') {
       const supabase = await getSupabase();
       if (supabase) {
@@ -229,6 +320,8 @@ export default function AdminPage() {
       }
     }
     setSession(null);
+    setAuthStatus('unauthenticated');
+    navigate('/admin/login', { replace: true });
   };
 
   const handleSeedDatabase = async () => {
@@ -245,8 +338,9 @@ export default function AdminPage() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPwdError('');
-    if (!pwdForm.nextPassword || pwdForm.nextPassword.length < 8) {
-      setPwdError('New password must be at least 8 characters.');
+    const strength = validatePasswordStrength(pwdForm.nextPassword);
+    if (!strength.valid) {
+      setPwdError(strength.message);
       return;
     }
     if (pwdForm.nextPassword !== pwdForm.confirmPassword) {
@@ -277,12 +371,32 @@ export default function AdminPage() {
     notify('Your password has been updated.');
   };
 
-  const selectModule = (key) => {
-    if (!session || !hasModuleAccess(session.role, key)) return;
-    setActiveModule(key);
+  const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-  };
+  }, []);
+
+  const selectModule = useCallback(
+    (key) => {
+      if (!session || !hasModuleAccess(session.role, key)) return;
+      navigate(key === 'overview' ? '/admin/overview' : `/admin/${key}`);
+      setMobileMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    },
+    [navigate, prefersReduced, session]
+  );
+
+  const handleUnauthorizedRoute = useCallback(
+    (deniedModule) => {
+      if (!session || lastUnauthorizedRef.current === deniedModule) return;
+      lastUnauthorizedRef.current = deniedModule;
+      recordSecurityEvent(
+        session,
+        'UNAUTHORIZED_ROUTE_ACCESS',
+        `Blocked ${session.email} (${session.role}) from accessing restricted module "${deniedModule}".`
+      );
+    },
+    [recordSecurityEvent, session]
+  );
 
   // Strictly filter navigation groups & items to ONLY the operator's permitted role scope
   const visibleGroups = useMemo(() => {
@@ -310,10 +424,13 @@ export default function AdminPage() {
         robots="noindex, nofollow"
       />
 
-      {!session ? (
-        <AdminLogin onAuthenticated={handleAuthenticated} />
-      ) : (
-        <div className="min-h-screen flex bg-[#FAF8F4] text-[#0C131F] admin-shell">
+      <ProtectedRoute
+        authStatus={authStatus}
+        session={session}
+        fallback={<AdminLogin onAuthenticated={handleAuthenticated} />}
+      >
+        {session && (
+          <div className="min-h-screen flex bg-[#FAF8F4] text-[#0C131F] admin-shell">
           {/* Desktop Sidebar (Role-Scoped) */}
           <aside
             aria-label="Admin navigation"
@@ -469,7 +586,7 @@ export default function AdminPage() {
             <AdminMobileDrawer
               id="admin-mobile-drawer"
               open={mobileMenuOpen}
-              onClose={() => setMobileMenuOpen(false)}
+              onClose={closeMobileMenu}
               visibleGroups={visibleGroups}
               safeModule={safeModule}
               newEnquiryCount={newEnquiryCount}
@@ -509,61 +626,67 @@ export default function AdminPage() {
                 </div>
               )}
 
-            {/* Active Module Body (Strictly Guarded by Role) */}
+            {/* Active Module Body (Strictly Guarded by ProtectedRoute + RoleRoute) */}
             <main className="flex-1 p-3.5 sm:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-w-7xl w-full mx-auto min-w-0">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={safeModule}
-                  initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {safeModule === 'overview' && (
-                    <AdminOverview session={session} onNavigate={selectModule} />
-                  )}
-                  {safeModule === 'services' && hasModuleAccess(session.role, 'services') && (
-                    <ServicesModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'saas-products' &&
-                    hasModuleAccess(session.role, 'saas-products') && (
-                      <ProductCatalogModule mode="saas" actor={session} notify={notify} />
+              <RoleRoute
+                session={session}
+                moduleKey={activeModule}
+                onUnauthorized={handleUnauthorizedRoute}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={safeModule}
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {safeModule === 'overview' && (
+                      <AdminOverview session={session} onNavigate={selectModule} />
                     )}
-                  {safeModule === 'digital-platforms' &&
-                    hasModuleAccess(session.role, 'digital-platforms') && (
-                      <ProductCatalogModule mode="platform" actor={session} notify={notify} />
+                    {safeModule === 'services' && hasModuleAccess(session.role, 'services') && (
+                      <ServicesModule actor={session} notify={notify} />
                     )}
-                  {safeModule === 'case-studies' && hasModuleAccess(session.role, 'case-studies') && (
-                    <CaseStudiesModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'blogs-announcements' &&
-                    hasModuleAccess(session.role, 'blogs-announcements') && (
-                      <BlogsAnnouncementsModule actor={session} notify={notify} />
+                    {safeModule === 'saas-products' &&
+                      hasModuleAccess(session.role, 'saas-products') && (
+                        <ProductCatalogModule mode="saas" actor={session} notify={notify} />
+                      )}
+                    {safeModule === 'digital-platforms' &&
+                      hasModuleAccess(session.role, 'digital-platforms') && (
+                        <ProductCatalogModule mode="platform" actor={session} notify={notify} />
+                      )}
+                    {safeModule === 'case-studies' && hasModuleAccess(session.role, 'case-studies') && (
+                      <CaseStudiesModule actor={session} notify={notify} />
                     )}
-                  {safeModule === 'careers' && hasModuleAccess(session.role, 'careers') && (
-                    <CareersModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'enquiries' && hasModuleAccess(session.role, 'enquiries') && (
-                    <EnquiriesModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'leads' && hasModuleAccess(session.role, 'leads') && (
-                    <CustomerLeadsModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'media' && hasModuleAccess(session.role, 'media') && (
-                    <MediaLibraryModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'seo' && hasModuleAccess(session.role, 'seo') && (
-                    <SeoMetadataModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'content' && hasModuleAccess(session.role, 'content') && (
-                    <WebsiteContentModule actor={session} notify={notify} />
-                  )}
-                  {safeModule === 'security-audit' &&
-                    hasModuleAccess(session.role, 'security-audit') && (
-                      <SecurityAuditModule actor={session} notify={notify} />
+                    {safeModule === 'blogs-announcements' &&
+                      hasModuleAccess(session.role, 'blogs-announcements') && (
+                        <BlogsAnnouncementsModule actor={session} notify={notify} />
+                      )}
+                    {safeModule === 'careers' && hasModuleAccess(session.role, 'careers') && (
+                      <CareersModule actor={session} notify={notify} />
                     )}
-                </motion.div>
-              </AnimatePresence>
+                    {safeModule === 'enquiries' && hasModuleAccess(session.role, 'enquiries') && (
+                      <EnquiriesModule actor={session} notify={notify} />
+                    )}
+                    {safeModule === 'leads' && hasModuleAccess(session.role, 'leads') && (
+                      <CustomerLeadsModule actor={session} notify={notify} />
+                    )}
+                    {safeModule === 'media' && hasModuleAccess(session.role, 'media') && (
+                      <MediaLibraryModule actor={session} notify={notify} />
+                    )}
+                    {safeModule === 'seo' && hasModuleAccess(session.role, 'seo') && (
+                      <SeoMetadataModule actor={session} notify={notify} />
+                    )}
+                    {safeModule === 'content' && hasModuleAccess(session.role, 'content') && (
+                      <WebsiteContentModule actor={session} notify={notify} />
+                    )}
+                    {safeModule === 'security-audit' &&
+                      hasModuleAccess(session.role, 'security-audit') && (
+                        <SecurityAuditModule actor={session} notify={notify} />
+                      )}
+                  </motion.div>
+                </AnimatePresence>
+              </RoleRoute>
             </main>
           </div>
 
@@ -605,11 +728,12 @@ export default function AdminPage() {
                   required
                   autoFocus
                   minLength={8}
+                  maxLength={128}
                   type={showNewPwd ? 'text' : 'password'}
                   autoComplete="new-password"
                   value={pwdForm.nextPassword}
                   onChange={(e) => setPwdForm((p) => ({ ...p, nextPassword: e.target.value }))}
-                  placeholder="Minimum 8 characters"
+                  placeholder="Min 8 chars (upper, lower, number, symbol)"
                   className="w-full min-h-[44px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-sm text-[#0C131F] focus:border-[#E61626] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -672,7 +796,8 @@ export default function AdminPage() {
             )}
           </AnimatePresence>
         </div>
-      )}
+        )}
+      </ProtectedRoute>
     </>
   );
 }

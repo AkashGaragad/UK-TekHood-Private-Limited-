@@ -4,6 +4,7 @@ import PageMeta from '../components/common/PageMeta';
 import EnquirySection from '../components/common/EnquirySection';
 import { RevealBlock, ScrollStaggerGrid, ScrollStaggerItem } from '../components/motion/MotionPrimitives';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeMailto, sanitizeTel } from '../utils/adminSecurity';
 
 export default function ContactPage() {
   const { websiteContent } = useSiteData();
@@ -39,7 +40,7 @@ export default function ContactPage() {
                 <h2 className="font-display text-base font-bold text-[#0C131F] pt-1">Direct Phone</h2>
                 <p className="text-xs text-[#4C5766]">Business & ERP demo desk</p>
                 <a
-                  href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`}
+                  href={`tel:${sanitizeTel(COMPANY.phone)}`}
                   className="inline-flex min-h-[38px] items-center text-sm font-semibold text-[#E61626]"
                 >
                   {COMPANY.phone}
@@ -55,7 +56,7 @@ export default function ContactPage() {
                 <h2 className="font-display text-base font-bold text-[#0C131F] pt-1">Corporate Email</h2>
                 <p className="text-xs text-[#4C5766]">Enquiries, SaaS & UK RentServe</p>
                 <a
-                  href={`mailto:${COMPANY.email}`}
+                  href={`mailto:${sanitizeMailto(COMPANY.email)}`}
                   className="inline-flex min-h-[38px] items-center text-sm font-semibold text-[#E61626]"
                 >
                   {COMPANY.email}

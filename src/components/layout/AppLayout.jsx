@@ -6,13 +6,14 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { ScrollProgressBar } from '../motion/MotionPrimitives';
 import { useSiteData } from '../../context/SiteDataContext';
+import { sanitizeInternalPath } from '../../utils/adminSecurity';
 
 export default function AppLayout({ children }) {
   const { pathname } = useLocation();
   const prefersReduced = useReducedMotion();
   const { websiteContent } = useSiteData();
 
-  if (pathname.startsWith('/admin')) {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return (
       <div className="min-h-screen bg-[#FAF8F4] text-[#0C131F]">
         {children}
@@ -21,6 +22,7 @@ export default function AppLayout({ children }) {
   }
 
   const banner = websiteContent?.announcementBanner;
+  const safeBannerPath = banner?.linkPath ? sanitizeInternalPath(banner.linkPath, '') : '';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFDF9] text-[#0C131F]">
@@ -50,9 +52,9 @@ export default function AppLayout({ children }) {
                   {banner.badge || 'Announcement'}
                 </span>
                 <span className="text-slate-200 font-medium">{banner.text}</span>
-                {banner.linkPath && (
+                {safeBannerPath && (
                   <Link
-                    to={banner.linkPath}
+                    to={safeBannerPath}
                     className="inline-flex items-center gap-1 font-semibold text-[#FFD400] hover:text-[#FFD400] transition-colors"
                   >
                     <span>{banner.linkLabel || 'Read More'}</span>

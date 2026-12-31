@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PageMeta from '../components/common/PageMeta';
 import { useSiteData } from '../context/SiteDataContext';
+import { sanitizeMailto } from '../utils/adminSecurity';
 
 export default function LegalPage({ initialTab = 'privacy' }) {
   const [tab, setTab] = useState(initialTab);
@@ -88,7 +89,7 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                 </h2>
                 <p>
                   To request correction or deletion of submitted contact information, email{' '}
-                  <a href={`mailto:${COMPANY.email}`} className="font-semibold text-[#E61626]">
+                  <a href={`mailto:${sanitizeMailto(COMPANY.email)}`} className="font-semibold text-[#E61626]">
                     {COMPANY.email}
                   </a>.
                 </p>
