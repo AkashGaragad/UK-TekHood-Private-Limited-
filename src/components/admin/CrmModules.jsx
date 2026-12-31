@@ -137,13 +137,13 @@ export function EnquiriesModule({ actor, notify }) {
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] pl-10 pr-3 text-sm"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="mobile-scroll-tabs sm:flex-wrap gap-2">
           {statuses.map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`min-h-[38px] rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold cursor-pointer ${
                 statusFilter === st
                   ? 'bg-[#0C131F] text-white'
                   : 'bg-[#FAF8F4] border border-[#E2DDD4] text-[#4C5766]'
@@ -327,17 +327,17 @@ export function EnquiriesModule({ actor, notify }) {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setInspecting(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Close
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Review
               </button>
@@ -451,7 +451,7 @@ export function CustomerLeadsModule({ actor, notify }) {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[#D4CEC3] bg-white px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+            className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg border border-[#D4CEC3] bg-white px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
           >
             <Download className="h-4 w-4" />
             <span>Export CSV</span>
@@ -459,7 +459,7 @@ export function CustomerLeadsModule({ actor, notify }) {
           <button
             type="button"
             onClick={openNew}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+            className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Lead</span>
@@ -499,13 +499,13 @@ export function CustomerLeadsModule({ actor, notify }) {
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] pl-10 pr-3 text-sm"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="mobile-scroll-tabs sm:flex-wrap gap-2">
           {['All', ...LEAD_STAGES].map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStageFilter(st)}
-              className={`min-h-[38px] rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold cursor-pointer ${
                 stageFilter === st
                   ? 'bg-[#0C131F] text-white'
                   : 'bg-[#FAF8F4] border border-[#E2DDD4] text-[#4C5766]'
@@ -750,17 +750,17 @@ export function CustomerLeadsModule({ actor, notify }) {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Lead
               </button>

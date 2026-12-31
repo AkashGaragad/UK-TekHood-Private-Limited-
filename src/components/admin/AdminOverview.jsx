@@ -160,28 +160,28 @@ export default function AdminOverview({ session, onNavigate }) {
   const visibleCards = allCards.filter((c) => hasModuleAccess(session.role, c.key));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-2xl border border-[#E7DEC9] bg-gradient-to-r from-[#0C131F] via-[#131D2D] to-[#1E2B3E] p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2">
+      <div className="rounded-2xl border border-[#E7DEC9] bg-gradient-to-r from-[#0C131F] via-[#131D2D] to-[#1E2B3E] p-5 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+        <div className="space-y-2 min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD400]">
-            <Shield className="h-3.5 w-3.5" />
+            <Shield className="h-3.5 w-3.5 shrink-0" />
             <span>{ROLE_LABELS[session.role]}</span>
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold">
+          <h2 className="font-display text-xl sm:text-3xl font-bold break-words">
             Welcome back, {session.name}
           </h2>
-          <p className="text-sm text-slate-300 max-w-2xl">
+          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
             {ROLE_SUMMARIES[session.role]}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 shrink-0">
           {canEnquiries && (
             <button
               type="button"
               onClick={() => onNavigate('enquiries')}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <span>Review Enquiries ({newEnquiries})</span>
               <ArrowRight className="h-4 w-4" />
@@ -191,7 +191,7 @@ export default function AdminOverview({ session, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('seo')}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
             >
               <SearchCheck className="h-4 w-4 text-[#FFD400]" />
               <span>SEO Console</span>
@@ -201,7 +201,7 @@ export default function AdminOverview({ session, onNavigate }) {
       </div>
 
       {/* Role-Scoped KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {visibleCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -209,13 +209,13 @@ export default function AdminOverview({ session, onNavigate }) {
               key={card.key}
               type="button"
               onClick={() => onNavigate(card.key)}
-              className="text-left rounded-2xl border border-[#E7DEC9] bg-white p-5 hover:border-[#E61626] hover:shadow-sm transition-all flex items-start justify-between gap-4 cursor-pointer"
+              className="text-left rounded-2xl border border-[#E7DEC9] bg-white p-4 sm:p-5 hover:border-[#E61626] hover:shadow-sm active:scale-[0.99] transition-all flex items-start justify-between gap-4 cursor-pointer"
             >
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#667385]">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#667385] truncate">
                   {card.label}
                 </p>
-                <p className="mt-2 font-display text-2xl font-extrabold text-[#0C131F]">
+                <p className="mt-1.5 sm:mt-2 font-display text-xl sm:text-2xl font-extrabold text-[#0C131F] break-words">
                   {card.value}
                 </p>
                 <p className="mt-1 text-xs text-[#4C5766]">{card.meta}</p>
@@ -231,21 +231,21 @@ export default function AdminOverview({ session, onNavigate }) {
       </div>
 
       {/* Role-Scoped Activity Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         {canEnquiries && (
           <div
             className={`${
               canSecurity || canCareers ? 'lg:col-span-7' : 'lg:col-span-12'
-            } rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4`}
+            } rounded-2xl border border-[#E7DEC9] bg-white p-4 sm:p-6 space-y-4 min-w-0`}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+              <h3 className="font-display text-base sm:text-lg font-bold text-[#0C131F]">
                 Latest Business Enquiries
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('enquiries')}
-                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
+                className="min-h-[36px] text-xs font-semibold text-[#E61626] hover:underline shrink-0 cursor-pointer"
               >
                 Open Intake Desk →
               </button>
@@ -255,7 +255,7 @@ export default function AdminOverview({ session, onNavigate }) {
               {enquiries.slice(0, 4).map((enq) => (
                 <div
                   key={enq.id}
-                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-xl border border-[#E7DEC9] bg-[#FFFDF9] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -270,7 +270,7 @@ export default function AdminOverview({ session, onNavigate }) {
                     <p className="mt-1 text-xs text-[#4C5766] line-clamp-1">{enq.projectScope}</p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`self-start sm:self-auto shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       enq.status === 'New'
                         ? 'bg-[#E61626]/10 text-[#E61626]'
                         : enq.status === 'Converted'
@@ -288,15 +288,15 @@ export default function AdminOverview({ session, onNavigate }) {
 
         {/* For Super Admin: Audit Stream */}
         {canSecurity && (
-          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
+          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-4 sm:p-6 space-y-4 min-w-0">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-lg font-bold text-[#0C131F]">
+              <h3 className="font-display text-base sm:text-lg font-bold text-[#0C131F]">
                 Security &amp; Audit Stream
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('security-audit')}
-                className="text-xs font-semibold text-[#E61626] hover:underline cursor-pointer"
+                className="min-h-[36px] text-xs font-semibold text-[#E61626] hover:underline shrink-0 cursor-pointer"
               >
                 Full Log →
               </button>
@@ -310,10 +310,10 @@ export default function AdminOverview({ session, onNavigate }) {
                 >
                   <CheckCircle2 className="h-4 w-4 text-[#E61626] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#0C131F] leading-snug">
+                    <p className="text-xs font-semibold text-[#0C131F] leading-snug break-words">
                       {item.summary}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#667385]">
+                    <p className="mt-0.5 text-[11px] text-[#667385] break-words">
                       {item.actorEmail} · {item.action} · {new Date(item.timestamp).toLocaleString()}
                     </p>
                   </div>
@@ -325,7 +325,7 @@ export default function AdminOverview({ session, onNavigate }) {
 
         {/* For CRM & Talent Manager: Recent Candidate Applications & Leads */}
         {!canSecurity && canCareers && (
-          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-6 space-y-4">
+          <div className="lg:col-span-5 rounded-2xl border border-[#E7DEC9] bg-white p-4 sm:p-6 space-y-4 min-w-0">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-display text-lg font-bold text-[#0C131F]">
                 Recent Candidate Applications

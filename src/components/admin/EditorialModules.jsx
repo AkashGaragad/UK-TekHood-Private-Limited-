@@ -330,17 +330,17 @@ export function CaseStudiesModule({ actor, notify }) {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Case Study
               </button>
@@ -472,7 +472,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => openNew('announcement')}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[#E61626] bg-white px-4 text-sm font-semibold text-[#E61626] hover:bg-[#E61626]/5 cursor-pointer"
+            className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg border border-[#E61626] bg-white px-4 text-sm font-semibold text-[#E61626] hover:bg-[#E61626]/5 cursor-pointer"
           >
             <Megaphone className="h-4 w-4" />
             <span>New Announcement</span>
@@ -480,7 +480,7 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => openNew('blog')}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+            className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>New Blog Post</span>
@@ -500,13 +500,13 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] pl-10 pr-3 text-sm"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="mobile-scroll-tabs sm:flex-wrap gap-2">
           {['All', 'Blogs', 'Announcements'].map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setKindFilter(tab)}
-              className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold cursor-pointer ${
                 kindFilter === tab
                   ? 'bg-[#0C131F] text-white'
                   : 'bg-[#FAF8F4] border border-[#E2DDD4] text-[#4C5766]'
@@ -723,17 +723,17 @@ export function BlogsAnnouncementsModule({ actor, notify }) {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save & Publish
               </button>
@@ -819,13 +819,13 @@ export function CareersModule({ actor, notify }) {
         </button>
       </div>
 
-      <div role="tablist" aria-label="Careers management views" className="flex gap-2 border-b border-[#E7DEC9] pb-3">
+      <div role="tablist" aria-label="Careers management views" className="mobile-scroll-tabs sm:flex-wrap gap-2 border-b border-[#E7DEC9] pb-3">
         <button
           role="tab"
           type="button"
           aria-selected={subTab === 'roles'}
           onClick={() => setSubTab('roles')}
-          className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold cursor-pointer ${
+          className={`min-h-[42px] sm:min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-semibold cursor-pointer ${
             subTab === 'roles' ? 'bg-[#0C131F] text-white' : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
           }`}
         >
@@ -836,7 +836,7 @@ export function CareersModule({ actor, notify }) {
           type="button"
           aria-selected={subTab === 'applications'}
           onClick={() => setSubTab('applications')}
-          className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold cursor-pointer ${
+          className={`min-h-[42px] sm:min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-semibold cursor-pointer ${
             subTab === 'applications'
               ? 'bg-[#0C131F] text-white'
               : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
@@ -1088,17 +1088,17 @@ export function CareersModule({ actor, notify }) {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Role
               </button>

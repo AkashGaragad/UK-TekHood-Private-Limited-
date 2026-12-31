@@ -105,13 +105,13 @@ export function ServicesModule({ actor, notify }) {
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] pl-10 pr-3 text-sm text-[#0C131F]"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="mobile-scroll-tabs sm:flex-wrap gap-2">
           {categories.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => setCatFilter(c)}
-              className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold cursor-pointer ${
                 catFilter === c
                   ? 'bg-[#0C131F] text-white'
                   : 'bg-[#FAF8F4] border border-[#E2DDD4] text-[#4C5766]'
@@ -317,17 +317,17 @@ export function ServicesModule({ actor, notify }) {
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Service
               </button>
@@ -513,7 +513,7 @@ export function ProductCatalogModule({ mode, actor, notify }) {
         {filtered.map((prod) => (
           <div
             key={prod.slug}
-            className="rounded-2xl border border-[#E7DEC9] bg-white p-6 flex flex-col justify-between gap-4 shadow-xs"
+            className="rounded-2xl border border-[#E7DEC9] bg-white p-4 sm:p-6 flex flex-col justify-between gap-4 shadow-xs min-w-0"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -778,17 +778,17 @@ export function ProductCatalogModule({ mode, actor, notify }) {
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Changes
               </button>

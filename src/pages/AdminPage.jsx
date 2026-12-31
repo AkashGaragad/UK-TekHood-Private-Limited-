@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Briefcase,
   CheckCircle2,
@@ -22,12 +23,12 @@ import {
   ShieldCheck,
   Sliders,
   TrendingUp,
-  X,
 } from 'lucide-react';
 import PageMeta from '../components/common/PageMeta';
 import { TekHoodLogo } from '../components/brand/BrandLogo';
 import AdminLogin from '../components/admin/AdminLogin';
 import AdminOverview from '../components/admin/AdminOverview';
+import AdminMobileDrawer from '../components/admin/AdminMobileDrawer';
 import { AdminModal } from '../components/admin/AdminDialog';
 import { ProductCatalogModule, ServicesModule } from '../components/admin/CatalogModules';
 import {
@@ -97,6 +98,7 @@ const NAV_GROUPS = [
 ];
 
 export default function AdminPage() {
+  const prefersReduced = useReducedMotion();
   const [session, setSession] = useState(loadAdminSession);
   const [activeModule, setActiveModule] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -279,6 +281,7 @@ export default function AdminPage() {
     if (!session || !hasModuleAccess(session.role, key)) return;
     setActiveModule(key);
     setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   // Strictly filter navigation groups & items to ONLY the operator's permitted role scope
@@ -310,7 +313,7 @@ export default function AdminPage() {
       {!session ? (
         <AdminLogin onAuthenticated={handleAuthenticated} />
       ) : (
-        <div className="min-h-screen flex bg-[#FAF8F4] text-[#0C131F]">
+        <div className="min-h-screen flex bg-[#FAF8F4] text-[#0C131F] admin-shell">
           {/* Desktop Sidebar (Role-Scoped) */}
           <aside
             aria-label="Admin navigation"
@@ -396,22 +399,23 @@ export default function AdminPage() {
 
           {/* Main Workspace */}
           <div className="flex-1 lg:pl-72 flex flex-col min-w-0">
-            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7DEC9] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7DEC9] px-3 sm:px-8 pt-[env(safe-area-inset-top,0px)] min-h-16 flex items-center justify-between gap-2.5 sm:gap-4">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 py-2">
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen((p) => !p)}
-                  aria-label="Toggle admin menu"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open admin menu"
+                  aria-controls="admin-mobile-drawer"
                   aria-expanded={mobileMenuOpen}
-                  className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#0C131F]"
+                  className="lg:hidden min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-[#E2DDD4] bg-[#FAF8F4] text-[#0C131F] active:scale-95 transition-transform cursor-pointer"
                 >
-                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                  <Menu className="h-5 w-5" />
                 </button>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E61626]">
+                <div className="min-w-0">
+                  <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#E61626] truncate">
                     {ROLE_LABELS[session.role]}
                   </p>
-                  <h1 className="font-display text-base font-bold text-[#0C131F]">
+                  <h1 className="font-display text-sm sm:text-base font-bold text-[#0C131F] truncate">
                     {visibleGroups
                       .flatMap((g) => g.items)
                       .find((i) => i.key === safeModule)?.label || 'Admin Console'}
@@ -419,7 +423,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                 <span
                   className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
                     dbStatus === 'connected_seeded'
@@ -441,75 +445,50 @@ export default function AdminPage() {
                   to="/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#E61626]"
+                  aria-label="View Live Site"
+                  className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl sm:rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 sm:px-3.5 text-xs font-semibold text-[#0C131F] hover:border-[#E61626]"
                 >
-                  <span>View Live Site</span>
+                  <span className="hidden sm:inline">View Live Site</span>
+                  <span className="sm:hidden">Live</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPwdError('');
-                    setPwdForm({ nextPassword: '', confirmPassword: '' });
-                    setPwdOpen(true);
-                  }}
-                  className="lg:hidden min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-white px-3 text-xs font-semibold text-[#0C131F]"
-                >
-                  <KeyRound className="h-3.5 w-3.5 text-[#E61626]" />
-                  <span>Password</span>
-                </button>
-                <button
-                  type="button"
                   onClick={handleSignOut}
-                  className="lg:hidden min-h-[38px] inline-flex items-center gap-1.5 rounded-lg bg-[#0C131F] px-3 text-xs font-semibold text-white"
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="lg:hidden min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-lg bg-[#0C131F] text-xs font-semibold text-white active:scale-95 transition-transform cursor-pointer"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Lock</span>
+                  <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                  <span className="hidden sm:inline">Lock</span>
                 </button>
               </div>
             </header>
 
-            {/* Mobile Drawer (Role-Scoped) */}
-            {mobileMenuOpen && (
-              <div className="lg:hidden border-b border-[#E7DEC9] bg-[#0C131F] text-slate-200 p-4 space-y-4">
-                {visibleGroups.map((grp) => (
-                  <div key={grp.group} className="space-y-1">
-                    <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      {grp.group}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                      {grp.items.map((item) => {
-                        const Icon = item.icon;
-                        const active = safeModule === item.key;
-                        return (
-                          <button
-                            key={item.key}
-                            type="button"
-                            onClick={() => selectModule(item.key)}
-                            className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold ${
-                              active
-                                ? 'bg-[#E61626] text-white'
-                                : 'text-slate-200 hover:bg-white/10'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2">
-                              <Icon className="h-4 w-4" />
-                              <span>{item.label}</span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            {/* Swipeable Mobile Drawer (Role-Scoped) */}
+            <AdminMobileDrawer
+              id="admin-mobile-drawer"
+              open={mobileMenuOpen}
+              onClose={() => setMobileMenuOpen(false)}
+              visibleGroups={visibleGroups}
+              safeModule={safeModule}
+              newEnquiryCount={newEnquiryCount}
+              session={session}
+              dbStatus={dbStatus}
+              onSelectModule={selectModule}
+              onOpenPassword={() => {
+                setPwdError('');
+                setPwdForm({ nextPassword: '', confirmPassword: '' });
+                setPwdOpen(true);
+              }}
+              onSignOut={handleSignOut}
+            />
 
             {/* Super Admin Seed Prompt when DB is connected & empty */}
             {isSupabaseConfigured &&
               dbStatus === 'connected_empty' &&
               session.role === 'super_admin' && (
-                <div className="mx-4 sm:mx-8 mt-5 rounded-2xl border border-[#FFD400]/60 bg-[#FAF5EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mx-3 sm:mx-8 mt-4 sm:mt-5 rounded-2xl border border-[#FFD400]/60 bg-[#FAF5EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#9A5B00]">
                       Database Ready — Seed Initial Corporate Data
@@ -523,7 +502,7 @@ export default function AdminPage() {
                     type="button"
                     disabled={seeding}
                     onClick={handleSeedDatabase}
-                    className="min-h-[40px] shrink-0 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[40px] shrink-0 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
                   >
                     {seeding ? 'Seeding…' : 'Seed Initial Data to Supabase'}
                   </button>
@@ -531,50 +510,60 @@ export default function AdminPage() {
               )}
 
             {/* Active Module Body (Strictly Guarded by Role) */}
-            <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
-              {safeModule === 'overview' && (
-                <AdminOverview session={session} onNavigate={selectModule} />
-              )}
-              {safeModule === 'services' && hasModuleAccess(session.role, 'services') && (
-                <ServicesModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'saas-products' &&
-                hasModuleAccess(session.role, 'saas-products') && (
-                  <ProductCatalogModule mode="saas" actor={session} notify={notify} />
-                )}
-              {safeModule === 'digital-platforms' &&
-                hasModuleAccess(session.role, 'digital-platforms') && (
-                  <ProductCatalogModule mode="platform" actor={session} notify={notify} />
-                )}
-              {safeModule === 'case-studies' && hasModuleAccess(session.role, 'case-studies') && (
-                <CaseStudiesModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'blogs-announcements' &&
-                hasModuleAccess(session.role, 'blogs-announcements') && (
-                  <BlogsAnnouncementsModule actor={session} notify={notify} />
-                )}
-              {safeModule === 'careers' && hasModuleAccess(session.role, 'careers') && (
-                <CareersModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'enquiries' && hasModuleAccess(session.role, 'enquiries') && (
-                <EnquiriesModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'leads' && hasModuleAccess(session.role, 'leads') && (
-                <CustomerLeadsModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'media' && hasModuleAccess(session.role, 'media') && (
-                <MediaLibraryModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'seo' && hasModuleAccess(session.role, 'seo') && (
-                <SeoMetadataModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'content' && hasModuleAccess(session.role, 'content') && (
-                <WebsiteContentModule actor={session} notify={notify} />
-              )}
-              {safeModule === 'security-audit' &&
-                hasModuleAccess(session.role, 'security-audit') && (
-                  <SecurityAuditModule actor={session} notify={notify} />
-                )}
+            <main className="flex-1 p-3.5 sm:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-w-7xl w-full mx-auto min-w-0">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={safeModule}
+                  initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {safeModule === 'overview' && (
+                    <AdminOverview session={session} onNavigate={selectModule} />
+                  )}
+                  {safeModule === 'services' && hasModuleAccess(session.role, 'services') && (
+                    <ServicesModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'saas-products' &&
+                    hasModuleAccess(session.role, 'saas-products') && (
+                      <ProductCatalogModule mode="saas" actor={session} notify={notify} />
+                    )}
+                  {safeModule === 'digital-platforms' &&
+                    hasModuleAccess(session.role, 'digital-platforms') && (
+                      <ProductCatalogModule mode="platform" actor={session} notify={notify} />
+                    )}
+                  {safeModule === 'case-studies' && hasModuleAccess(session.role, 'case-studies') && (
+                    <CaseStudiesModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'blogs-announcements' &&
+                    hasModuleAccess(session.role, 'blogs-announcements') && (
+                      <BlogsAnnouncementsModule actor={session} notify={notify} />
+                    )}
+                  {safeModule === 'careers' && hasModuleAccess(session.role, 'careers') && (
+                    <CareersModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'enquiries' && hasModuleAccess(session.role, 'enquiries') && (
+                    <EnquiriesModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'leads' && hasModuleAccess(session.role, 'leads') && (
+                    <CustomerLeadsModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'media' && hasModuleAccess(session.role, 'media') && (
+                    <MediaLibraryModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'seo' && hasModuleAccess(session.role, 'seo') && (
+                    <SeoMetadataModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'content' && hasModuleAccess(session.role, 'content') && (
+                    <WebsiteContentModule actor={session} notify={notify} />
+                  )}
+                  {safeModule === 'security-audit' &&
+                    hasModuleAccess(session.role, 'security-audit') && (
+                      <SecurityAuditModule actor={session} notify={notify} />
+                    )}
+                </motion.div>
+              </AnimatePresence>
             </main>
           </div>
 
@@ -642,18 +631,18 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7DEC9]">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-[#E7DEC9]">
                 <button
                   type="button"
                   onClick={() => setPwdOpen(false)}
-                  className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
+                  className="min-h-[44px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={pwdSaving}
-                  className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
+                  className="min-h-[44px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
                 >
                   {pwdSaving ? 'Updating…' : 'Update Password'}
                 </button>
@@ -661,20 +650,27 @@ export default function AdminPage() {
             </form>
           </AdminModal>
 
-          {toast && (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 shadow-lg flex items-center gap-2.5 text-xs font-semibold ${
-                toast.tone === 'error'
-                  ? 'border-[#E61626] bg-[#E61626] text-white'
-                  : 'border-[#0C131F] bg-[#0C131F] text-white'
-              }`}
-            >
-              <CheckCircle2 className="h-4 w-4 text-[#FFD400] shrink-0" />
-              <span>{toast.message}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                key={toast.id}
+                role="status"
+                aria-live="polite"
+                initial={prefersReduced ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: 8 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className={`fixed inset-x-4 sm:inset-x-auto sm:right-5 bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-50 sm:max-w-sm rounded-xl border px-4 py-3 shadow-lg flex items-center gap-2.5 text-xs font-semibold ${
+                  toast.tone === 'error'
+                    ? 'border-[#E61626] bg-[#E61626] text-white'
+                    : 'border-[#0C131F] bg-[#0C131F] text-white'
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#FFD400] shrink-0" />
+                <span className="min-w-0 break-words">{toast.message}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </>

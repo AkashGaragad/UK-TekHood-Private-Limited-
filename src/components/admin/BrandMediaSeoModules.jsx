@@ -170,13 +170,13 @@ export function MediaLibraryModule({ actor, notify }) {
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] pl-10 pr-3 text-sm"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="mobile-scroll-tabs sm:flex-wrap gap-2">
           {categories.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => setCatFilter(c)}
-              className={`min-h-[38px] rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold cursor-pointer ${
                 catFilter === c
                   ? 'bg-[#0C131F] text-white'
                   : 'bg-[#FAF8F4] border border-[#E2DDD4] text-[#4C5766]'
@@ -377,17 +377,17 @@ export function MediaLibraryModule({ actor, notify }) {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save Media
               </button>
@@ -670,17 +670,17 @@ export function SeoMetadataModule({ actor, notify }) {
               </p>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#E7DEC9]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2 border-t border-[#E7DEC9]">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
               >
                 Save SEO Config
               </button>
@@ -770,7 +770,7 @@ export function WebsiteContentModule({ actor, notify }) {
         </p>
       </div>
 
-      <div role="tablist" aria-label="Website content sections" className="flex flex-wrap gap-2 border-b border-[#E7DEC9] pb-3">
+      <div role="tablist" aria-label="Website content sections" className="mobile-scroll-tabs sm:flex-wrap gap-2 border-b border-[#E7DEC9] pb-3">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -778,7 +778,7 @@ export function WebsiteContentModule({ actor, notify }) {
             type="button"
             aria-selected={section === t.id}
             onClick={() => setSection(t.id)}
-            className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold cursor-pointer ${
+            className={`min-h-[42px] sm:min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-semibold cursor-pointer ${
               section === t.id
                 ? 'bg-[#0C131F] text-white'
                 : 'bg-white border border-[#E2DDD4] text-[#4C5766]'
@@ -1211,9 +1211,10 @@ export function WebsiteContentModule({ actor, notify }) {
                   type="button"
                   onClick={() => setHubs((prev) => prev.filter((_, i) => i !== idx))}
                   aria-label={`Remove hub ${idx + 1}`}
-                  className="sm:col-span-1 min-h-[40px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] text-[#E61626] cursor-pointer"
+                  className="sm:col-span-1 min-h-[42px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E2DDD4] text-xs font-semibold text-[#E61626] cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
+                  <span className="sm:hidden">Remove Hub</span>
                 </button>
               </div>
             ))}

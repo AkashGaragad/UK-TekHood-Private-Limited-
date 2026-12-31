@@ -233,7 +233,7 @@ export default function AdminLogin({ onAuthenticated }) {
       <div className="mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#E61626]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-[#4C5766] hover:text-[#E61626]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to {company.shortName || 'UK TekHood'} Website</span>

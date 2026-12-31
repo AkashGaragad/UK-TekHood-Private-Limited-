@@ -1,9 +1,10 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
 /**
  * Accessible native <dialog> modal wrapper following Modern Web Guidance:
  * - Uses showModal() for top-layer inert backdrop and native Esc dismissal
+ * - Smooth mobile bottom-sheet / desktop modal entry & exit via @starting-style + allow-discrete
  * - Applies closedby="any" progressive enhancement with pointerdown/up fallback
  * - Never duplicates role="dialog" or aria-modal="true"
  */
@@ -18,17 +19,63 @@ export function AdminModal({
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const [mounted, setMounted] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+    }
+  }, [open]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
+    let cancelled = false;
+
+    if (open && mounted) {
+      dialog.removeAttribute('data-closing');
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      return undefined;
     }
-  }, [open]);
+
+    if (!open && mounted) {
+      const finishClose = async () => {
+        if (dialog.open) {
+          dialog.setAttribute('data-closing', '');
+          const animations = dialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 280)),
+            ]);
+          }
+          if (cancelled) return;
+          dialog.removeAttribute('data-closing');
+          if (dialog.open) dialog.close();
+        } else {
+          const animations = dialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 280)),
+            ]);
+          }
+        }
+        if (!cancelled) {
+          setMounted(false);
+        }
+      };
+
+      finishClose();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mounted]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -44,7 +91,10 @@ export function AdminModal({
         e.preventDefault();
         return;
       }
-      // Let native close happen and sync React state
+      if (e.cancelable) {
+        e.preventDefault();
+        onClose?.();
+      }
     };
 
     dialog.addEventListener('close', handleClose);
@@ -70,7 +120,7 @@ export function AdminModal({
     };
     const onPointerUp = (e) => {
       if (pressedOutside && isOutside(e) && dialog.open) {
-        dialog.close();
+        onClose?.();
       }
       pressedOutside = false;
     };
@@ -81,9 +131,9 @@ export function AdminModal({
       dialog.removeEventListener('pointerdown', onPointerDown);
       dialog.removeEventListener('pointerup', onPointerUp);
     };
-  }, [allowLightDismiss]);
+  }, [allowLightDismiss, onClose]);
 
-  if (!open) {
+  if (!mounted) {
     return <dialog ref={dialogRef} className="admin-dialog" hidden />;
   }
 
@@ -92,27 +142,36 @@ export function AdminModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...(allowLightDismiss ? { closedby: 'any' } : { closedby: 'closerequest' })}
-      className={`admin-dialog w-[calc(100vw-2rem)] ${maxWidthClass}`}
+      className={`admin-dialog w-full sm:w-[calc(100vw-2rem)] ${maxWidthClass}`}
     >
-      <div className="flex flex-col max-h-[calc(100dvh-2rem)]">
-        <div className="shrink-0 flex items-start justify-between gap-4 border-b border-[#E7DEC9] bg-[#FAF8F4] px-6 py-4">
+      <div className="flex flex-col max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]">
+        {/* Mobile sheet affordance bar */}
+        <div aria-hidden="true" className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#FAF8F4]">
+          <span className="h-1 w-10 rounded-full bg-[#D4CEC3]" />
+        </div>
+
+        <div className="shrink-0 flex items-start justify-between gap-3 sm:gap-4 border-b border-[#E7DEC9] bg-[#FAF8F4] px-4 sm:px-6 py-3.5 sm:py-4">
           <div className="min-w-0">
-            <h1 id={titleId} className="font-display text-lg font-bold text-[#0C131F]">
+            <h1 id={titleId} className="font-display text-base sm:text-lg font-bold text-[#0C131F]">
               {title}
             </h1>
-            {subtitle && <p className="mt-1 text-xs leading-relaxed text-[#4C5766]">{subtitle}</p>}
+            {subtitle && (
+              <p className="mt-1 text-xs leading-relaxed text-[#4C5766] break-words">{subtitle}</p>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="shrink-0 min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#4C5766] hover:text-[#0C131F] hover:border-[#0C131F]/40 cursor-pointer"
+            className="shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#4C5766] hover:text-[#0C131F] hover:border-[#0C131F]/40 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-y-contain px-4 sm:px-6 py-4 sm:py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </div>
     </dialog>
   );
@@ -137,12 +196,12 @@ export function ConfirmDeleteDialog({
           <p className="text-sm text-[#0C131F] leading-relaxed">{message}</p>
         </div>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             autoFocus
             onClick={onClose}
-            className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
           >
             Cancel
           </button>
@@ -152,7 +211,7 @@ export function ConfirmDeleteDialog({
               onConfirm?.();
               onClose?.();
             }}
-            className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
           >
             {confirmLabel}
           </button>

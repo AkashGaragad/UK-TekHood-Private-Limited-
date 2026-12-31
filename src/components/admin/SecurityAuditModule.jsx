@@ -146,16 +146,16 @@ export function SecurityAuditModule({ actor, notify }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
           <button
             type="button"
             onClick={handleExport}
-            className="min-h-[42px] inline-flex items-center gap-2 rounded-lg bg-[#0C131F] px-4 text-xs font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer"
+            className="min-h-[44px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0C131F] px-4 text-xs font-semibold text-white hover:bg-[#1E2B3E] cursor-pointer"
           >
             <Download className="h-4 w-4 text-[#FFD400]" />
             <span>Export JSON Backup</span>
           </button>
-          <label className="min-h-[42px] inline-flex items-center gap-2 rounded-lg border border-[#D4CEC3] bg-white px-4 text-xs font-semibold text-[#0C131F] hover:border-[#0C131F] cursor-pointer">
+          <label className="min-h-[44px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#D4CEC3] bg-white px-4 text-xs font-semibold text-[#0C131F] hover:border-[#0C131F] cursor-pointer">
             <Upload className="h-4 w-4" />
             <span>Import Backup</span>
             <input type="file" accept="application/json" onChange={handleImport} className="sr-only" />
@@ -163,7 +163,7 @@ export function SecurityAuditModule({ actor, notify }) {
           <button
             type="button"
             onClick={() => setConfirmResetOpen(true)}
-            className="min-h-[42px] inline-flex items-center gap-2 rounded-lg border border-[#E61626]/40 bg-[#E61626]/8 px-4 text-xs font-semibold text-[#E61626] hover:bg-[#E61626]/15 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#E61626]/40 bg-[#E61626]/8 px-4 text-xs font-semibold text-[#E61626] hover:bg-[#E61626]/15 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Factory Reset</span>
@@ -192,7 +192,7 @@ export function SecurityAuditModule({ actor, notify }) {
                 setCreateError('');
                 setCreateOpen(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
+              className="min-h-[44px] sm:min-h-[40px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#E61626] px-4 text-xs font-semibold text-white hover:bg-[#C4101E] cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
               <span>Add User &amp; Password</span>
@@ -203,7 +203,7 @@ export function SecurityAuditModule({ actor, notify }) {
             {adminProfiles.map((prof) => (
               <div
                 key={prof.user_id}
-                className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3.5 flex items-center justify-between gap-3"
+                className="rounded-xl border border-[#E7DEC9] bg-[#FAF8F4] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[#0C131F] truncate">{prof.name}</p>
@@ -219,7 +219,7 @@ export function SecurityAuditModule({ actor, notify }) {
                       if (res.ok) notify(`Updated ${prof.email} role to ${ROLE_LABELS[e.target.value]}.`);
                       else notify(res.error || 'Could not update role.', 'error');
                     }}
-                    className="rounded-lg border border-[#D4CEC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#0C131F] disabled:opacity-60"
+                    className="flex-1 sm:flex-initial min-w-0 min-h-[42px] sm:min-h-[34px] rounded-lg border border-[#D4CEC3] bg-white px-2.5 py-1 text-xs font-semibold text-[#0C131F] disabled:opacity-60"
                   >
                     <option value="super_admin">Super Administrator</option>
                     <option value="content_editor">Content &amp; SEO Editor</option>
@@ -231,9 +231,9 @@ export function SecurityAuditModule({ actor, notify }) {
                       onClick={() => setDeleteUserTarget(prof)}
                       aria-label={`Permanently delete ${prof.email}`}
                       title={`Permanently delete ${prof.email}`}
-                      className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
+                      className="min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] shrink-0 inline-flex items-center justify-center rounded-lg border border-[#E2DDD4] bg-white text-[#E61626] hover:bg-[#E61626]/10 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     </button>
                   )}
                 </div>
@@ -336,7 +336,7 @@ export function SecurityAuditModule({ actor, notify }) {
         tabIndex={0}
         role="region"
         aria-label="Security audit log table"
-        className="admin-table-wrap rounded-2xl border border-[#E7DEC9] bg-white max-h-[520px]"
+        className="admin-table-wrap rounded-2xl border border-[#E7DEC9] bg-white lg:max-h-[520px]"
       >
         <table className="admin-table admin-table--stackable text-left text-sm">
           <thead className="bg-[#FAF8F4] border-b border-[#E7DEC9] text-xs font-bold uppercase tracking-wider text-[#4C5766]">
@@ -498,18 +498,18 @@ export function SecurityAuditModule({ actor, notify }) {
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7DEC9]">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-[#E7DEC9]">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="min-h-[44px] rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] bg-white px-5 text-sm font-semibold text-[#0C131F] hover:bg-[#FAF8F4] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="min-h-[44px] rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto rounded-lg bg-[#E61626] px-5 text-sm font-semibold text-white hover:bg-[#C4101E] disabled:opacity-55 cursor-pointer"
             >
               {creating ? 'Creating Account…' : 'Create User'}
             </button>
@@ -557,19 +557,19 @@ export function SecurityAuditModule({ actor, notify }) {
             placeholder="RESET UK TEKHOOD"
             className="w-full min-h-[42px] rounded-lg border border-[#D4CEC3] bg-[#FAF8F4] px-3 text-sm font-mono"
           />
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               autoFocus
               onClick={() => setConfirmResetOpen(false)}
-              className="min-h-[42px] rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
+              className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg border border-[#D4CEC3] px-4 text-sm font-semibold text-[#0C131F] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={resetPhrase.trim() !== 'RESET UK TEKHOOD'}
-              className="min-h-[42px] rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white disabled:opacity-45 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto rounded-lg bg-[#E61626] px-4 text-sm font-semibold text-white disabled:opacity-45 cursor-pointer"
             >
               Confirm Reset
             </button>
